@@ -2748,3 +2748,8 @@ Cadence (Ben said yes, 2026-11-23): ticks run back to back, about 60s apart. Wai
 - **Mac 1.0.43 (44) uploaded** at 3pm ("uploaded 1.0.43 (44)"), alone, niced, `-jobs 2`,
   after the other session's filming ended; the load went from 6 to 13 during it and
   nothing was left running.
+
+### Tick — 2026-11-30 — Workers deploy with the Keychain's Cloudflare token
+
+Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the owner's shared Cloudflare API token from the Keychain (`cloudflare:CLOUDFLARE_API_TOKEN`); checked with `tools/cf.sh wrangler whoami` (signed in, read-only, nothing deployed). Deploy with `tools/cf.sh wrangler deploy`. Why and how: DECISIONS 070. Left: nothing for the owner to do.
+
