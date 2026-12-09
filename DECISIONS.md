@@ -562,3 +562,17 @@ link's copies are deleted when the link is turned off, and no share carries mone
 - No script, font or style from another company on a page with a session. After changing an inline script: `node tests/web_security.test.mjs --write`.
 - Say "financial data" for Wallet and imported purchases and "stories" for what people add.
 - The program and the incident plan: `docs/SECURITY-PROGRAM.md`.
+
+## 073. Sign in with Apple is the only way in, for everyone (completes 058, narrows 063)
+
+*Date: 2026-12-09*
+
+**Rule**: No session opens CentMemo's data unless it came through Sign in with Apple. The exceptions are three named accounts that are no one's: `test-owner`, `test-stranger` and `review` at centmemo.com. They use a password, never an emailed link, and hold made-up data.
+
+**Why**: Ben: "I think we should probably just disable any login except for login with Apple since the whole project is dependent upon having Apple Wallet data." Supabase's email provider cannot simply be turned off: the device and connector tests and Anthropic's directory reviewers sign in through it.
+
+**How to apply**:
+- One rule, `private.may_enter`, answers for the policies and for both auth hooks. A fourth account is a new migration.
+- In the dashboard (Authentication, Hooks), Before User Created is `private.only_apple_accounts` and Customize Access Token is `private.only_apple_sessions`. **Not yet turned on, 2026-12-09.** Until then the auth server can still issue such a session; it reads and writes nothing.
+- After turning them on: run `tools/test_all.sh`, and have Ben sign in with Apple once. A broken token hook locks everyone out; turning it off in the same place undoes it.
+- When the directory review is over, remove `review@centmemo.com` from the list if Anthropic no longer needs it.
