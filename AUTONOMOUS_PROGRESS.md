@@ -2753,3 +2753,15 @@ Cadence (Ben said yes, 2026-11-23): ticks run back to back, about 60s apart. Wai
 
 Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the owner's shared Cloudflare API token from the Keychain (`cloudflare:CLOUDFLARE_API_TOKEN`); checked with `tools/cf.sh wrangler whoami` (signed in, read-only, nothing deployed). Deploy with `tools/cf.sh wrangler deploy`. Why and how: DECISIONS 070. Left: nothing for the owner to do.
 
+
+### 2026-12-09 — Apple's reply on the connector; Wallet data rules — 1.0.44 (45)
+- **Found:** Developer Support answered case 103023652799 with general FinanceKit rules, not
+  the Section 3.2 question. The connector still excludes Wallet data.
+- **Done:** Decision 071, DESIGN K, `docs/store/FINANCEKIT-COMPLIANCE.md`. Two Gmail drafts
+  for Ben to send: the follow-up question (Developer Support) and a correction to the
+  entitlement request (Wallet Entitlements, case 23676235).
+- **Verified:** test_all rc=0; WalletSyncUITests and FilterUITests on the iPhone 12 (the first
+  run caught the button still saying Sync after a deletion); centmemo.com serves the new pages.
+- **Not yet seen:** a revocation, the daily check and an unshared account on real Wallet data;
+  By category on the Duo, iPad and Mac.
+- **Shipped:** iOS and Mac 1.0.44 (45) uploaded. Not submitted for App Store review.
