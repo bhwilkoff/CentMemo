@@ -10,6 +10,9 @@ struct SettingsView: View {
     @State private var confirmDelete = false
     @State private var copied = false
     @State private var removing: LifeValue?
+    @State private var walletAccounts: [WalletAccount] = []
+    @State private var unshared: Set<String> = []
+    @State private var walletRemoval: WalletRemoval?
     private let finance = FinanceSources.current
 
     @Environment(\.horizontalSizeClass) private var width
@@ -38,7 +41,9 @@ struct SettingsView: View {
         }
         .modifier(DeleteAccountAlert(shown: $confirmDelete) { await deleteAccount() })
         .modifier(RemoveThemeAlert(theme: $removing) { await remove($0) })
+        .modifier(RemoveWalletAlert(removal: $walletRemoval) { await removeWallet($0) })
         .task(id: session.dataVersion) { await load() }
+        .task(id: session.dataVersion) { await loadWallet() }
         #else
         phone
         #endif
@@ -90,7 +95,9 @@ struct SettingsView: View {
         .columnBar("Settings")
         .modifier(DeleteAccountAlert(shown: $confirmDelete) { await deleteAccount() })
         .modifier(RemoveThemeAlert(theme: $removing) { await remove($0) })
+        .modifier(RemoveWalletAlert(removal: $walletRemoval) { await removeWallet($0) })
         .task(id: session.dataVersion) { await load() }
+        .task(id: session.dataVersion) { await loadWallet() }
     }
 
     @ViewBuilder private func section(_ p: SettingsPane) -> some View {
@@ -163,13 +170,24 @@ struct SettingsView: View {
                 } else {
                     WalletSyncButton(finance: finance)
                 }
+                ForEach(walletAccounts.filter { unshared.contains($0.sourceID) }) { a in
+                    VStack(alignment: .leading, spacing: Spacing.s1) {
+                        Text("You no longer share \(a.displayName) with CentMemo.").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                        Button("Delete \(a.displayName) purchases", role: .destructive) { walletRemoval = .account(a) }
+                            .accessibilityIdentifier("wallet-delete-one")
+                    }
+                }
+                if !walletAccounts.isEmpty {
+                    Button("Delete Apple Wallet purchases", role: .destructive) { walletRemoval = .everything }
+                        .accessibilityIdentifier("wallet-delete")
+                }
             } header: {
                 Text("Bring in purchases")
             } footer: {
                 // FinanceKit Addendum 3.3: what is read, how it is used, and the policy,
                 // shown before the person is asked for access.
                 if finance.unavailableReason == nil {
-                    Text("CentMemo reads your Apple Card, Apple Cash, and Savings accounts and transactions and keeps them in your CentMemo account, so you can write memos on any device. \(ConnectorPolicy.walletDisclosure) [Privacy](https://centmemo.com/privacy/)")
+                    Text(LocalizedStringKey(ConnectorPolicy.walletNotice))
                 }
             }
         case .links:
@@ -184,7 +202,7 @@ struct SettingsView: View {
             } header: {
                 Text("Connect Claude")
             } footer: {
-                Text("Claude can read your Narrative and memos but can never change them. In Claude, open Settings, then Connectors, then Add custom connector.")
+                Text("\(ConnectorPolicy.claudeReads) In Claude, open Settings, then Connectors, then Add custom connector.")
             }
         case .account:
             Section("Account") {
@@ -208,6 +226,22 @@ struct SettingsView: View {
             session.didChangeData()
             Haptic.success()
         } catch { self.error = session.handle(error) }
+    }
+    private func loadWallet() async {
+        guard let held = try? await APIClient.shared.walletAccounts() else { return }
+        unshared = held.isEmpty ? [] : await finance.unshared(since: Shared.financeToken(FinanceSources.tokenKey(session.email)))
+        walletAccounts = held
+    }
+    private func removeWallet(_ r: WalletRemoval) async {
+        do {
+            try await r.perform(email: session.email)
+            await loadWallet()
+            session.didChangeData()
+            Haptic.success()
+        } catch {
+            self.error = session.handle(error)
+            Haptic.error()
+        }
     }
     private func rename(_ v: LifeValue) async {
         do { try await APIClient.shared.renameValue(v.id, to: v.name); session.didChangeData() } catch { self.error = session.handle(error) }
@@ -253,6 +287,21 @@ private struct RemoveThemeAlert: ViewModifier {
             Button("Remove from all memos", role: .destructive) { Task { await remove(v) } }
         } message: { _ in
             Text("It comes off every memo that has it. Your memos stay.")
+        }
+    }
+}
+
+/// The memos go with the purchases, so it says so and asks first.
+private struct RemoveWalletAlert: ViewModifier {
+    @Binding var removal: WalletRemoval?
+    let remove: (WalletRemoval) async -> Void
+    private var name: String { if case .account(let a) = removal { a.displayName } else { "Apple Wallet" } }
+    func body(content: Content) -> some View {
+        content.alert("Delete \(name) purchases?", isPresented: Binding(get: { removal != nil }, set: { if !$0 { removal = nil } }), presenting: removal) { r in
+            Button("Keep them", role: .cancel) { }
+            Button("Delete purchases and memos", role: .destructive) { Task { await remove(r) } }
+        } message: { _ in
+            Text("This also deletes the memos you wrote on them, and can't be undone. Purchases you imported stay.")
         }
     }
 }
@@ -432,7 +481,8 @@ struct WalletSyncButton: View {
             : "\(n.formatted()) new or changed event\(n == 1 ? "" : "s") from \(accounts) account\(accounts == 1 ? "" : "s")."
     }
     /// A saved history token means Wallet is connected and the tap brings what is new.
-    private var connected: Bool { Shared.financeToken(tokenKey) != nil }
+    /// Read with dataVersion, because a deletion elsewhere on the screen clears the token.
+    private var connected: Bool { session.dataVersion >= 0 && Shared.financeToken(tokenKey) != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
@@ -444,6 +494,7 @@ struct WalletSyncButton: View {
                     .accessibilityIdentifier("wallet-result")
             }
         }
+        .onChange(of: connected) { _, now in if !now { result = nil } }
     }
 
     private func sync() async {

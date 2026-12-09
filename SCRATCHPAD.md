@@ -28,7 +28,9 @@
   glass tiers; iPad Pro glass tier only.
 - **Look**: paper, ink, sanguine pencil; the person's color as marks only
   (`docs/DESIGN.md`, Decision 060).
-- **Waiting on Apple**: Addendum 3.2, Developer Support case 103023652799.
+- **Waiting on Apple**: Addendum 3.2, Developer Support case 103023652799. The
+  2026-12-09 reply did not answer it; follow-up drafted in Gmail. Audit and open
+  gaps: `docs/store/FINANCEKIT-COMPLIANCE.md`.
 - **Blocked on Ben**: iPhone Apple sign-in (via TestFlight); the Duet live and
   scheduled test; iPad UI Automation (Settings >
   Developer).

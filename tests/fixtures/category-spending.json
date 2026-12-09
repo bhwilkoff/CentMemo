@@ -1,0 +1,12 @@
+{
+  "rows": [
+    { "id": "a", "txn_date": "2026-11-20", "amount_minor": -1000, "status": "booked", "category": "", "plain_category": "Restaurants" },
+    { "id": "b", "txn_date": "2026-11-20", "amount_minor": -2500, "status": "pending", "category": "Other", "plain_category": "Restaurants" },
+    { "id": "c", "txn_date": "2026-11-20", "amount_minor": -500, "status": "booked", "category": "Grocery", "plain_category": "" },
+    { "id": "d", "txn_date": "2026-11-20", "amount_minor": -500, "status": "booked", "category": "", "plain_category": "" },
+    { "id": "e", "txn_date": "2026-11-20", "amount_minor": 4000, "status": "booked", "category": "Restaurants", "plain_category": "" },
+    { "id": "f", "txn_date": "2026-11-20", "amount_minor": -9999, "status": "rejected", "category": "Grocery", "plain_category": "" },
+    { "id": "g", "txn_date": "2026-11-20", "amount_minor": -700, "status": "booked", "category": "Gas", "plain_category": "", "skipped_at": "2026-11-22T00:00:00Z" }
+  ],
+  "parts": [["Restaurants", 3500], ["Gas", 700], ["Grocery", 500], ["No category", 500]]
+}

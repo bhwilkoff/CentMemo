@@ -534,3 +534,17 @@ link's copies are deleted when the link is turned off, and no share carries mone
 - A new computer: create the token as above, copy it with Cloudflare's own Copy button, then `pbpaste | tools/cf.sh store && pbcopy < /dev/null`.
 - Revoking the token stops deploys in every repository at once. A brand-new token can be refused (code 10500) for about a minute.
 - Source: UniversalAppTemplate's `tools/cf.sh` and its `secrets-without-bookkeeping` skill (one-time steps).
+
+## 071. CentMemo reads only the Wallet data it shows, and the person can delete it without deleting their account
+
+*Date: 2026-12-09*
+
+**Rule**: Read a FinanceKit field only when a screen shows it. Every notice says what is read, where it is kept, and what turning access off does. Wallet data can be deleted on its own, in the apps and on the web. CentMemo deletes by itself only when all Wallet access is off; for one account no longer shared it asks, because the memos go too.
+
+**Why**: Apple's reply on case 103023652799 restated consent and data minimization. Checking against the Addendum found credit limits stored and never shown (3.1), a privacy page naming balances nobody reads, and files left in storage after a revocation (3.6). Ben: "You should make those updates, push a new version, and complete any extra work we would need to do in order to reply to that email."
+
+**How to apply**:
+- A new FinanceKit field needs its screen, the notice (`ConnectorPolicy.walletNotice`) and the privacy page in the same change.
+- Deleting Wallet rows goes through `deleteFinanceKitData` / `deleteWallet`, never a bare row delete: files don't cascade.
+- Account ids differ by device: an account is "no longer shared" only against this device's own saved token.
+- What Apple requires and where CentMemo stands: `docs/store/FINANCEKIT-COMPLIANCE.md`.

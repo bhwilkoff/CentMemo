@@ -27,9 +27,7 @@ struct UnexaminedView: View {
                         Label("Nothing in your Narrative yet", systemImage: "tray")
                     } description: {
                         // FinanceKit Addendum 3.3: what is read and why, before the person is asked.
-                        Text(wallet.unavailableReason == nil
-                            ? "CentMemo reads your Apple Card, Apple Cash, and Savings accounts and transactions and keeps them in your CentMemo account, so you can write memos on any device. \(ConnectorPolicy.walletDisclosure) [Privacy](https://centmemo.com/privacy/)"
-                            : Self.emptyWords)
+                        Text(LocalizedStringKey(wallet.unavailableReason == nil ? ConnectorPolicy.walletNotice : Self.emptyWords))
                     } actions: {
                         if wallet.unavailableReason == nil { WalletSyncButton(finance: wallet).buttonStyle(.borderedProminent) }
                         ImportButton()
@@ -126,6 +124,9 @@ struct UnexaminedView: View {
 struct LedgerView: View {
     @Environment(SessionStore.self) private var session
     @State private var showSkipped = false
+    @State private var showCategories = false
+    /// The month before, read when By category opens.
+    @State private var before: (month: String, entries: [LedgerEntry])?
     @State private var filter = NarrativeFilter()
     @State private var month: String?
     /// The month on screen, and whether the person chose it.
@@ -157,6 +158,7 @@ struct LedgerView: View {
                     if !parts.isEmpty {
                         MonthStrip(parts: parts).onGround().listRowSeparator(.hidden).columnRowInsets()
                     }
+                    if entries.contains(where: CategorySpending.counts) { categories(month) }
                 }
                 if entries.isEmpty {
                     Text("Nothing recorded this month.").foregroundStyle(Color.brandTextMuted).onGround()
@@ -229,6 +231,51 @@ struct LedgerView: View {
         .task(id: "\(session.dataVersion)-\(month ?? "")") { await load() }
     }
 
+    /// DESIGN K1: the month by category beside the month before; a tap shows those purchases.
+    @ViewBuilder private func categories(_ month: String) -> some View {
+        Button { withAnimation { showCategories.toggle(); if !showCategories { filter.category = nil } } } label: {
+            Label("By category", systemImage: showCategories ? "chevron.down" : "chevron.right")
+                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+        }
+        .buttonStyle(.plain).onGround().listRowSeparator(.hidden).columnRowInsets()
+        .accessibilityIdentifier("by-category")
+        .task(id: "\(showCategories)-\(month)-\(session.dataVersion)") {
+            guard showCategories else { return }
+            let last = LedgerDate.step(month, by: -1)
+            if let rows = try? await APIClient.shared.month(last) { before = (last, rows) }
+        }
+        if showCategories {
+            let last = LedgerDate.step(month, by: -1)
+            let then = before?.month == last ? CategorySpending.parts(before?.entries ?? []) : nil
+            let lastName = LedgerDate.monthName(last).split(separator: " ").first.map(String.init) ?? ""
+            let now = CategorySpending.parts(entries)
+            categoryRow("All spending", now.reduce(0) { $0 + $1.spentMinor }, then.map { $0.reduce(0) { $0 + $1.spentMinor } }, lastName, category: nil)
+            ForEach(now, id: \.category) { p in
+                categoryRow(p.category, p.spentMinor, then.map { $0.first { $0.category == p.category }?.spentMinor ?? 0 }, lastName, category: p.category)
+            }
+        }
+    }
+
+    private func categoryRow(_ name: String, _ spent: Int, _ then: Int?, _ lastName: String, category: String?) -> some View {
+        let on = filter.category == category
+        return Button { filter.category = category; Haptic.selection() } label: {
+            HStack(alignment: .firstTextBaseline) {
+                Text(name).font(on ? TypeRamp.bodyStrong : TypeRamp.body).foregroundStyle(Color.brandText)
+                if on { Image(systemName: "checkmark").font(TypeRamp.caption).foregroundStyle(Color.brandPrimary).accessibilityHidden(true) }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(Money.format(spent)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
+                    if let then { Text("\(Money.format(then)) in \(lastName)").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted) }
+                }
+                .monospacedDigit()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).onGround().columnRowInsets()
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier("category-\(name)")
+    }
+
     private var totals: some View {
         let live = entries.filter { $0.status != "rejected" }
         let spent = live.filter { $0.amountMinor < 0 }.reduce(0) { $0 - $1.amountMinor }
@@ -253,6 +300,7 @@ struct LedgerView: View {
         guard let month else { return }
         stepped = true
         self.month = LedgerDate.step(month, by: n)
+        filter.category = nil
         Haptic.selection()
     }
 

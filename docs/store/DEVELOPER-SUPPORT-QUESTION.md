@@ -5,6 +5,9 @@ Apple Account email. Sent from Apple's developer Contact Us page: Membership and
 Agreements and Contracts > Email (phone was unavailable that day). The form has no
 subject field, so the subject goes on the first line. Why: `WALLET-IN-CONNECTOR.md`.
 
+Reply 2026-12-09 (Saurabh): general FinanceKit eligibility and privacy rules, no answer
+on Section 3.2. A narrower follow-up is drafted in Gmail for Ben to send.
+
 **Subject:** Written permission under FinanceKit APIs Addendum Section 3.2 (Team L2G756LY8N, referred by case 23676235)
 
 **Message:**

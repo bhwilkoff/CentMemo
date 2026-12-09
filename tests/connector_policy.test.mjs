@@ -24,6 +24,9 @@ export const PROMISES = [
   ['connect/index.html', /never shared with Claude/],
   ['support/index.html', /never sees Apple Wallet/],
   ['docs/store/REVIEW-NOTES.md', /never includes Apple Wallet/],
+  ['privacy/index.html', /never sees purchases from Apple Wallet/],
+  ['oauth/consent/index.html', /never sees anything from Apple Wallet/],
+  ['js/app.js', /never sees purchases from Apple Wallet/],
 ];
 export function contradictions(shares, files) {
   return PROMISES.filter(([p, rx]) => rx.test(files[p]) === shares).map(([p]) => p);

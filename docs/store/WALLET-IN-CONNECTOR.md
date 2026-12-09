@@ -48,8 +48,9 @@ turning it on before any kind of response."
    - `docs/store/REVIEW-NOTES.md`: "and never includes Apple Wallet (FinanceKit)
      data" becomes "and includes Apple Wallet (FinanceKit) data only after the
      person connects it, with Apple's written permission (Case-ID 23676235)".
-   - `privacy/index.html`: already says data reaches Anthropic only if you
-     connect Claude; add "including Apple Wallet purchases".
+   - `privacy/index.html`, `oauth/consent/index.html`, `js/app.js`: each says Claude
+     never sees Apple Wallet; say it can, once connected. Add balances only if
+     CentMemo reads them by then (it does not, 2026-12-09).
    - App Store listing and Connectors Directory text (`docs/store/LISTING.md`,
      `docs/store/DIRECTORY.md`): drop "never sees Apple Wallet data".
 5. Run `node --test tests/*.test.mjs` (the policy test passes only when 1-4

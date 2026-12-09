@@ -57,6 +57,7 @@ targets:
           - "tvOS/**"
           - "UITests/**"
           - "Extensions/**"
+          - "Resources/AppInfo.plist"
           # The folder READMEs are notes for people, not app resources.
           - "**/*.md"
       # The story link page, drawn by the site's own code (DESIGN S7).
@@ -79,6 +80,8 @@ targets:
         # is no plist file to drift. CFBundleVersion and the short version are
         # filled from AppVersion.xcconfig automatically.
         GENERATE_INFOPLIST_FILE: YES
+        # Only what has no INFOPLIST_KEY: the daily check that Wallet access is still on.
+        "INFOPLIST_FILE[sdk=iphone*]": apple/Resources/AppInfo.plist
         INFOPLIST_KEY_CFBundleDisplayName: "CentMemo"
         # Shown in Apple's account picker when the person connects Wallet.
         # D15b: only for "Search near where you are" (Apple's one-time location button).

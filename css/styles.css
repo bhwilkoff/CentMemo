@@ -337,6 +337,13 @@ a.row:hover .row-title { text-decoration: underline; }
 a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 
 /* Skipped events (Decision 065): gathered at the end of a month, quiet. */
+.by-category { margin-bottom: var(--space-4); }
+.by-category summary { cursor: pointer; font-size: var(--type-caption-size); color: var(--color-text-muted); padding: var(--space-2) 0; }
+.categories { list-style: none; }
+.category-row { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: var(--space-2) 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.category-row[aria-pressed="true"] > span:first-child { font-weight: var(--type-body-strong-weight); text-decoration: underline; text-decoration-color: var(--color-primary); text-underline-offset: 4px; }
+.category-money { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.category-money strong { font-weight: var(--type-body-strong-weight); }
 .skipped { margin-top: var(--space-4); color: var(--color-text-muted); }
 .skipped summary { cursor: pointer; font-size: var(--type-caption-size); padding: var(--space-2) 0; }
 .skipped .row { opacity: .65; }

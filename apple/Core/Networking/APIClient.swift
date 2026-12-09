@@ -767,10 +767,38 @@ final class APIClient {
         return !rows.isEmpty
     }
 
-    /// Deletes every account that came from FinanceKit; its transactions,
-    /// balances, memos, and attachments cascade. Used when access is revoked.
-    func deleteFinanceKitData() async throws {
-        try await raw("rest/v1/accounts", query: [.init(name: "source", value: "eq.financekit")], method: "DELETE")
+    func walletAccounts() async throws -> [WalletAccount] {
+        try await rest("accounts", [.init(name: "source", value: "eq.financekit"), .init(name: "select", value: "id,source_id,display_name"),
+                                    .init(name: "order", value: "display_name")])
+    }
+
+    /// Deletes every account that came from FinanceKit, or one of them; its transactions,
+    /// memos, attachments and links cascade. Files don't, so the copies and the links'
+    /// pictures go first. Used when access is revoked or the person asks.
+    func deleteFinanceKitData(account: String? = nil) async throws {
+        struct Link: Decodable { let code: String; let memo_ids: [String] }
+        struct Copy: Decodable { let storage_path: String }
+        struct Row: Decodable { let id: String }
+        let links: [Link] = try await rest("shares", [.init(name: "select", value: "code,memo_ids")])
+        for link in links {
+            var query: [URLQueryItem] = [.init(name: "select", value: "id"), .init(name: "source", value: "eq.financekit"),
+                                         .init(name: "id", value: "in.(\(link.memo_ids.joined(separator: ",")))"), .init(name: "limit", value: "1")]
+            if let account { query.append(.init(name: "account_id", value: "eq." + account)) }
+            let held: [Row] = try await rest("transactions", query)
+            if !held.isEmpty { await dropSharedPictures([link.code]) }
+        }
+        var query: [URLQueryItem] = [.init(name: "select", value: "storage_path,transactions!inner(id)"), .init(name: "storage_path", value: "not.is.null"),
+                                     .init(name: "transactions.source", value: "eq.financekit")]
+        if let account { query.append(.init(name: "transactions.account_id", value: "eq." + account)) }
+        let copies: [Copy] = try await rest("attachments", query)
+        // A drawing keeps its ink beside its picture.
+        let files = copies.flatMap { c in c.storage_path.hasSuffix(".png") ? [c.storage_path, c.storage_path.dropLast(4) + ".drawing"] : [c.storage_path] }
+        if !files.isEmpty {
+            _ = try await storage("DELETE", "object/attachments", body: try JSONEncoder().encode(["prefixes": files]), contentType: "application/json")
+        }
+        var which: [URLQueryItem] = [.init(name: "source", value: "eq.financekit")]
+        if let account { which.append(.init(name: "id", value: "eq." + account)) }
+        try await raw("rest/v1/accounts", query: which, method: "DELETE")
         ReadStore.wipe()
     }
 

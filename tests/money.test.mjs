@@ -99,3 +99,8 @@ test('Cash App: drops FAILED; a card purchase has the store as merchant and no n
 test('looseMinor reads every sign style the three apps use', () => {
   for (const [t, v] of [['- $65.00', -6500], ['+ $10.00', 1000], ['-$2.90', -290], ['($2.90)', -290], ['$1', 100], ['-6.99', -699], ['"1,234.50"'.replace(/"/g, ''), 123450]]) assert.equal(M.looseMinor(t), v, t);
 });
+
+test('a month by category adds up to its spending (shared with Swift)', () => {
+  const f = JSON.parse(readFileSync(new URL('./fixtures/category-spending.json', import.meta.url), 'utf8'));
+  assert.deepEqual(M.byCategory(f.rows).map((p) => [p.category, p.spent]), f.parts);
+});

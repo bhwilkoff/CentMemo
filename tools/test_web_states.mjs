@@ -181,6 +181,18 @@ console.log('Narrative thread (D10): written memos are marks with the memo as he
   ok(await evaluate('getComputedStyle(document.querySelector(".trow.is-written .trow-mark")).backgroundColor !== getComputedStyle(document.querySelector(".trow.is-waiting .trow-mark")).backgroundColor'), 'written and waiting marks differ');
   ok(await evaluate('document.querySelectorAll("#view-ledger .strip-bar span").length >= 2 && document.querySelectorAll("#view-ledger .strip-legend li").length === document.querySelectorAll("#view-ledger .strip-bar span").length'), 'the month strip has a part per theme, each named in the legend (D11)');
   await shot('narrative-thread');
+  // K1: the month by category, beside the month before; a press shows those purchases.
+  await evaluate('document.querySelector("#view-ledger .by-category summary").click(); true');
+  ok(await waitFor('/ in October/.test(document.querySelector("#view-ledger .categories").innerText)'), 'By category shows the month before');
+  ok(await evaluate(`(() => { const n = (e) => Math.round(Number(e.textContent.replace(/[^0-9.]/g, '')) * 100);
+    const m = [...document.querySelectorAll('#view-ledger .category-money strong')].map(n), spent = n(document.querySelector('#view-ledger .totals dd'));
+    return m.length > 2 && m[0] === spent && m.slice(1).reduce((a, b) => a + b, 0) === spent; })()`), 'its categories add up to Spent');
+  const everyRow = await evaluate('document.querySelectorAll("#view-ledger .trow").length');
+  await evaluate('document.querySelectorAll("#view-ledger .category-row")[1].click(); true');
+  ok(await evaluate(`(() => { const n = document.querySelectorAll('#view-ledger .trow').length; return n > 0 && n < ${everyRow} && document.querySelectorAll('#view-ledger .category-row[aria-pressed="true"]').length === 1; })()`), 'a category shows only its purchases');
+  await shot('narrative-category');
+  await evaluate('document.querySelector("#view-ledger .by-category summary").click(); true');
+  ok(await waitFor(`document.querySelectorAll('#view-ledger .trow').length === ${everyRow}`), 'closing it brings every purchase back');
   // D9: Written only, then back to All.
   await evaluate('(() => { const s = document.getElementById("filter-show"); s.value = "written"; s.dispatchEvent(new Event("change")); return true; })()');
   ok(await waitFor('document.querySelectorAll("#view-ledger .trow.is-waiting").length === 0 && document.querySelectorAll("#view-ledger .trow.is-written").length > 0'), 'filter Written shows only written memos');
@@ -514,8 +526,31 @@ console.log('import (stranger, through the real file input)');
     ok(await waitFor(`(${lines}).some(l => l.trim() === "3 new.")`, 20000), 'Venmo import: 3 new');
     const venmo = await (await fetch(P + '/rest/v1/transactions?select=description,accounts(display_name)&source_id=like.venmo*', { headers: hdr })).json();
     ok(venmo.length === 3 && venmo.every((t) => t.accounts?.display_name === 'Venmo') && venmo.some((t) => /Pizza night/.test(t.description)), 'in the Venmo account, with the person\'s notes');
+    // K2: what came from Apple Wallet is deleted here, files too; imported purchases stay.
+    const post = async (table, row) => (await (await fetch(P + '/rest/v1/' + table, { method: 'POST', headers: { ...hdr, 'content-type': 'application/json', prefer: 'return=representation' }, body: JSON.stringify(row) })).json())[0];
+    const count = async (q) => (await (await fetch(P + '/rest/v1/' + q, { headers: hdr })).json()).length;
+    const wallet = await post('accounts', { source: 'financekit', source_id: 'web-test-wallet', kind: 'liability', display_name: 'Apple Card (test)' });
+    const bought = await post('transactions', { account_id: wallet.id, source: 'financekit', source_id: 'web-test-1', txn_date: '2026-11-20', amount_minor: -100, currency: 'USD', description: 'Test', merchant: 'Test', category: '', txn_type: 'pointOfSale', status: 'booked' });
+    await post('memos', { transaction_id: bought.id, body: 'A test memo.' });
+    const file = wallet.user_id + '/web-test-wallet.jpg';
+    const up = await fetch(P + '/storage/v1/object/attachments/' + file, { method: 'POST', headers: { ...hdr, 'content-type': 'image/jpeg', 'x-upsert': 'true' }, body: Buffer.from([255, 216, 255, 217]) });
+    const pinned = await post('attachments', { transaction_id: bought.id, kind: 'photo', storage_path: file });
+    ok(up.ok && pinned?.storage_path === file, 'a Wallet purchase with a memo and a copied photo is in place');
+    const imported = await count('transactions?select=id&source=eq.csv');
+    await evaluate('location.hash = "#/unexamined"; true');
+    await evaluate('location.hash = "#/settings"; true');
+    ok(await waitFor('/Apple Card \\(test\\)/.test(document.getElementById("wallet-box")?.innerText || "")'), 'Settings names the Wallet account');
+    await evaluate('document.querySelector("#wallet-box button").click(); true');
+    ok(await evaluate('/also deletes the memos/.test(document.getElementById("wallet-box").innerText)') && await count('accounts?select=id&source=eq.financekit') === 1, 'the first press only warns that the memos go');
+    await evaluate('document.getElementById("wallet-box").scrollIntoView(); true');
+    await shot('settings-wallet-delete');
+    await evaluate('document.querySelector("#wallet-box button").click(); true');
+    ok(await waitFor('/Deleted\\./.test(document.getElementById("wallet-box").innerText)'), 'the second deletes');
+    ok(await count('transactions?select=id&source=eq.financekit') === 0 && await count('memos?select=transaction_id&transaction_id=eq.' + bought.id) === 0, 'the purchases and their memos are gone');
+    ok(!(await fetch(P + '/storage/v1/object/authenticated/attachments/' + file, { headers: hdr })).ok, 'the copied photo is gone too');
+    ok(imported > 0 && await count('transactions?select=id&source=eq.csv') === imported, 'imported purchases stay');
   } finally {
-    await fetch(P + '/rest/v1/accounts?source=eq.csv', { method: 'DELETE', headers: hdr });
+    await fetch(P + '/rest/v1/accounts?source=in.(csv,financekit)', { method: 'DELETE', headers: hdr });
     await fetch(P + '/rest/v1/life_values?id=not.is.null', { method: 'DELETE', headers: hdr });
     await fetch(P + '/rest/v1/import_batches?source=eq.csv', { method: 'DELETE', headers: hdr });
     const left = await (await fetch(P + '/rest/v1/transactions?select=id', { headers: hdr })).json();

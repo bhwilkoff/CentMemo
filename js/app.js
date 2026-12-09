@@ -254,13 +254,15 @@
   }
 
   // D9: show only some kinds of events; the same rule as the iPhone's NarrativeFilter.
-  const filter = { show: 'all', theme: '', details: false };
+  const filter = { show: 'all', theme: '', details: false, category: '' };
   const memoOf = (t) => t.memos && (Array.isArray(t.memos) ? t.memos[0] : t.memos);
   const themesOf = (t) => ((memoOf(t) || {}).memo_values || []).map((v) => v.life_values && v.life_values.name).filter(Boolean);
   function narrativeFilter(rows) {
     return rows.filter((t) => {
       if (t.skipped_at) return false;
-      if (!filter.details && isQuietDetail(t)) return false;
+      if (filter.category) {
+        if (!CentMoney.isSpending(t) || CentMoney.categoryName(t) !== filter.category) return false;
+      } else if (!filter.details && isQuietDetail(t)) return false;
       const written = !!(memoOf(t) && memoOf(t).body);
       if (filter.show === 'written' && !written) return false;
       if (filter.show === 'unwritten' && written) return false;
@@ -298,6 +300,33 @@
         h('li', {}, h('i', { style: 'background: ' + themeHue(p.theme) }), p.theme, ' ', h('span', { class: 'caption' }, money(p.spent))))));
   }
 
+  // DESIGN K1: the month by category beside the month before; a press shows those purchases.
+  function categoryBox(ym, rows, draw) {
+    const now = CentMoney.byCategory(rows);
+    if (!now.length) return null;
+    const last = stepMonth(ym, -1), lastName = monthName(last).split(' ')[0];
+    const list = h('ul', { class: 'list categories' });
+    let then = null;
+    const total = (parts) => parts.reduce((a, p) => a + p.spent, 0);
+    const row = (name, spent, before, category) => h('li', {}, h('button', { type: 'button', class: 'category-row', 'aria-pressed': String(filter.category === category),
+      onclick: () => {
+        filter.category = category;
+        list.querySelectorAll('.category-row').forEach((b, i) => b.setAttribute('aria-pressed', String((i ? now[i - 1].category : '') === category)));
+        draw();
+      } }, h('span', {}, name),
+      h('span', { class: 'category-money' }, h('strong', {}, money(spent)), before == null ? null : h('span', { class: 'caption' }, money(before) + ' in ' + lastName))));
+    const fillList = () => fill(list, row('All spending', total(now), then && total(then), ''),
+      ...now.map((p) => row(p.category, p.spent, then && (then.find((b) => b.category === p.category) || { spent: 0 }).spent, p.category)));
+    fillList();
+    const box = h('details', { class: 'by-category' }, h('summary', {}, 'By category'), list);
+    box.addEventListener('toggle', async () => {
+      if (!box.open) { if (filter.category) { filter.category = ''; fillList(); draw(); } return; }
+      if (then) return;
+      try { then = CentMoney.byCategory(await API.month(last)); fillList(); } catch (_) { /* this month still shows */ }
+    });
+    return box;
+  }
+
   function narrativeFilters(rows) {
     const thread = h('div', { class: 'thread' });
     const draw = () => fill(thread, ...narrativeFilter(rows).map(threadRow));
@@ -312,7 +341,7 @@
     theme.addEventListener('change', () => { filter.theme = theme.value; draw(); });
     details.addEventListener('change', () => { filter.details = details.checked; draw(); });
     draw();
-    return { thread, controls:
+    return { thread, draw, controls:
       h('div', { class: 'filters', role: 'group', 'aria-label': 'Filter the Narrative' }, show, names.length ? theme : null,
         quiet ? h('label', { class: 'filter-check' }, details, ' ' + quiet + ' deposits and interest') : null) };
   }
@@ -347,6 +376,7 @@
     }
     $('h-ledger').textContent = monthName(ym);
     $('view-ledger').dataset.month = ym;
+    filter.category = '';
     loading(body);
     try {
       const rows = await API.month(ym);
@@ -362,6 +392,7 @@
           h('div', {}, h('dt', {}, 'Paid or credited'), h('dd', {}, money(received))),
           h('div', {}, h('dt', {}, 'Memos'), h('dd', {}, written + ' of ' + rows.length))),
         monthStrip(rows),
+        categoryBox(ym, rows, story.draw),
         story.controls], [
         story.thread,
         rows.some((t) => t.skipped_at)
@@ -1057,8 +1088,9 @@
         })(),
         h('h2', { class: 'section-heading' }, 'Your links'),
         linksBox(),
+        walletBox(),
         h('h2', { class: 'section-heading' }, 'Connect Claude'),
-        h('p', {}, 'Claude can read your Narrative and memos, but can never change them. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
+        h('p', {}, 'Claude can read the purchases you imported and your memos on them, but can never change them. It never sees purchases from Apple Wallet. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
         h('div', { class: 'inline-form' }, h('code', { class: 'code-line' }, API.MCP_URL), copy),
         h('h2', { class: 'section-heading' }, 'Account'),
         h('p', {}, session && session.user ? session.user.email : ''),
@@ -1066,6 +1098,32 @@
         delNote,
         h('p', { class: 'caption' }, h('a', { href: 'privacy/' }, 'Privacy'), ' · ', h('a', { href: 'terms/' }, 'Terms'))]));
     } catch (err) { failed(body, err, settingsView); }
+  }
+
+  // What CentMemo holds from Apple Wallet, deleted without the iPhone or the account
+  // (FinanceKit Addendum 3.5, 3.6). Nothing from Wallet, nothing shown.
+  function walletBox() {
+    const box = h('div', { id: 'wallet-box' });
+    const load = async () => {
+      const held = await API.walletAccounts();
+      if (!held.length) return fill(box);
+      const del = h('button', { type: 'button', class: 'btn btn-danger' }, 'Delete Apple Wallet purchases');
+      const note = h('p', { class: 'caption', role: 'status' });
+      del.addEventListener('click', async () => {
+        if (del.dataset.confirm !== '1') {
+          del.dataset.confirm = '1'; del.textContent = 'Delete purchases and memos';
+          note.textContent = 'This also deletes the memos you wrote on them, and cannot be undone. Purchases you imported stay.';
+          return;
+        }
+        del.disabled = true; note.textContent = 'Deleting…';
+        try { await API.deleteWallet(); fill(box, h('h2', { class: 'section-heading' }, 'Apple Wallet'), h('p', { class: 'caption', role: 'status' }, 'Deleted.')); }
+        catch (err) { del.disabled = false; note.textContent = err.message; }
+      });
+      fill(box, h('h2', { class: 'section-heading' }, 'Apple Wallet'), h('p', {}, held.map((a) => a.display_name).join(', ')), h('div', { class: 'actions' }, del), note);
+    };
+    load().catch(() => fill(box, h('h2', { class: 'section-heading' }, 'Apple Wallet'),
+      h('p', { class: 'caption', role: 'alert' }, navigator.onLine ? 'CentMemo couldn’t check for Apple Wallet purchases.' : 'You’re offline.')));
+    return box;
   }
 
   // Loads by itself, so a slow answer never holds up the rest of Settings.

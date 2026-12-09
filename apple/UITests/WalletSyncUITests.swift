@@ -22,6 +22,31 @@ final class WalletSyncUITests: DeviceTestCase {
         XCTAssertTrue(removeSampleAccount(), "sample account removed")
     }
 
+    /// DESIGN K2: an account no longer shared is named with its own delete, then
+    /// everything from Wallet goes; each asks first.
+    func testDeleteWalletPurchases() {
+        let app = launch(["APP_START_TAB": "settings", "APP_SAMPLE_FINANCE": "1", "APP_SAMPLE_UNSHARED": "1", "APP_START_PANE": "moneyIn"])
+        addTeardownBlock { @MainActor in _ = self.removeSampleAccount() }
+        let sync = app.buttons["wallet-sync"]
+        XCTAssertTrue(text(app, matching: "^(Color|Bring in purchases)$").waitForExistence(timeout: 25))
+        XCTAssertTrue(reach(app, sync))
+        sync.tap()
+        XCTAssertTrue(app.staticTexts["wallet-result"].waitForExistence(timeout: 20))
+        let one = app.buttons["wallet-delete-one"], all = app.buttons["wallet-delete"]
+        XCTAssertTrue(one.waitForExistence(timeout: 15), "the unshared account has its own delete")
+        shot(app, "wallet-unshared")
+        one.tap()
+        XCTAssertTrue(app.alerts.buttons["Keep them"].waitForExistence(timeout: 5), "a way back")
+        shot(app, "wallet-delete-asks")
+        app.alerts.buttons["Delete purchases and memos"].tap()
+        XCTAssertTrue(one.waitForNonExistence(timeout: 15), "that account is gone")
+        XCTAssertTrue(all.exists, "the other stays")
+        all.tap()
+        app.alerts.buttons["Delete purchases and memos"].tap()
+        XCTAssertTrue(all.waitForNonExistence(timeout: 15), "nothing from Wallet is left")
+        XCTAssertEqual(sync.label, "Connect Apple Wallet")
+    }
+
     /// Deletes the sample FinanceKit account (its transactions cascade) as the
     /// synthetic owner, through the same REST API the app uses.
     private func removeSampleAccount() -> Bool {

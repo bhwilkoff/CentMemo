@@ -126,6 +126,9 @@ When shipping any user-facing feature:
 | Share a whole theme (N4, DESIGN S6) | ✅ | ✅ | 🚧 | Cover, Pages, Lines; any memo left out; the same papers, shapes and underlines; never an amount |
 | Suggestions on Unexamined (D7) | ✅ | ✅ | ✅ | memo_suggestions() in the database: bills never suggested (bill MCCs, or the same charge in two earlier months), three different places, a moment per pick so the question fits (SuggestionWords / MOMENTS). One invitation card at a time with Another; no count. Seen on the open Duo and web; the iPhone 12 tap tier is blocked by Screen Time |
 | Connect Apple Wallet (FinanceKit sync, history tokens) | n/a | ✅ | n/a | Ben's real syncs on his Duo (2026-11-22 on; 2026-11-24: 6,982 events). The button reads Sync once connected. A revocation deleting rows is unseen on real data |
+| Spending by category, beside the month before (K1) | ✅ | ✅ | 🚧 | CategorySpending (Core) / byCategory (web), one shared fixture; a tap shows those purchases. test_web_states, FilterUITests on the iPhone 12. Mac builds, not yet seen; Duo and iPad not yet seen |
+| Delete Apple Wallet purchases (K2) | ✅ | ✅ | 🚧 | Keeps the account and imported purchases; copied photos and links' pictures go too. One account no longer shared: iPhone only, where Wallet is. test_web_states (real rows and file), WalletSyncUITests with the sample Wallet |
+| Wallet access turned off, noticed with the app closed | n/a | 🚧 | n/a | Daily background refresh (`WalletAccessCheck`); iOS chooses when, and no run has been observed |
 | FinanceKit background delivery | n/a | ✅ | n/a | iOS 26 extension; first delivery seen on the Duo 2026-11-24 5:42pm with the app closed (server logs) |
 
 ## 3. Telling the story

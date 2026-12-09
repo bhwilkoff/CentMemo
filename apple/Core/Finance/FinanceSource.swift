@@ -1,5 +1,6 @@
 import Foundation
 #if canImport(FinanceKit) && os(iOS)
+import BackgroundTasks
 import FinanceKit
 #endif
 
@@ -14,10 +15,13 @@ protocol FinanceSource {
     func requestAccess() async throws -> Bool
     /// Changes since the saved history token (nil = everything shared).
     func changes(since token: Data?) async throws -> FinanceChanges
+    /// Accounts this device synced before and the person no longer shares.
+    func unshared(since token: Data?) async -> Set<String>
 }
 
 extension FinanceSource {
     var isWallet: Bool { false }
+    func unshared(since token: Data?) async -> Set<String> { [] }
 }
 
 struct FinanceChanges: Sendable {
@@ -96,6 +100,10 @@ struct UnavailableFinanceSource: FinanceSource {
 struct SampleFinanceSource: FinanceSource {
     var unavailableReason: String? { nil }
     func requestAccess() async throws -> Bool { true }
+    /// APP_SAMPLE_UNSHARED=1: as if the person stopped sharing the sample Apple Cash.
+    func unshared(since token: Data?) async -> Set<String> {
+        ProcessInfo.processInfo.environment["APP_SAMPLE_UNSHARED"] == "1" ? ["sample-cash"] : []
+    }
     func changes(since token: Data?) async throws -> FinanceChanges {
         // Shaped like a real Wallet: two accounts, one without a credit limit, and a
         // pending purchase with no posted date (the mix that broke the first real sync).
@@ -142,6 +150,16 @@ struct FinanceKitSource: FinanceSource {
 
     func requestAccess() async throws -> Bool {
         try await FinanceStore.shared.requestAuthorization() == .authorized
+    }
+
+    /// The saved token names every account THIS device synced (ids differ by device, so
+    /// another phone's accounts are never taken for unshared ones). Any doubt answers none.
+    func unshared(since token: Data?) async -> Set<String> {
+        guard let token, FinanceStore.isDataAvailable(.financialData),
+              (try? await FinanceStore.shared.authorizationStatus()) == .authorized,
+              let synced = try? JSONDecoder().decode([String: FinanceStore.HistoryToken].self, from: token),
+              let shared = try? await FinanceStore.shared.accounts(query: AccountQuery()) else { return [] }
+        return Set(synced.keys).subtracting(shared.map(\.id.uuidString))
     }
 
     func changes(since token: Data?) async throws -> FinanceChanges {
@@ -199,7 +217,9 @@ struct FinanceKitSource: FinanceSource {
         case .liability(let x):
             FinanceAccount(sourceID: x.id.uuidString, kind: "liability", displayName: name(x.displayName, or: x.institutionName.isEmpty ? "Account" : x.institutionName),
                            institution: String(x.institutionName.prefix(120)), currency: currency(x.currencyCode),
-                           creditLimitMinor: x.creditInformation.creditLimit.map { minor($0.amount) })
+                           // Addendum 3.1, the minimum needed: no screen shows a credit limit, so it
+                           // isn't read. The null clears one an earlier build stored.
+                           creditLimitMinor: nil)
         @unknown default:
             FinanceAccount(sourceID: UUID().uuidString, kind: "asset", displayName: "Account", institution: "", currency: "USD")
         }
@@ -250,6 +270,14 @@ enum FinanceBackgroundSync {
               (try? await FinanceStore.shared.authorizationStatus()) == .authorized else { return }
         let key = FinanceSources.tokenKey(email)
         do {
+            // Deleted from CentMemo (here or on the web): only the person's own tap on
+            // Connect brings Wallet back, never a background wake.
+            guard Shared.financeToken(key) != nil else { return }
+            guard try await APIClient.shared.hasFinanceAccounts() else {
+                Shared.setFinanceToken(nil, key)
+                disable()
+                return
+            }
             let changes = try await FinanceKitSource().changes(since: FinanceSources.startToken(key))
             _ = try await APIClient.shared.syncFinance(changes)
             if let token = changes.newToken { Shared.setFinanceToken(token, key) }
@@ -301,4 +329,55 @@ enum FinanceRevocation {
         }
         #endif
     }
+}
+
+/// Looks once a day, with the app closed, whether Wallet access was turned off, so the
+/// deletion doesn't wait for the person to come back. iOS chooses the moment.
+enum WalletAccessCheck {
+    static let id = "com.learningischange.centmemo.walletaccess"
+
+    static func schedule(email: String?) {
+        #if canImport(FinanceKit) && os(iOS)
+        guard Shared.financeToken(FinanceSources.tokenKey(email)) != nil else { return }
+        let request = BGAppRefreshTaskRequest(identifier: id)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 24 * 3600)
+        do { try BGTaskScheduler.shared.submit(request) } catch { print("WalletAccessCheck: \(error)") }
+        #endif
+    }
+
+    static func run() async {
+        await APIClient.shared.reloadStoredSession()
+        let email = await APIClient.shared.email
+        await FinanceRevocation.check(email: email)
+        schedule(email: email)
+    }
+}
+
+/// The person deletes what CentMemo holds from Wallet without deleting their account
+/// (Addendum 3.5 and 3.6): everything, or one account they stopped sharing.
+enum WalletRemoval: Identifiable {
+    case everything, account(WalletAccount)
+    var id: String { if case .account(let a) = self { a.id } else { "everything" } }
+
+    func perform(email: String?) async throws {
+        let key = FinanceSources.tokenKey(email)
+        switch self {
+        case .everything:
+            FinanceBackgroundSync.disable()
+            try await APIClient.shared.deleteFinanceKitData()
+            Shared.setFinanceToken(nil, key)
+        case .account(let a):
+            try await APIClient.shared.deleteFinanceKitData(account: a.id)
+            // Without its token, sharing the account again starts from its beginning.
+            if let data = Shared.financeToken(key), var tokens = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                tokens[a.sourceID] = nil
+                if let rest = try? JSONSerialization.data(withJSONObject: tokens) { Shared.setFinanceToken(rest, key) }
+            }
+        }
+    }
+}
+
+struct WalletAccount: Decodable, Hashable, Identifiable, Sendable {
+    let id: String, sourceID: String, displayName: String
+    enum CodingKeys: String, CodingKey { case id, sourceID = "source_id", displayName = "display_name" }
 }

@@ -257,7 +257,18 @@
     return words.length ? '*' + words.join('*') + '*' : '';
   }
 
-  const api = { toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
+  // DESIGN K1: what a month's spending went to, by the bank's category. It adds up to
+  // the month's Spent. Same rule as Swift's CategorySpending (shared fixture).
+  const categoryName = (t) => t.plain_category || t.category || 'No category';
+  const isSpending = (t) => t.amount_minor < 0 && t.status !== 'rejected';
+  function byCategory(rows) {
+    const sums = new Map();
+    for (const t of rows) if (isSpending(t)) sums.set(categoryName(t), (sums.get(categoryName(t)) || 0) - t.amount_minor);
+    return [...sums].map(([category, spent]) => ({ category, spent }))
+      .sort((a, b) => b.spent - a.spent || (a.category < b.category ? -1 : 1));
+  }
+
+  const api = { categoryName, isSpending, byCategory, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
     looseMinor, parseVenmoCsv, parsePayPalCsv, parseCashAppCsv, detectExport, parseAnyExport };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.CentMoney = api;

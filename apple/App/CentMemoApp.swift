@@ -38,6 +38,9 @@ struct CentMemoApp: App {
                     // }
                 }
         }
+        #if os(iOS)
+        .backgroundTask(.appRefresh(WalletAccessCheck.id)) { await WalletAccessCheck.run() }
+        #endif
         #if os(macOS)
         .defaultSize(width: 1180, height: 760)
         .windowResizability(.contentMinSize)
@@ -99,6 +102,7 @@ struct RootView: View {
             // (the FinanceKit entitlement request's promise). Checked on every return
             // to the foreground, which is when someone comes back from Settings.
             .onChange(of: phase, initial: true) { _, now in
+                if now == .background { WalletAccessCheck.schedule(email: session.email) }
                 guard now == .active, session.isSignedIn else { return }
                 Task {
                     // W3: memos written but not yet sent (offline, or the app closed first).

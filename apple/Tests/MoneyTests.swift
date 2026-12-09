@@ -221,6 +221,25 @@ struct NarrativeFilterTests {
     }
 }
 
+/// The web's golden, read from the same file (tests/fixtures/category-spending.json).
+struct CategorySpendingTests {
+    private struct Fixture: Decodable { let rows: [LedgerEntry] }
+    private func load() throws -> (rows: [LedgerEntry], parts: [CategorySpending.Part]) {
+        let data = try Data(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../tests/fixtures/category-spending.json").standardized)
+        let raw = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        return (try JSONDecoder().decode(Fixture.self, from: data).rows,
+                (raw["parts"] as! [[Any]]).map { .init(category: $0[0] as! String, spentMinor: $0[1] as! Int) })
+    }
+    @Test func addsUpToTheMonthsSpending() throws {
+        let f = try load()
+        #expect(CategorySpending.parts(f.rows) == f.parts)
+    }
+    @Test func aCategoryShowsOnlyItsPurchases() throws {
+        #expect(NarrativeFilter(category: "Restaurants").apply(try load().rows).map(\.id) == ["a", "b"])
+    }
+}
+
 struct ThemeStripTests {
     private func entry(_ id: String, _ minor: Int, memo: String? = nil, themes: [String] = [], skipped: Bool = false) throws -> LedgerEntry {
         var json: [String: Any] = ["id": id, "txn_date": "2026-11-20", "amount_minor": minor]

@@ -311,6 +311,19 @@ const API = (() => {
     await dropSharedPictures([code]);
     must(await client().from('shares').delete().eq('code', code).select('code'));
   }
+  async function walletAccounts() {
+    return must(await client().from('accounts').select('id, display_name').eq('source', 'financekit').order('display_name'));
+  }
+  // As the apps' deleteFinanceKitData: files don't cascade, so copies and links' pictures go first.
+  async function deleteWallet() {
+    for (const l of must(await client().from('shares').select('code, memo_ids'))) {
+      if ((await walletIds(l.memo_ids)).size) await dropSharedPictures([l.code]);
+    }
+    const copies = must(await client().from('attachments').select('storage_path, transactions!inner(id)').not('storage_path', 'is', null).eq('transactions.source', 'financekit'));
+    const files = copies.flatMap((c) => c.storage_path.endsWith('.png') ? [c.storage_path, c.storage_path.slice(0, -4) + '.drawing'] : [c.storage_path]);
+    if (files.length) must(await client().storage.from('attachments').remove(files));
+    must(await client().from('accounts').delete().eq('source', 'financekit').select('id'));
+  }
   // Which of these came from Apple Wallet: their store and date are never prefilled.
   async function walletIds(ids) {
     return new Set(must(await client().from('transactions').select('id').eq('source', 'financekit').in('id', ids)).map((r) => r.id));
@@ -324,7 +337,7 @@ const API = (() => {
   }
 
   return {
-    makeShare, shares, turnOffShare, walletIds, getShare, SHARED_PICTURES, setPhoto,
+    walletAccounts, deleteWallet, makeShare, shares, turnOffShare, walletIds, getShare, SHARED_PICTURES, setPhoto,
     MCP_URL, client, session, onAuthChange, signInWithApple, finishAppleRedirect, signOut, deleteAccount,
     unexamined, suggestions, themeCounts, transactionCount, month, latestMonth, atSetting, transaction, stories,
     values, addValue, settingPlaces, copyUrls, setSkipped, renameValue, deleteValue, settingNames, renameSetting, saveMemo, importAppleCard, importExport, GROUNDS, ground, setGround,

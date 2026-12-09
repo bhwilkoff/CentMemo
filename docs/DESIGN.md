@@ -187,6 +187,18 @@ be able to design your 'share'."*
   phone, shrinking while typing. Every filled field keeps its label.
 
 
+## K. Spending facts and Wallet data (2026-12-09)
+
+**K1. By category is a fact, opened on purpose.** In the Narrative, under the month strip, a
+closed "By category" row opens the month's spending by the bank's category, largest first,
+each beside the month before. It adds up to Spent. No budgets, scores, arrows, or red or
+green: the person reads the change. A tap shows only those purchases, so a number leads
+back to the stories. One pencil mark (a check, or an underline on the web) shows the choice.
+**K2. Wallet data leaves when the person says so.** Settings has Delete Apple Wallet
+purchases on every platform that shows them. An account no longer shared is named there
+with its own delete; CentMemo never deletes it alone, because the memos go too. Each asks
+first and says the memos go.
+
 ## E. The memo editor (W3 and W4, Decision 069, Ben 2026-11-26)
 
 **E1. No Save button.** The memo sends itself after a pause and at once on leaving.

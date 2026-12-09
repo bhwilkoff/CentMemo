@@ -17,4 +17,20 @@ final class FilterUITests: DeviceTestCase {
         XCTAssertFalse(text(app, matching: "King Soopers").exists, "the unwritten event is filtered out")
         shot(app, "filter-written")
     }
+
+    /// DESIGN K1: the month by category beside the month before; a tap shows its purchases.
+    func testByCategory() {
+        let app = launch(["APP_START_TAB": "ledger"])
+        let open = app.buttons["by-category"]
+        XCTAssertTrue(open.waitForExistence(timeout: 30))
+        open.tap()
+        XCTAssertTrue(app.buttons["category-All spending"].waitForExistence(timeout: 5))
+        XCTAssertTrue(text(app, matching: "\\$[0-9.,]+ in [A-Z][a-z]+").waitForExistence(timeout: 15), "the month before")
+        shot(app, "by-category")
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'category-'"))
+        XCTAssertGreaterThan(rows.count, 1)
+        rows.element(boundBy: 1).tap()
+        XCTAssertTrue(rows.element(boundBy: 1).isSelected, "the chosen category is marked")
+        shot(app, "by-category-chosen")
+    }
 }

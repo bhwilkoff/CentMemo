@@ -1,5 +1,8 @@
 import Foundation
 import Observation
+#if canImport(FinanceKit) && os(iOS)
+import FinanceKit
+#endif
 
 /// Who is signed in, owned in one place; views read it from the environment.
 /// `dataVersion` bumps after any write so every list reloads (the Android
@@ -81,6 +84,11 @@ final class SessionStore {
             default: return "CentMemo couldn't reach its server."
             }
         }
+        #if canImport(FinanceKit) && os(iOS)
+        if let e = error as? FinanceError, case .dataRestricted = e {
+            return "Apple Wallet's financial data can't be read right now. Try again later."
+        }
+        #endif
         return error.localizedDescription
     }
 }
