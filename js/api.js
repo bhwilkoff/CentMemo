@@ -13,9 +13,17 @@ const API = (() => {
   // The connector's public address (workers/mcp-proxy on Cloudflare); the old Supabase address still works.
   const MCP_URL = 'https://mcp.centmemo.com';
 
+  // Another site could show CentMemo in a frame and trick a press (GitHub Pages can't send
+  // the header that forbids it), so a framed page never opens the person's session.
+  function framedByAnother() {
+    if (window.top === window.self) return false;
+    try { return window.top.location.origin !== location.origin; } catch (_) { return true; }
+  }
+
   let db = null;
   function client() {
     if (!db) {
+      if (framedByAnother()) throw new Error('Open CentMemo in its own window, at centmemo.com.');
       if (!window.supabase) throw new Error('The sign-in library did not load. Check your connection and reload.');
       db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }

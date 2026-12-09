@@ -548,3 +548,17 @@ link's copies are deleted when the link is turned off, and no share carries mone
 - Deleting Wallet rows goes through `deleteFinanceKitData` / `deleteWallet`, never a bare row delete: files don't cascade.
 - Account ids differ by device: an account is "no longer shared" only against this device's own saved token.
 - What Apple requires and where CentMemo stands: `docs/store/FINANCEKIT-COMPLIANCE.md`.
+
+## 072. Wallet data stays on the server for the web app, for one purpose, behind Apple's sign-in
+
+*Date: 2026-12-09*
+
+**Rule**: CentMemo keeps Wallet purchases on its server so people can use the web app. They are used only to show a person their own purchases. Only a Sign in with Apple session opens an Apple person's data. A page that can hold a session runs only our code and Apple's sign-in script.
+
+**Why**: Ben: "The goal is to ensure that we are using it for the right purposes (for both compliance reasons and to align with our values) and to ensure we are keeping it fully secure (encrypted, etc.) I'd like people to be able to use the web app, but not if it means compromising the financial data of our users or running afoul of the compliance for the app store." Apple's terms allow a web app and a hosted server, with consent, encryption and two-factor sign-in. Checking found that an emailed link also opened an account, and that a script from a public CDN could have read a session.
+
+**How to apply**:
+- A new table gets the `apple_sign_in_only` policy in the migration that creates it. A `security definer` function that reads or writes a person's rows calls `private.came_through_apple()`.
+- No script, font or style from another company on a page with a session. After changing an inline script: `node tests/web_security.test.mjs --write`.
+- Say "financial data" for Wallet and imported purchases and "stories" for what people add.
+- The program and the incident plan: `docs/SECURITY-PROGRAM.md`.

@@ -20,7 +20,9 @@ FinanceKit, WWDC24); developer.apple.com/financekit; the FinanceKit APIs Addendu
 | History tokens saved, an invalid token restarts, deletions applied | `FinanceSource.swift`, `APIClient.syncFinance` |
 | No third party without Apple's permission (3.2) | SQL policies and `SHARE_FINANCEKIT = false`; `tools/test_connector.mjs` |
 | Encrypted in transit and at rest (3.7) | HTTPS; Supabase |
-| New-device sign-in with two factors (3.7) | Sign in with Apple; our reading, Apple has not confirmed it |
+| New-device sign-in with two factors (3.7) | Sign in with Apple, and since 2026-12-09 no other session opens an Apple person's data; that this satisfies 3.7 is our reading |
+| Use on the web (3.4) and a hosted server (3.2, Developer Agreement 2.9) | `docs/SECURITY-PROGRAM.md`, with the quotes |
+| A written security program and incident plan (3.7, 3.8) | `docs/SECURITY-PROGRAM.md`; Ben has not yet approved it |
 
 ## Fixed 2026-12-09 (1.0.44 (45))
 
@@ -43,6 +45,12 @@ FinanceKit, WWDC24); developer.apple.com/financekit; the FinanceKit APIs Addendu
   opens.
 - An account no longer shared is named in Settings with its own delete. CentMemo does not
   delete it alone: the person's memos would go with it.
+
+- Found and closed: the auth server would also open an Apple person's account to an emailed
+  link, one factor. Seen in SQL (7,072 purchases readable), then 0 after the migration.
+- The web app ran a library from a public CDN with no integrity check, had no
+  Content-Security-Policy, and could be framed by another site. All three closed. The font
+  is ours too, so a page visit tells no one else.
 
 ## Open
 

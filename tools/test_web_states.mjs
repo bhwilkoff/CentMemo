@@ -54,6 +54,10 @@ ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id &
 const cdp = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
 const evaluate = async (expr) => (await cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
 await cdp('Page.enable'); await cdp('Network.enable');
+// Decision 072: anything the pages' Content-Security-Policy refuses during the whole run.
+const refused = new Set();
+ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.method === 'Log.entryAdded' && /Content Security Policy/.test(m.params.entry.text)) refused.add(m.params.entry.text.slice(0, 300)); });
+await cdp('Log.enable');
 // Test the files on disk, never a cached copy from an earlier run (an unversioned
 // HTML page was served stale from the reused profile, 2026-11-22).
 await cdp('Network.setCacheDisabled', { cacheDisabled: true });
@@ -679,6 +683,25 @@ ok(/never shared with Claude/.test(await (async () => { await cdp('Page.navigate
 ok(await evaluate('/https:\\/\\/mcp\\.centmemo\\.com/.test(document.body.innerText)'), 'connect/ gives the public address');
 
 ok(await evaluate('document.documentElement.scrollWidth <= 375'), `no horizontal scroll at 375 (${await evaluate('document.documentElement.scrollWidth')})`);
+console.log('The pages load only what they allow (Decision 072)');
+ok(refused.size === 0, 'nothing CentMemo needs was refused' + (refused.size ? ': ' + [...refused].join(' | ') : ''));
+await cdp('Page.navigate', { url: SITE });
+await waitFor('document.readyState === "complete"');
+ok(await waitFor('!!window.AppleID && !!window.supabase', 20000), 'Apple’s script and the sign-in library load');
+await evaluate('(() => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jquery@3"; document.head.append(s); const i = document.createElement("script"); i.textContent = "window.planted = 1"; document.head.append(i); return true; })()');
+await sleep(1500);
+ok(refused.size >= 2 && await evaluate('!window.planted && !window.jQuery'), 'control: a planted script, outside or inline, is refused');
+// The same files on another port are another site.
+const other = spawn('python3', ['-m', 'http.server', String(PORT + 1), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+await sleep(1200);
+await cdp('Page.navigate', { url: `http://127.0.0.1:${PORT + 1}/tools/phone-frame.html?src=${encodeURIComponent(SITE)}` });
+await sleep(3000);
+const framed = (await (await fetch(`http://127.0.0.1:${DEVTOOLS}/json`)).json()).length && (await cdp('Page.getFrameTree')).result.frameTree.childFrames?.[0]?.frame.id;
+const world = framed && (await cdp('Page.createIsolatedWorld', { frameId: framed })).result?.executionContextId;
+const framedText = world && (await cdp('Runtime.evaluate', { contextId: world, expression: 'document.body.innerText', returnByValue: true })).result?.result?.value;
+ok(/Open CentMemo in its own window/.test(framedText || ''), 'inside another site’s frame it opens nothing' + (framedText ? '' : ' (BLIND: the frame was not read)'));
+other.kill();
+
 console.log(failures ? `FAIL: ${failures} web state check(s); frames in ${OUT}` : `PASS: four states at 375px; frames in ${OUT}`);
 ws.close(); cleanup();
 process.exit(failures ? 1 : 0);

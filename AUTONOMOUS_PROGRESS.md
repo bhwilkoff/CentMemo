@@ -2765,3 +2765,12 @@ Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the ow
 - **Not yet seen:** a revocation, the daily check and an unshared account on real Wallet data;
   By category on the Duo, iPad and Mac.
 - **Shipped:** iOS and Mac 1.0.44 (45) uploaded. Not submitted for App Store review.
+
+### 2026-12-09 — Wallet data on the server: allowed, one purpose, locked to Apple's sign-in
+- **Ben:** keep the web app, "but not if it means compromising the financial data of our users".
+- **Done:** Decision 072, `docs/SECURITY-PROGRAM.md`, migration 20261209010000 (live). An
+  emailed link or password session no longer opens an Apple person's data (7,072 rows before,
+  0 after, counts only). Web: the library and font are ours, a Content-Security-Policy, no
+  framing by other sites. Privacy page separates financial data from stories.
+- **Verified:** test_all rc=0, with planted-script and framing controls.
+- **Ben's:** approve the security program; confirm two-factor on the admin accounts.
