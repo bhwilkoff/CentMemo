@@ -152,5 +152,11 @@ if (!control) {
   }
 }
 
+console.log('Sign in with Apple is the only way in (Decision 073)');
+for (const [what, path, body] of [['a new email account', 'signup', { password: crypto.randomUUID() + 'A!' }], ['an emailed link for someone new', 'otp', { create_user: true }]]) {
+  const r = await fetch(URL_ + '/auth/v1/' + path, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ email: `nobody-${Date.now()}@example.com`, ...body }) });
+  ok(r.status === 403 && /Sign in with Apple/.test(await r.text()), `${what} is refused (${r.status})`);
+}
+
 console.log(failures ? `FAIL: ${failures} check(s)` : 'PASS: row-level security holds on the deployed project');
 process.exit(failures ? 1 : 0);

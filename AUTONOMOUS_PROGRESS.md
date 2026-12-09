@@ -2774,3 +2774,12 @@ Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the ow
   framing by other sites. Privacy page separates financial data from stories.
 - **Verified:** test_all rc=0, with planted-script and framing controls.
 - **Ben's:** approve the security program; confirm two-factor on the admin accounts.
+
+### 2026-12-09 — Sign in with Apple is the only way in
+- **Ben:** "just disable any login except for login with Apple"; then "You have approval to
+  make any changes to my supabase that we need."
+- **Done:** Decision 073. Migration 20261209020000 and two auth hooks, on in the dashboard. The
+  one stored credit limit cleared.
+- **Verified live:** a new email account and an emailed link are refused (403). Ben's Duo
+  renewed its Apple session after the hooks went on. The five live suites pass.
+- **Not yet:** a fresh Apple sign-in, and Claude's connector renewing its own session.

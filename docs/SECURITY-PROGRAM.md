@@ -37,7 +37,7 @@ DECISIONS.md and a changed privacy page first.
 |---|---|
 | Encrypted in transit; at rest with AES-256 | HTTPS everywhere; Supabase (supabase.com/security) |
 | Each person reads only their own rows | Row-level security; `tools/test_rls.mjs` on the live project |
-| Sign in with Apple is the only way in. Three named accounts with made-up data (two tests, one directory reviewer) use a password | Policies `apple_sign_in_only` and `private.may_enter`; the auth server's own refusal waits for two hooks to be turned on (Decision 073); `supabase/tests/apple_sign_in_only.sql` |
+| Sign in with Apple is the only way in. Three named accounts with made-up data (two tests, one directory reviewer) use a password | Policies `apple_sign_in_only` and `private.may_enter`; two auth hooks refuse the sign-in itself (Decision 073, `tools/test_rls.mjs`); `supabase/tests/apple_sign_in_only.sql` |
 | Agents never write, and never read Wallet data | `tools/test_connector.mjs` |
 | Pages with a session run only our code and Apple's | `tests/web_security.test.mjs`, `tools/test_web_states.mjs` |
 | On the device: sealed cache, session in the Keychain | `ReadStore`, `Keychain` |

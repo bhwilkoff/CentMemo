@@ -573,6 +573,6 @@ link's copies are deleted when the link is turned off, and no share carries mone
 
 **How to apply**:
 - One rule, `private.may_enter`, answers for the policies and for both auth hooks. A fourth account is a new migration.
-- In the dashboard (Authentication, Hooks), Before User Created is `private.only_apple_accounts` and Customize Access Token is `private.only_apple_sessions`. **Not yet turned on, 2026-12-09.** Until then the auth server can still issue such a session; it reads and writes nothing.
-- After turning them on: run `tools/test_all.sh`, and have Ben sign in with Apple once. A broken token hook locks everyone out; turning it off in the same place undoes it.
+- In the dashboard (Authentication, Hooks), Before User Created is `private.only_apple_accounts` and Customize Access Token is `private.only_apple_sessions`. Both on since 2026-12-09; `tools/test_rls.mjs` sees them refuse.
+- After changing either: run `tools/test_all.sh`, and open CentMemo on a phone signed in with Apple. A broken token hook locks everyone out; turning it off in the same place undoes it.
 - When the directory review is over, remove `review@centmemo.com` from the list if Anthropic no longer needs it.
