@@ -32,6 +32,7 @@ final class SessionStore {
     }
 
     private func setLocal(_ g: Ground) {
+        ChosenLook.current = g.rawValue
         ground = g
         UserDefaults.standard.set(g.rawValue, forKey: "ground")
     }

@@ -18,22 +18,22 @@
             <!-- BEGIN design-tokens:resources. Generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <Color x:Key="BrandPrimary">#4A1520</Color>
-                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#4A1520"/>
-                    <Color x:Key="BrandOnPrimary">#FBFAF7</Color>
-                    <SolidColorBrush x:Key="BrandOnPrimaryBrush" Color="#FBFAF7"/>
-                    <Color x:Key="BrandBackground">#FBFAF7</Color>
-                    <SolidColorBrush x:Key="BrandBackgroundBrush" Color="#FBFAF7"/>
-                    <Color x:Key="BrandSurface">#FFFFFF</Color>
-                    <SolidColorBrush x:Key="BrandSurfaceBrush" Color="#FFFFFF"/>
-                    <Color x:Key="BrandSurfaceAlt">#F1EEEA</Color>
-                    <SolidColorBrush x:Key="BrandSurfaceAltBrush" Color="#F1EEEA"/>
-                    <Color x:Key="BrandText">#231B1C</Color>
-                    <SolidColorBrush x:Key="BrandTextBrush" Color="#231B1C"/>
-                    <Color x:Key="BrandTextMuted">#5E5455</Color>
-                    <SolidColorBrush x:Key="BrandTextMutedBrush" Color="#5E5455"/>
-                    <Color x:Key="BrandBorder">#D9D2CF</Color>
-                    <SolidColorBrush x:Key="BrandBorderBrush" Color="#D9D2CF"/>
+                    <Color x:Key="BrandPrimary">#044B55</Color>
+                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#044B55"/>
+                    <Color x:Key="BrandOnPrimary">#F3FCFE</Color>
+                    <SolidColorBrush x:Key="BrandOnPrimaryBrush" Color="#F3FCFE"/>
+                    <Color x:Key="BrandBackground">#D4F8FE</Color>
+                    <SolidColorBrush x:Key="BrandBackgroundBrush" Color="#D4F8FE"/>
+                    <Color x:Key="BrandSurface">#F6FDFF</Color>
+                    <SolidColorBrush x:Key="BrandSurfaceBrush" Color="#F6FDFF"/>
+                    <Color x:Key="BrandSurfaceAlt">#BDEDF5</Color>
+                    <SolidColorBrush x:Key="BrandSurfaceAltBrush" Color="#BDEDF5"/>
+                    <Color x:Key="BrandText">#04272C</Color>
+                    <SolidColorBrush x:Key="BrandTextBrush" Color="#04272C"/>
+                    <Color x:Key="BrandTextMuted">#365C63</Color>
+                    <SolidColorBrush x:Key="BrandTextMutedBrush" Color="#365C63"/>
+                    <Color x:Key="BrandBorder">#A5D4DD</Color>
+                    <SolidColorBrush x:Key="BrandBorderBrush" Color="#A5D4DD"/>
                     <Color x:Key="SemanticSuccess">#1E7A4F</Color>
                     <SolidColorBrush x:Key="SemanticSuccessBrush" Color="#1E7A4F"/>
                     <Color x:Key="SemanticWarning">#8A5A00</Color>
@@ -80,27 +80,27 @@
                     <SolidColorBrush x:Key="SemanticThemeRoseBrush" Color="#9D3A67"/>
                     <Color x:Key="SemanticThemeStone">#6F6964</Color>
                     <SolidColorBrush x:Key="SemanticThemeStoneBrush" Color="#6F6964"/>
-                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#43131D"/>
-                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#3B111A"/>
-                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#664A1520"/>
+                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#04444D"/>
+                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#033C44"/>
+                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#66044B55"/>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <Color x:Key="BrandPrimary">#F0B9BE</Color>
-                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#F0B9BE"/>
-                    <Color x:Key="BrandOnPrimary">#4A1520</Color>
-                    <SolidColorBrush x:Key="BrandOnPrimaryBrush" Color="#4A1520"/>
-                    <Color x:Key="BrandBackground">#171615</Color>
-                    <SolidColorBrush x:Key="BrandBackgroundBrush" Color="#171615"/>
-                    <Color x:Key="BrandSurface">#201E1D</Color>
-                    <SolidColorBrush x:Key="BrandSurfaceBrush" Color="#201E1D"/>
-                    <Color x:Key="BrandSurfaceAlt">#2A2826</Color>
-                    <SolidColorBrush x:Key="BrandSurfaceAltBrush" Color="#2A2826"/>
-                    <Color x:Key="BrandText">#EFE9E7</Color>
-                    <SolidColorBrush x:Key="BrandTextBrush" Color="#EFE9E7"/>
-                    <Color x:Key="BrandTextMuted">#B8AEAC</Color>
-                    <SolidColorBrush x:Key="BrandTextMutedBrush" Color="#B8AEAC"/>
-                    <Color x:Key="BrandBorder">#3A3634</Color>
-                    <SolidColorBrush x:Key="BrandBorderBrush" Color="#3A3634"/>
+                    <Color x:Key="BrandPrimary">#88DDED</Color>
+                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#88DDED"/>
+                    <Color x:Key="BrandOnPrimary">#02242A</Color>
+                    <SolidColorBrush x:Key="BrandOnPrimaryBrush" Color="#02242A"/>
+                    <Color x:Key="BrandBackground">#05191D</Color>
+                    <SolidColorBrush x:Key="BrandBackgroundBrush" Color="#05191D"/>
+                    <Color x:Key="BrandSurface">#0B2529</Color>
+                    <SolidColorBrush x:Key="BrandSurfaceBrush" Color="#0B2529"/>
+                    <Color x:Key="BrandSurfaceAlt">#0F3136</Color>
+                    <SolidColorBrush x:Key="BrandSurfaceAltBrush" Color="#0F3136"/>
+                    <Color x:Key="BrandText">#E0F0F3</Color>
+                    <SolidColorBrush x:Key="BrandTextBrush" Color="#E0F0F3"/>
+                    <Color x:Key="BrandTextMuted">#9EBEC4</Color>
+                    <SolidColorBrush x:Key="BrandTextMutedBrush" Color="#9EBEC4"/>
+                    <Color x:Key="BrandBorder">#1D444A</Color>
+                    <SolidColorBrush x:Key="BrandBorderBrush" Color="#1D444A"/>
                     <Color x:Key="SemanticSuccess">#5CC593</Color>
                     <SolidColorBrush x:Key="SemanticSuccessBrush" Color="#5CC593"/>
                     <Color x:Key="SemanticWarning">#E8B04B</Color>
@@ -147,9 +147,9 @@
                     <SolidColorBrush x:Key="SemanticThemeRoseBrush" Color="#FF99C2"/>
                     <Color x:Key="SemanticThemeStone">#B3ACA6</Color>
                     <SolidColorBrush x:Key="SemanticThemeStoneBrush" Color="#B3ACA6"/>
-                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#D8A7AB"/>
-                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#C09498"/>
-                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#66F0B9BE"/>
+                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#7AC7D5"/>
+                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#6DB1BE"/>
+                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#6688DDED"/>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <x:Double x:Key="Space1">4</x:Double>
@@ -167,7 +167,7 @@
     <Application.Styles>
         <!-- The brand accent (instead of the default purple) and the type ramp. -->
         <!-- BEGIN design-tokens:styles. Generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. -->
-        <sty:FluentAvaloniaTheme CustomAccentColor="#4A1520" />
+        <sty:FluentAvaloniaTheme CustomAccentColor="#044B55" />
 
         <!-- The six-level type ramp, adopted via Classes. Refuse a seventh level. -->
         <Style Selector="TextBlock.view-heading"> <!-- L1 pageTitle -->

@@ -95,6 +95,12 @@ Roll again past ~50 KB. Never trim, edit, or summarize an entry in place.
 - 066: Wallet data in the connector is built and off until Apple answers in writing
 - 067: A story link publishes only what the server reads from the person's own memos
 - 068: The database keeps Wallet from agents; the connector's code is the second lock
+- 069: The memo saves itself, is styled in Markdown, and holds ink and photos as parts
+- 070: Workers deploy with one Keychain Cloudflare token (tools/cf.sh), never wrangler login (owner 2026-11-30)
+- 071: CentMemo reads only the Wallet data it shows, and the person can delete it without deleting their account
+- 072: Wallet data stays on the server for the web app, for one purpose, behind Apple's sign-in
+- 073: Sign in with Apple is the only way in, for everyone (completes 058, narrows 063)
+- 074: The color a person chooses sets the whole look (replaces 060)
 
 ---
 
@@ -576,3 +582,32 @@ link's copies are deleted when the link is turned off, and no share carries mone
 - In the dashboard (Authentication, Hooks), Before User Created is `private.only_apple_accounts` and Customize Access Token is `private.only_apple_sessions`. Both on since 2026-12-09; `tools/test_rls.mjs` sees them refuse.
 - After changing either: run `tools/test_all.sh`, and open CentMemo on a phone signed in with Apple. A broken token hook locks everyone out; turning it off in the same place undoes it.
 - When the directory review is over, remove `review@centmemo.com` from the list if Anthropic no longer needs it.
+
+## 074. The color a person chooses sets the whole look (replaces 060)
+*Date: 2026-12-10*
+
+Each of the six colors is a complete look in light and dark: pencil (titles,
+actions, selection, drawn marks), ink, page tint, surfaces and lines, all in
+that color's hue. The bold color itself still marks what needs a memo. The
+default (aqua) look is the brand tokens; the brand's sanguine stays in the
+icon and on shared images only.
+
+**Why**: Ben: "The whole point of choosing a color is to fundamentally shift
+the appearance of the app. Only having it as the accent color for a few items
+does nothing and it makes it seem as though you have no customization for the
+app." Under 060 picking a color changed one highlighter stroke, and the pale
+sanguine pencil was the color he saw everywhere. His November objection still
+stands: the saturated color is never the page behind text.
+
+**How to apply**:
+- Looks are derived, not hand-picked: `node tools/colorsearch/themes.mjs
+  --write` puts each color's hue through one OKLCH recipe (fixed lightness and
+  chroma per token), so every look clears the same contrast floors (ink 7:1,
+  pencil and muted 4.5:1, both modes). Tune the recipe, never one hex.
+- Web: the generator writes an `html[data-ground]` block per look; the inline
+  script in index.html sets the attribute before first paint.
+- Apple: brand colors resolve through `ChosenLook.current` when drawn; the
+  root view carries `.id(session.ground)` so a new color redraws everything
+  (the tab and inbox path live in the store and survive).
+- `tools/test_grounds.mjs` fails on a look that misses a floor, drifts from
+  the recipe, or differs between web and Apple.

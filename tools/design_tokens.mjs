@@ -114,7 +114,20 @@ function webStyles(t) {
   const dark = ['  color-scheme: dark;', ...webVars(t, 'dark').map((l) => '  ' + l)];
   out.push('html[data-theme="dark"] {', ...dark, '}');
   out.push('@media (prefers-color-scheme: dark) {', '  html:not([data-theme="light"]) {', ...dark.map((l) => '  ' + l), '  }', '}');
+  // Each color a person can choose sets the whole look (Decision 074). The
+  // default color's look is the blocks above; the others follow, light then dark.
+  for (const [id, look] of looks(t)) {
+    const v = (mode) => Object.entries(look).map(([k, c]) => `  --color-${kebab(k)}: ${c[mode].toUpperCase()};`);
+    out.push(`html[data-ground="${id}"] {`, ...v('light'), '}');
+    out.push(`html[data-ground="${id}"][data-theme="dark"] {`, ...v('dark'), '}');
+    out.push('@media (prefers-color-scheme: dark) {', `  html[data-ground="${id}"]:not([data-theme="light"]) {`, ...v('dark').map((l) => '  ' + l), '  }', '}');
+  }
   return out;
+}
+
+// [id, look] for every color but the default, whose look is the brand tokens.
+function looks(t, all = false) {
+  return Object.entries(t.grounds || {}).filter(([id, g]) => !id.startsWith('$') && g.look && (all || !g.default)).map(([id, g]) => [id, g.look]);
 }
 
 function themeColorMeta(t) {
@@ -177,9 +190,37 @@ function appleDesign(t) {
       L.push(c.kind === 'brand' ? '    // Brand: UI chrome only, never content meaning.' : '    // Semantic: content meaning only, never chrome.');
       kind = c.kind;
     }
-    L.push(`    nonisolated static let ${c.kind}${pascal(c.name)} = Color.tokenPair(light: 0x${hex6(c.light)}, dark: 0x${hex6(c.dark)})`);
+    const lookKeys = Object.keys(looks(t, true)[0]?.[1] || {});
+    if (c.kind === 'brand' && lookKeys.includes(c.name)) L.push(`    nonisolated static let ${c.kind}${pascal(c.name)} = Color.looked(${lookKeys.indexOf(c.name)})`);
+    else L.push(`    nonisolated static let ${c.kind}${pascal(c.name)} = Color.tokenPair(light: 0x${hex6(c.light)}, dark: 0x${hex6(c.dark)})`);
   }
   L.push('');
+  // Each color a person can choose sets the whole look (Decision 074): the
+  // brand colors above read the chosen color's row when they are drawn.
+  const all = looks(t, true);
+  if (all.length) {
+    const keys = Object.keys(all[0][1]);
+    L.push(`    /// Rows: ${keys.join(', ')}; each a (light, dark) pair.`);
+    L.push('    nonisolated private static let looks: [String: [(UInt32, UInt32)]] = [');
+    for (const [id, look] of all) L.push(`        "${id}": [${keys.map((k) => `(0x${hex6(look[k].light)}, 0x${hex6(look[k].dark)})`).join(', ')}],`);
+    L.push('    ]');
+    const def = (Object.entries(t.grounds).find(([, g]) => g.default) || all[0])[0];
+    L.push('');
+    L.push('    nonisolated private static func looked(_ i: Int) -> Color {');
+    L.push('        #if canImport(UIKit)');
+    L.push('        Color(uiColor: UIColor { traits in');
+    L.push(`            let p = (looks[ChosenLook.current] ?? looks["${def}"]!)[i]`);
+    L.push('            return platformColor(traits.userInterfaceStyle == .dark ? p.1 : p.0)');
+    L.push('        })');
+    L.push('        #else');
+    L.push('        Color(nsColor: NSColor(name: nil) { appearance in');
+    L.push(`            let p = (looks[ChosenLook.current] ?? looks["${def}"]!)[i]`);
+    L.push('            return platformColor(appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? p.1 : p.0)');
+    L.push('        })');
+    L.push('        #endif');
+    L.push('    }');
+    L.push('');
+  }
   L.push('    nonisolated private static func tokenPair(light: UInt32, dark: UInt32) -> Color {');
   L.push('        #if canImport(UIKit)');
   L.push('        Color(uiColor: UIColor { traits in');

@@ -8,8 +8,8 @@
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "splashBackground": "splash.png",
-  "bgColor": "#171615",
-  "iconColor": "#F0B9BE",
+  "bgColor": "#05191D",
+  "iconColor": "#88DDED",
   "disableBackHistoryAPI": false,
   "supportPortraitMode": false,
   "requiredMemory": 150

@@ -7,24 +7,35 @@ Sources: `mobile-first-density-design`, `money-story-design`, Human Shaped's
 palette lessons (DECISIONS, October 6 and 9), Ben's notes (memories
 `color-as-pops`, `no-handwriting-fonts`).
 
-## C. Color placement (Decision 060, replaces the full-screen ground of 059)
+## C. Color placement (Decision 074, replaces 060's color-as-marks-only)
 
-**C1. The page is paper and the text is ink.** Every screen's background is
-paper (near-white; near-neutral in dark mode). Body text is ink (near-black
-with a faint sanguine warmth), because reading comes first. Ben: "having an
-entire background of an app be aqua ... reads as too much color. It also
-makes the text harder to read."
+**C0. The color a person chooses sets the whole look.** Ben, 2026-12-10:
+"when you pick a color, you want the pencil lines to change, the text color
+to change, and for the app to genuinely look different." Each color has a
+look (design-tokens.json `grounds.<id>.look`, derived by
+`tools/colorsearch/themes.mjs`): pencil, ink, page, surfaces and lines, all
+in that color's hue at the same lightness, so every look reads equally well.
+The content (memos, purchases, amounts) never changes; everything around it
+does. `tools/test_grounds.mjs` fails if a look misses a contrast floor or
+drifts between web and Apple.
 
-**C2. Sanguine is the pencil (brand).** Page titles, actions, links, the
-selected tab, focus rings, and every drawn mark (the circled count, rules)
-are sanguine. It never carries content meaning.
+**C1. The page is a tint of the color, and the text is ink in its hue.** The
+page is a pale tint (dark mode: a deep shade), never the bold color itself.
+Ben, 2026-11-21: "having an entire background of an app be aqua ... reads as
+too much color. It also makes the text harder to read." Memos and long
+reading sit on the surface, nearly white (dark: a shade lighter than the page).
+
+**C2. The pencil is the color's deep shade.** Page titles, actions, links,
+the selected tab, focus rings, and every drawn mark (wavy rules, the circled
+count) are the pencil. Sanguine is the brand's own mark (the icon, the
+wordmark on shared images), not the app's pencil.
 *iOS*: ink is the system label color, set by nothing. A screen-wide
 `.foregroundStyle(ink)` outranks the tint, which turned every button ink
 (measured on the iPhone 12, 2026-11-22); give ink only to the views that
 need it, never to a whole screen.
 
-**C3. Color means something, never chrome. The person's color (aqua by
-default) and each theme's color have these jobs:**
+**C3. The bold color itself (aqua by default) and each theme's color mark
+meaning:**
 1. **What still needs you.** On the Unexamined screen, where every row is
    waiting, only the count sits on the person's color (one mark, not fifteen).
    In the Ledger, where examined and waiting purchases mix, a purchase
@@ -46,8 +57,7 @@ default) and each theme's color have these jobs:**
 On screen it is called **Color** (Ben, 2026-11-24). "Ground" survives only in
 code and the database, from 059.
 
-Nothing else is colored: no colored headers, bands, cards, tab bars, or
-backgrounds.
+The bold color is never a header, band, card fill or page.
 
 **C4. One focal point per screen.** If a screen has nothing unexamined and no
 values, it has no bold color. That is correct.

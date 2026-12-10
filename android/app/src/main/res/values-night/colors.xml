@@ -2,7 +2,7 @@
 <!-- Design tokens (dark), generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. -->
 <!-- Compose reads Color.kt; these serve themes.xml (the splash) and the launcher icon. -->
 <resources>
-    <color name="brand_primary">#FFF0B9BE</color>
-    <color name="brand_background">#FF171615</color>
-    <color name="brand_surface">#FF201E1D</color>
+    <color name="brand_primary">#FF88DDED</color>
+    <color name="brand_background">#FF05191D</color>
+    <color name="brand_surface">#FF0B2529</color>
 </resources>

@@ -5,22 +5,22 @@ package com.example.appname.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // --- BRAND tokens (UI chrome only, never content meaning) ---
-val BrandPrimaryLight = Color(0xFF4A1520)
-val BrandPrimaryDark = Color(0xFFF0B9BE)
-val BrandOnPrimaryLight = Color(0xFFFBFAF7)
-val BrandOnPrimaryDark = Color(0xFF4A1520)
-val BrandBackgroundLight = Color(0xFFFBFAF7)
-val BrandBackgroundDark = Color(0xFF171615)
-val BrandSurfaceLight = Color(0xFFFFFFFF)
-val BrandSurfaceDark = Color(0xFF201E1D)
-val BrandSurfaceAltLight = Color(0xFFF1EEEA)
-val BrandSurfaceAltDark = Color(0xFF2A2826)
-val BrandTextLight = Color(0xFF231B1C)
-val BrandTextDark = Color(0xFFEFE9E7)
-val BrandTextMutedLight = Color(0xFF5E5455)
-val BrandTextMutedDark = Color(0xFFB8AEAC)
-val BrandBorderLight = Color(0xFFD9D2CF)
-val BrandBorderDark = Color(0xFF3A3634)
+val BrandPrimaryLight = Color(0xFF044B55)
+val BrandPrimaryDark = Color(0xFF88DDED)
+val BrandOnPrimaryLight = Color(0xFFF3FCFE)
+val BrandOnPrimaryDark = Color(0xFF02242A)
+val BrandBackgroundLight = Color(0xFFD4F8FE)
+val BrandBackgroundDark = Color(0xFF05191D)
+val BrandSurfaceLight = Color(0xFFF6FDFF)
+val BrandSurfaceDark = Color(0xFF0B2529)
+val BrandSurfaceAltLight = Color(0xFFBDEDF5)
+val BrandSurfaceAltDark = Color(0xFF0F3136)
+val BrandTextLight = Color(0xFF04272C)
+val BrandTextDark = Color(0xFFE0F0F3)
+val BrandTextMutedLight = Color(0xFF365C63)
+val BrandTextMutedDark = Color(0xFF9EBEC4)
+val BrandBorderLight = Color(0xFFA5D4DD)
+val BrandBorderDark = Color(0xFF1D444A)
 
 // --- SEMANTIC tokens (content only, never chrome) ---
 // Read them through AppSemantics (Theme.kt), never through colorScheme, so

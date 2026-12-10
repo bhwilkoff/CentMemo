@@ -1,45 +1,45 @@
 {
-  "$about": "The one source of the app's look. Change a value here, run `node tools/design_tokens.mjs`, and every platform's token file is rewritten to match; `node tools/test_design_tokens.mjs` fails if any of them drifts. CentMemo: paper and ink, a sanguine pencil (#4A1520), and one bold color the person chooses used only as a mark (Decision 060, docs/DESIGN.md C1-C6). `grounds` lists the choices.",
+  "$about": "The one source of the app's look. Change a value here, run `node tools/design_tokens.mjs`, and every platform's token file is rewritten to match; `node tools/test_design_tokens.mjs` fails if any of them drifts. CentMemo: the color a person chooses sets the whole look: pencil, ink, page, surfaces and lines, light and dark (Decision 074, docs/DESIGN.md C1-C6). The brand tokens are the default color's look. `grounds` lists the choices and their looks; tools/colorsearch/themes.mjs derives each look.",
   "color": {
     "brand": {
       "primary": {
-        "light": "#4A1520",
-        "dark": "#F0B9BE",
-        "use": "the pencil: titles, actions, selection, drawn marks (DESIGN C2)"
+        "light": "#044B55",
+        "dark": "#88DDED",
+        "use": "the pencil, in the chosen color's hue: titles, actions, selection, drawn marks (DESIGN C2)"
       },
       "onPrimary": {
-        "light": "#FBFAF7",
-        "dark": "#4A1520",
+        "light": "#F3FCFE",
+        "dark": "#02242A",
         "use": "text and icons on primary"
       },
       "background": {
-        "light": "#FBFAF7",
-        "dark": "#171615",
+        "light": "#D4F8FE",
+        "dark": "#05191D",
         "use": "the page: paper (DESIGN C1)"
       },
       "surface": {
-        "light": "#FFFFFF",
-        "dark": "#201E1D",
+        "light": "#F6FDFF",
+        "dark": "#0B2529",
         "use": "cards for long reading and writing: the memo, story entries"
       },
       "surfaceAlt": {
-        "light": "#F1EEEA",
-        "dark": "#2A2826",
+        "light": "#BDEDF5",
+        "dark": "#0F3136",
         "use": "quiet fills: unselected chips, hover"
       },
       "text": {
-        "light": "#231B1C",
-        "dark": "#EFE9E7",
+        "light": "#04272C",
+        "dark": "#E0F0F3",
         "use": "ink: body text"
       },
       "textMuted": {
-        "light": "#5E5455",
-        "dark": "#B8AEAC",
+        "light": "#365C63",
+        "dark": "#9EBEC4",
         "use": "secondary text, captions"
       },
       "border": {
-        "light": "#D9D2CF",
-        "dark": "#3A3634",
+        "light": "#A5D4DD",
+        "dark": "#1D444A",
         "use": "hairlines and outlines"
       }
     },
@@ -257,31 +257,235 @@
     "card": 12
   },
   "grounds": {
-    "$about": "The person's color, chosen in Settings and stored in profiles. A mark, never a ground (DESIGN C3-C5): what still needs a memo, and the values they name. The same bright value in light and dark; ink text on it. Checked against 4,160 brands: no brand pairs any of them with sanguine.",
+    "$about": "The person's color, chosen in Settings and stored in profiles. `hex` is the bold color, used for marks (what still needs a memo) with ink text on it. `look` is the whole look it sets (Decision 074): every brand token in its hue, written by tools/colorsearch/themes.mjs --write.",
     "aqua": {
       "name": "Aqua",
       "hex": "#2FD4EC",
-      "default": true
+      "default": true,
+      "look": {
+        "primary": {
+          "light": "#044B55",
+          "dark": "#88DDED"
+        },
+        "onPrimary": {
+          "light": "#F3FCFE",
+          "dark": "#02242A"
+        },
+        "background": {
+          "light": "#D4F8FE",
+          "dark": "#05191D"
+        },
+        "surface": {
+          "light": "#F6FDFF",
+          "dark": "#0B2529"
+        },
+        "surfaceAlt": {
+          "light": "#BDEDF5",
+          "dark": "#0F3136"
+        },
+        "text": {
+          "light": "#04272C",
+          "dark": "#E0F0F3"
+        },
+        "textMuted": {
+          "light": "#365C63",
+          "dark": "#9EBEC4"
+        },
+        "border": {
+          "light": "#A5D4DD",
+          "dark": "#1D444A"
+        }
+      }
     },
     "sky": {
       "name": "Sky",
-      "hex": "#9AC0F8"
+      "hex": "#9AC0F8",
+      "look": {
+        "primary": {
+          "light": "#18417B",
+          "dark": "#B1D0FE"
+        },
+        "onPrimary": {
+          "light": "#F8FAFE",
+          "dark": "#0B1F3B"
+        },
+        "background": {
+          "light": "#E8F1FE",
+          "dark": "#0E1623"
+        },
+        "surface": {
+          "light": "#FAFCFE",
+          "dark": "#172130"
+        },
+        "surfaceAlt": {
+          "light": "#D3E4FE",
+          "dark": "#1F2C3F"
+        },
+        "text": {
+          "light": "#152235",
+          "dark": "#E6EDF9"
+        },
+        "textMuted": {
+          "light": "#46566E",
+          "dark": "#AAB9CE"
+        },
+        "border": {
+          "light": "#B7CCEC",
+          "dark": "#2E3E55"
+        }
+      }
     },
     "salmon": {
       "name": "Salmon",
-      "hex": "#FDA19B"
+      "hex": "#FDA19B",
+      "look": {
+        "primary": {
+          "light": "#722424",
+          "dark": "#FFBAB4"
+        },
+        "onPrimary": {
+          "light": "#FEF9F8",
+          "dark": "#371211"
+        },
+        "background": {
+          "light": "#FFEBE9",
+          "dark": "#211110"
+        },
+        "surface": {
+          "light": "#FEFBFA",
+          "dark": "#2E1A19"
+        },
+        "surfaceAlt": {
+          "light": "#FED9D6",
+          "dark": "#3D2322"
+        },
+        "text": {
+          "light": "#321A18",
+          "dark": "#F9E8E7"
+        },
+        "textMuted": {
+          "light": "#6C4C49",
+          "dark": "#CDAFAD"
+        },
+        "border": {
+          "light": "#EABFBB",
+          "dark": "#523432"
+        }
+      }
     },
     "apricot": {
       "name": "Apricot",
-      "hex": "#FEA669"
+      "hex": "#FEA669",
+      "look": {
+        "primary": {
+          "light": "#673201",
+          "dark": "#FABF99"
+        },
+        "onPrimary": {
+          "light": "#FFF9F5",
+          "dark": "#341600"
+        },
+        "background": {
+          "light": "#FFECE0",
+          "dark": "#201209"
+        },
+        "surface": {
+          "light": "#FEFBF9",
+          "dark": "#2C1C11"
+        },
+        "surfaceAlt": {
+          "light": "#FEDBC4",
+          "dark": "#3B2618"
+        },
+        "text": {
+          "light": "#301C0E",
+          "dark": "#F7EAE2"
+        },
+        "textMuted": {
+          "light": "#694F3D",
+          "dark": "#CAB2A3"
+        },
+        "border": {
+          "light": "#E5C3AC",
+          "dark": "#503726"
+        }
+      }
     },
     "citron": {
       "name": "Citron",
-      "hex": "#C7C43F"
+      "hex": "#C7C43F",
+      "look": {
+        "primary": {
+          "light": "#474500",
+          "dark": "#D3D391"
+        },
+        "onPrimary": {
+          "light": "#FAFBF3",
+          "dark": "#222100"
+        },
+        "background": {
+          "light": "#F2F3D4",
+          "dark": "#171707"
+        },
+        "surface": {
+          "light": "#FCFDF3",
+          "dark": "#22220F"
+        },
+        "surfaceAlt": {
+          "light": "#E5E6C0",
+          "dark": "#2D2D14"
+        },
+        "text": {
+          "light": "#23230A",
+          "dark": "#EEEEE0"
+        },
+        "textMuted": {
+          "light": "#57573A",
+          "dark": "#B9B9A0"
+        },
+        "border": {
+          "light": "#CDCEA8",
+          "dark": "#3F3F22"
+        }
+      }
     },
     "pistachio": {
       "name": "Pistachio",
-      "hex": "#B4C875"
+      "hex": "#B4C875",
+      "look": {
+        "primary": {
+          "light": "#3D4900",
+          "dark": "#C6D798"
+        },
+        "onPrimary": {
+          "light": "#F9FBF4",
+          "dark": "#1C2301"
+        },
+        "background": {
+          "light": "#ECF5D7",
+          "dark": "#141809"
+        },
+        "surface": {
+          "light": "#FAFDF4",
+          "dark": "#1E2311"
+        },
+        "surfaceAlt": {
+          "light": "#DEE8C4",
+          "dark": "#292E17"
+        },
+        "text": {
+          "light": "#1F240D",
+          "dark": "#EBEFE2"
+        },
+        "textMuted": {
+          "light": "#52593D",
+          "dark": "#B4BBA2"
+        },
+        "border": {
+          "light": "#C6D0AC",
+          "dark": "#3A4125"
+        }
+      }
     }
   }
 }

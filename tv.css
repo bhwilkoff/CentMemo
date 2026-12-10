@@ -26,11 +26,11 @@ html.tv {
 /* §4.4 colors come from design-tokens.json (the dark palette). */
 /* BEGIN design-tokens. Generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. */
 html.tv {
-  --tv-bg: #171615;
-  --tv-text: #EFE9E7;
-  --tv-text-muted: #B8AEAC;
-  --tv-accent: #F0B9BE;
-  --tv-focus-ring: #EFE9E7;
+  --tv-bg: #05191D;
+  --tv-text: #E0F0F3;
+  --tv-text-muted: #9EBEC4;
+  --tv-accent: #88DDED;
+  --tv-focus-ring: #E0F0F3;
 }
 /* END design-tokens */
 

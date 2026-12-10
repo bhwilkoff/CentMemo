@@ -17,6 +17,9 @@ struct CentMemoApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // A new color redraws every view in its look (Decision 074); the
+                // tab and the inbox's path live in the store, so they stay put.
+                .id(session.ground)
                 .environment(store)
                 .environment(session)
                 // Universal Links + custom-scheme dispatch.
@@ -53,6 +56,7 @@ struct CentMemoApp: App {
         Settings {
             // Signed out, the window keeps nothing of the person who was here.
             Group { if session.isSignedIn { SettingsView() } else { SignedOutSettings() } }
+                .id(session.ground)
                 .environment(store)
                 .environment(session)
                 .tint(Color.brandPrimary)

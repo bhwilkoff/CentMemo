@@ -3,8 +3,8 @@
   "short_name": "CentMemo",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBFAF7",
-  "theme_color": "#FBFAF7",
+  "background_color": "#D4F8FE",
+  "theme_color": "#D4F8FE",
   "icons": [
     {
       "src": "assets/brand/icon-192.png",

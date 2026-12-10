@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The person's color (Decision 060, docs/DESIGN.md C3-C5): a mark, never a
-/// ground. It shows what still needs a memo and the values they name; the
-/// same bright value in light and dark, with ink text on it. Values mirror
-/// design-tokens.json `grounds`; tools/test_grounds.mjs fails on drift.
+/// The person's color (Decision 074, docs/DESIGN.md C1-C6). It sets the whole
+/// look (pencil, ink, page, surfaces, lines; see `ChosenLook`), and the bright
+/// value itself marks what still needs a memo, with ink text on it. Values
+/// mirror design-tokens.json `grounds`; tools/test_grounds.mjs fails on drift.
 enum Ground: String, CaseIterable, Identifiable, Sendable {
     case aqua, sky, salmon, apricot, citron, pistachio
     var id: String { rawValue }
@@ -25,6 +25,12 @@ enum Ground: String, CaseIterable, Identifiable, Sendable {
     }
     /// Text on the person's color is ink in both modes (C5).
     static let onColor = Color(.sRGB, red: 0x23 / 255, green: 0x1B / 255, blue: 0x1C / 255)
+}
+
+/// Which color's look the brand colors draw in (Design.swift `looked`). Set
+/// before the views that use them are rebuilt; read wherever a color is drawn.
+enum ChosenLook {
+    nonisolated(unsafe) static var current = UserDefaults.standard.string(forKey: "ground") ?? Ground.aqua.rawValue
 }
 
 /// Editorial type on Apple platforms: New York (the system serif) for titles
