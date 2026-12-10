@@ -2783,3 +2783,8 @@ Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the ow
 - **Verified live:** a new email account and an emailed link are refused (403). Ben's Duo
   renewed its Apple session after the hooks went on. The five live suites pass.
 - **Not yet:** a fresh Apple sign-in, and Claude's connector renewing its own session.
+
+## 2026-12-10: the chosen color sets the whole look (Decision 074), v1.0.45 (46)
+- **Found:** picking a color changed one highlighter stroke; the pale sanguine pencil was everywhere (Ben: "it makes it seem as though you have no customization").
+- **Done:** six looks (pencil, ink, page tint, surfaces, lines) from one OKLCH recipe, light and dark; web blocks per look; Apple `ChosenLook` + root `.id(ground)`; test_grounds holds contrast and parity. test_all 17/17. Web live (checked). iOS and Mac 1.0.45 (46) uploaded to TestFlight.
+- **Verified:** web, all six looks in light and dark at 375px (headless, test owner). **Not verified:** iOS/iPad/Mac on a device; whether switching color in Settings redraws everything at once there.
