@@ -221,14 +221,14 @@ Apple.
 13. 🔮 macOS through the universal target.
 
 ### Blocked on Ben (not loop work)
-- Push the template upstream: branch `upstream/centmemo-finance-connector`
-  in ~/Documents/GitHub/UniversalAppTemplate (commit 7718d588). Ben looks
-  at the three skills first (the plan), then: push and merge, or a PR.
-- Sign in with Apple on the iPhone: sign out of the test account in
-  Settings, then sign in.
 - The Claude Duet test: add the connector on claude.ai, then ask once live
-  and once in a scheduled task.
-- The FinanceKit entitlement: waiting on Apple.
+  and once in a scheduled task. (Ben added the connector 2026-11-22; no later note says either ask was made.)
+- Apple's answer on the connector and Wallet data (FinanceKit Addendum 3.2, Developer Support case 103023652799). Verified: 2026-12-17, the 2026-12-09 reply did not answer it, a follow-up was drafted in Gmail, and nothing later records an answer.
+
+### Closed, checked 2026-12-17
+- Push the template upstream: commit 7718d588 is in UniversalAppTemplate's origin/main (merged with "Merge the CentMemo finance skills").
+- Sign in with Apple on the iPhone: Ben's Duo holds his real data and its Apple session renewed 2026-12-09.
+- The FinanceKit entitlement for the app: granted by Apple 2026-11-24 (case 23709013, "Resume here"); the delivery extension has run.
 
 ## Pending asks
 
@@ -1332,7 +1332,7 @@ Cadence (Ben said yes, 2026-11-23): ticks run back to back, about 60s apart. Wai
 - **Not verified:** the follow-up so the Duo opens the first suggestion
   (the list and suggestions now load together). The Duo refused launches
   (likely locked).
-- **For Ben:** the reason and prompt words ("First time here / What brought
+- **Asked of Ben (answered, checked 2026-12-17: Ben's 2026-11-24 answer 6 "change language so that it makes sense", then N3b shipped words on every action):** the reason and prompt words ("First time here / What brought
   you here?", "Biggest this month / What was it for?", "Your busiest day
   this month / What was the day about?", "A year ago you wrote").
 
@@ -1505,7 +1505,7 @@ Cadence (Ben said yes, 2026-11-23): ticks run back to back, about 60s apart. Wai
 - **Not seen on a phone:** the iPhone 12 still shows the Screen Time Time
   Limit on CentMemo. Tick 17's door "pass" ran under that overlay, so the
   claim is corrected above. The Duo runs TestFlight 15.
-- **Waiting on Ben:**
+- **Waited on Ben (closed, checked 2026-12-17: the iPhone 12 ran tests on 2026-11-26 and 2026-12-09, and TestFlight went past 16 to 1.0.45):**
   - lift the iPhone 12's limit
   - or say whether to install a debug build on the Duo, or ship TestFlight 16
 
@@ -1964,7 +1964,7 @@ Cadence (Ben said yes, 2026-11-23): ticks run back to back, about 60s apart. Wai
 - **Harness fix:** the web harness profile kept the "starters seen" flag
   between runs, which hid the first-run card. The test now clears it
   first.
-- **For Ben:** public links (three options in the brief; recommendation:
+- **Asked of Ben (answered, checked 2026-12-17: Ben's 2026-11-24 answer 1, and story links shipped in 1.0.28):** public links (three options in the brief; recommendation:
   unlisted links to the person's own words only). FinanceKit Addendum 3.2
   rules out CentMemo hosting Wallet amounts or places.
 - **Next:** item 10, files and opt-in uploaded copies.
@@ -2325,7 +2325,7 @@ Cadence (Ben said yes, 2026-11-23): ticks run back to back, about 60s apart. Wai
   to send, so cards keep the Setting.
 - **How it would work:** a snapshot per link, an unguessable address, no listing or
   indexing, turned off at once, and off with the memo, theme or account.
-- **For Ben:** is this the page; may the place be typed; does a link carry a name.
+- **Asked of Ben (answered, checked 2026-12-17: Ben's 2026-11-24 answer 1, no money ever shared, designed to show the setting, the memo, and the themes):** is this the page; may the place be typed; does a link carry a name.
 - **Next:** N3b (words on every action), then Settings at wide on Apple.
 
 ### Tick 52 — 2026-11-24 — N3b: the words on every action; Ben's history came back (1.0.25 (26))
