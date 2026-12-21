@@ -115,7 +115,26 @@ const API = (() => {
     if (error) throw error;
     return Object.fromEntries((data || []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
   }
-  async function deleteAccount() {
+  /**
+   * Deleting asks Apple once more, in a popup, for a fresh authorization code;
+   * supabase/functions/delete-account trades it for Apple's token and revokes
+   * it (Decision 075). Call first in the click, before any await, or Safari
+   * blocks the popup. Null when the popup can't open; throws when canceled.
+   */
+  async function appleCodeForDeletion() {
+    if (!window.AppleID) return null;
+    window.AppleID.auth.init({ clientId: APPLE_WEB_CLIENT_ID, scope: 'email', redirectURI: 'https://centmemo.com/', usePopup: true, state: randomHex(6) });
+    try {
+      const res = await window.AppleID.auth.signIn();
+      return (res && res.authorization && res.authorization.code) || null;
+    } catch (e) {
+      const code = e && (e.error || e.message);
+      if (code === 'popup_closed_by_user' || code === 'user_cancelled_authorize') throw new Error('Deleting was canceled. Your account is unchanged.');
+      return null;
+    }
+  }
+  /** Resolves to { deleted, revoked, reason }: revoked false means Apple still lists CentMemo. */
+  async function deleteAccount(appleCode) {
     // Storage files outlive the database cascade: remove the person's copies first.
     const { data: { user } } = await client().auth.getUser();
     if (user) {
@@ -123,8 +142,15 @@ const API = (() => {
       const { data: files } = await client().storage.from('attachments').list(user.id, { limit: 1000 });
       if (files && files.length) must(await client().storage.from('attachments').remove(files.map((f) => user.id + '/' + f.name)));
     }
-    must(await client().rpc('delete_my_account'));
+    await session();  // a fresh JWT before the Edge Function call
+    const { data, error } = await client().functions.invoke('delete-account', { body: { code: appleCode || undefined, client: 'web' } });
+    if (error) {
+      let message = null;
+      try { message = (await error.context.json()).message; } catch (_) {}
+      throw new Error(message || 'CentMemo couldn\u2019t delete your account. Try again.');
+    }
     await client().auth.signOut({ scope: 'local' });
+    return data;
   }
 
   /* ---- Reading ---- */
@@ -346,7 +372,7 @@ const API = (() => {
 
   return {
     walletAccounts, deleteWallet, makeShare, shares, turnOffShare, walletIds, getShare, SHARED_PICTURES, setPhoto,
-    MCP_URL, client, session, onAuthChange, signInWithApple, finishAppleRedirect, signOut, deleteAccount,
+    MCP_URL, client, session, onAuthChange, signInWithApple, finishAppleRedirect, signOut, appleCodeForDeletion, deleteAccount,
     unexamined, suggestions, themeCounts, transactionCount, month, latestMonth, atSetting, transaction, stories,
     values, addValue, settingPlaces, copyUrls, setSkipped, renameValue, deleteValue, settingNames, renameSetting, saveMemo, importAppleCard, importExport, GROUNDS, ground, setGround,
   };

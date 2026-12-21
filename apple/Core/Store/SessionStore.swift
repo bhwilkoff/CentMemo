@@ -51,9 +51,12 @@ final class SessionStore {
         email = nil
     }
 
-    func deleteAccount() async throws {
+    /// Set after a deletion Apple didn't hear about, for the sign-in screen to say once.
+    var appleLinkRemains = false
+
+    func deleteAccount(appleCode: String?) async throws {
         let key = FinanceSources.tokenKey(email)
-        try await APIClient.shared.deleteAccount()
+        appleLinkRemains = try await APIClient.shared.deleteAccount(appleCode: appleCode).appleLinkRemains
         FinanceBackgroundSync.disable()
         Shared.setFinanceToken(nil, key)
         isSignedIn = false

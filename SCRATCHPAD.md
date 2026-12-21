@@ -34,6 +34,7 @@
 - **Blocked on Ben**:
   - The Claude Duet test, once live and once in a scheduled task (Ben added the connector 2026-11-22; no later note says either ask was made).
   - iPad UI Automation (Settings > Developer): Verified: 2026-12-17, the last attempt on 2026-11-26 still needed the iPad's passcode ("Not seen: a real Apple Pencil (iPad needs its passcode for XCTest)") and nothing later says it was done.
+- **Apple token revocation on delete (Decision 075)**, 2026-12-21: written on branch `apple-revoke-on-delete`, PR open, not merged or deployed. Needs a Sign in with Apple key's three secrets in Supabase, then the `delete-account` deploy, before a build that calls it.
 - **Closed, checked 2026-12-17**: iPhone Apple sign-in. Ben's Duo holds his real data, and its Apple session renewed on 2026-12-09 (log entry "Sign in with Apple is the only way in").
 - **Loop**: stopped by Ben 2026-11-24. Start at "Resume here" in
   `AUTONOMOUS_PROGRESS.md` (unverified device checks, Ben's open choices,
