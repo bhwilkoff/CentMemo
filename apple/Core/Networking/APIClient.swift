@@ -106,12 +106,23 @@ final class APIClient {
         session = nil
     }
 
-    /// In-app account deletion (Decision 035): every row cascades.
-    func deleteAccount() async throws {
+    struct Deletion: Decodable, Equatable {
+        let deleted: Bool
+        let revoked: Bool
+        let reason: String?
+        /// Apple still lists CentMemo under Sign in with Apple, so the person should hear it.
+        var appleLinkRemains: Bool { !revoked && reason != "not_apple" }
+    }
+
+    /// In-app account deletion (Decisions 035, 075): the server ends the Sign in
+    /// with Apple link with `appleCode`, then every row cascades.
+    func deleteAccount(appleCode: String?) async throws -> Deletion {
         if let links = try? await shares() { await dropSharedPictures(links.map(\.code)) }
         try await removeAllCopies()
-        _ = try await raw("rest/v1/rpc/delete_my_account", method: "POST", body: [String: String]())
+        struct Body: Encodable { let code: String?; let client = "app" }
+        let data = try await raw("functions/v1/delete-account", method: "POST", body: Body(code: appleCode))
         session = nil
+        return (try? JSONDecoder().decode(Deletion.self, from: data)) ?? Deletion(deleted: true, revoked: false, reason: nil)
     }
 
     private static var expireDoor: Bool {

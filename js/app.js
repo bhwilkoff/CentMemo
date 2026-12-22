@@ -1070,7 +1070,13 @@
           return;
         }
         del.disabled = true; delNote.textContent = 'Deleting…';
-        try { await API.deleteAccount(); location.hash = ''; showAuth('Your account and everything in it is deleted.'); }
+        try {
+          const done = await API.deleteAccount(await API.appleCodeForDeletion());
+          location.hash = '';
+          showAuth(done && done.revoked === false && done.reason !== 'not_apple'
+            ? 'Your account and everything in it is deleted. Apple still lists CentMemo under Sign in with Apple in your Apple Account settings; you can remove it there.'
+            : 'Your account and everything in it is deleted.');
+        }
         catch (err) { del.disabled = false; delNote.textContent = err.message; }
       });
 

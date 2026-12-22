@@ -2788,3 +2788,10 @@ Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the ow
 - **Found:** picking a color changed one highlighter stroke; the pale sanguine pencil was everywhere (Ben: "it makes it seem as though you have no customization").
 - **Done:** six looks (pencil, ink, page tint, surfaces, lines) from one OKLCH recipe, light and dark; web blocks per look; Apple `ChosenLook` + root `.id(ground)`; test_grounds holds contrast and parity. test_all 17/17. Web live (checked). iOS and Mac 1.0.45 (46) uploaded to TestFlight.
 - **Verified:** web, all six looks in light and dark at 375px (headless, test owner). **Not verified:** iOS/iPad/Mac on a device; whether switching color in Settings redraws everything at once there.
+
+## 2026-12-21: deleting an account ends the Sign in with Apple link (Decision 075), v1.0.46 (47)
+- **Found:** deletion called `delete_my_account` straight from the clients; no Apple authorization code or token was kept, so nothing could be revoked (Tick 45's finding, the last step before 1.0 can be submitted).
+- **Done:** `supabase/functions/delete-account` (trade a fresh code, revoke, then delete with the person's session; still deletes and says so when Apple can't be reached or the key is missing). Web: Apple popup first in the click, then the function. Apple (iOS and Mac): `AppleReauthorization` asks for the code; the sign-in screen says once when Apple still lists CentMemo. Synthetic accounts skip Apple.
+- **Verified:** `tests/apple_revoke.test.mjs` (16, stand-in Apple and Supabase, a real ES256 signature); Swift Core tests incl. AccountDeletionTests; iOS and Mac builds; US English, version, and secrets checks.
+- **Not verified:** nothing deployed; Apple's real token and revoke endpoints never called; no deletion pressed on a device or the web. Needs the three Apple secrets in Supabase (whether a Sign in with Apple key exists is not known here) and the deploy in Decision 075.
+

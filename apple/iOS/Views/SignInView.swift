@@ -53,6 +53,11 @@ struct SignInView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.brandBackground)
         .tint(Color.brandPrimary)
+        .onAppear {
+            guard session.appleLinkRemains else { return }
+            session.appleLinkRemains = false
+            message = "Your account is deleted. Apple still lists CentMemo under Sign in with Apple in your Apple Account settings; you can remove it there."
+        }
     }
 
     private func finish(_ result: Result<ASAuthorization, Error>) async {

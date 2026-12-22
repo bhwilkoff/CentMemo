@@ -250,7 +250,15 @@ struct SettingsView: View {
         do { try await APIClient.shared.deleteValue(v.id); session.didChangeData() } catch { self.error = session.handle(error) }
     }
     private func deleteAccount() async {
-        do { try await session.deleteAccount() } catch { self.error = session.handle(error) }
+        var code: String?
+        if !SessionStore.isSynthetic(session.email) {
+            switch await AppleReauthorization.ask() {
+            case .canceled: return
+            case .code(let c): code = c
+            case .unavailable: break
+            }
+        }
+        do { try await session.deleteAccount(appleCode: code) } catch { self.error = session.handle(error) }
     }
 }
 

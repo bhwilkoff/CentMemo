@@ -101,6 +101,7 @@ Roll again past ~50 KB. Never trim, edit, or summarize an entry in place.
 - 072: Wallet data stays on the server for the web app, for one purpose, behind Apple's sign-in
 - 073: Sign in with Apple is the only way in, for everyone (completes 058, narrows 063)
 - 074: The color a person chooses sets the whole look (replaces 060)
+- 075: Deleting an account ends the Sign in with Apple link, and Apple never keeps an account from being deleted
 
 ---
 
@@ -611,3 +612,41 @@ stands: the saturated color is never the page behind text.
   (the tab and inbox path live in the store and survive).
 - `tools/test_grounds.mjs` fails on a look that misses a floor, drifts from
   the recipe, or differs between web and Apple.
+
+## 075. Deleting an account ends the Sign in with Apple link, and Apple never keeps an account from being deleted
+*Date: 2026-12-21*
+
+**Rule**: Deleting an account goes through the `delete-account` Edge Function,
+never straight to `delete_my_account`. The app (iPhone, iPad, Mac) and the web
+ask Apple once more for a fresh authorization code; the function trades it for
+Apple's token, revokes it at `appleid.apple.com/auth/revoke`, and then calls
+`delete_my_account` with the person's own session. No Apple token is ever
+stored. If the link can't be ended (no code, Apple refuses, the key isn't set),
+the account is still deleted and the person is told that Apple still lists
+CentMemo. The one refusal is a code from a different Apple ID.
+
+**Why:** App Review 5.1.1(v) and Apple's TN3194 expect an app with Sign in with
+Apple to revoke the person's tokens when they delete their account; 1.0 can't
+be submitted without it (Tick 45 found it). Asking at deletion keeps CentMemo
+from holding an Apple refresh token for every person just in case, and the
+second Apple prompt doubles as the confirmation. Blocking a deletion on Apple
+would keep someone's financial data against their wish, which is worse than an
+Apple listing they can remove themselves.
+
+**How to apply:**
+- Secrets in Supabase (Edge Functions, Secrets): `APPLE_TEAM_ID`,
+  `APPLE_SIWA_KEY_ID`, and `APPLE_SIWA_PRIVATE_KEY` (the `.p8` text of a key
+  with Sign in with Apple enabled, primary App ID `com.learningischange.centmemo`,
+  the web Services ID `com.learningischange.centmemo.web` grouped under it).
+  Without them every deletion answers `revoked: false, reason: not_configured`.
+- Deploy: `npx -y supabase@latest functions deploy delete-account --project-ref qucsmmazfalbyduxlavl --no-verify-jwt --use-api --yes`
+  (the function checks the session with Auth itself). The function must be live
+  before an app build that calls it ships; older builds still call the RPC.
+- The code's client must match the identifier that asked Apple: `app` uses the
+  bundle ID, `web` the Services ID plus the popup's redirect `https://centmemo.com/`.
+- On the web, the Apple popup must open first in the click, before any await,
+  or Safari blocks it; a blocked popup deletes without a code (and says so).
+- The synthetic accounts (`review`, `test-*` at centmemo.com) never reach Apple.
+- `tests/apple_revoke.test.mjs` holds the order (token, revoke, delete), each
+  fallback, the Apple ID check, and the signed client secret.
+
