@@ -3,9 +3,9 @@ name: Retry infrastructure failures
 # The sweep lives in the template: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-retry-infra-failures.yml
 # (docs/maintaining/REUSABLE-WORKFLOWS.md in the template).
 on:
-  # DORMANT BY DEFAULT: uncomment once this repo has scheduled workflows of its own to guard.
-  # schedule:
-  # - cron: "*/30 * * * *"
+  # GitHub sometimes never starts a job, on any trigger.
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       lookback_hours:
