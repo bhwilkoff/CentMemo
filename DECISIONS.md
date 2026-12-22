@@ -650,3 +650,4 @@ Apple listing they can remove themselves.
 - `tests/apple_revoke.test.mjs` holds the order (token, revoke, delete), each
   fallback, the Apple ID check, and the signed client secret.
 
+**Deployed December 21, 2026 (the account-deletion Apple link).** A Sign in with Apple key for CentMemo exists (ID 5H58HXJ7KT, primary App ID com.learningischange.centmemo), with a copy only in the login Keychain as `centmemo:APPLE_SIWA_P8_5H58HXJ7KT`. The three `APPLE_*` secrets are set on the Supabase project and `delete-account` is deployed. Apple accepts the key for both clients (a fake code returns invalid_grant). Not yet observed: a real Apple account deleted from the app or the website.
