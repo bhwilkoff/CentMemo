@@ -1,0 +1,42 @@
+# Compiles the Apple targets when Apple files change. Nothing is signed or uploaded; the store
+# build stays appstore-build.yml (dispatch only). A newer push cancels an older run.
+name: Apple build check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apple/**'
+      - 'project.yml'
+      - 'AppVersion.xcconfig'
+      - 'js/money/story-page.js'
+      - 'css/story-page.css'
+      - '.github/workflows/apple-check.yml'
+  pull_request:
+    paths:
+      - 'apple/**'
+      - 'project.yml'
+      - 'AppVersion.xcconfig'
+      - 'js/money/story-page.js'
+      - 'css/story-page.css'
+      - '.github/workflows/apple-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple:
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-check.yml@main
+    with:
+      project: "CentMemo.xcodeproj"
+      prepare: |
+        command -v xcodegen >/dev/null || brew install xcodegen; xcodegen generate
+      builds: >-
+        [
+        {"name": "iOS", "scheme": "CentMemo", "destination": "generic/platform=iOS"}
+        ]
