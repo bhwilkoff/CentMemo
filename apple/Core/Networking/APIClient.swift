@@ -37,6 +37,10 @@ final class APIClient {
         }
     }
 
+    /// Each memo's last send and the one on its way (MemoOutbox).
+    var delivered: [String: MemoDelivery] = [:]
+    var sending: [String: Task<Void, Error>] = [:]
+
     private(set) var session: Session? {
         didSet {
             if let session, let data = try? JSONEncoder().encode(session) { Keychain.save(data, account: "session") }
@@ -878,7 +882,8 @@ final class APIClient {
         guard !held.isEmpty else { return }
         let ids = held.map(\.id)
         let among = URLQueryItem(name: "transaction_id", value: "in.(\(ids.joined(separator: ",")))")
-        var storied = Set(unsent().keys)
+        // The Wallet extension can't open the drafts, so the app tells it which purchases have one.
+        var storied = Set(unsent().keys).union(Shared.unsentIDs)
         for table in ["memos", "attachments"] {
             let parts: [Part] = try await rest(table, [.init(name: "select", value: "transaction_id"), among])
             storied.formUnion(parts.map(\.transaction_id))

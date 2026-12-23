@@ -17,9 +17,16 @@ nonisolated enum Shared {
         return old
     }
 
+    /// Whether every purchase from Wallet was read by a build that dates it where the person is.
+    static func datedLocally(_ key: String) -> Bool { defaults.bool(forKey: "localDates-" + key) }
+    static func setDatedLocally(_ key: String) { defaults.set(true, forKey: "localDates-" + key) }
+
+    /// The purchases with a memo not yet sent: ids only, for the Wallet extension.
+    static var unsentIDs: [String] { defaults.stringArray(forKey: "unsent-ids") ?? [] }
+    static func setUnsentIDs(_ ids: [String]) { defaults.set(ids, forKey: "unsent-ids") }
+
     static func setFinanceToken(_ data: Data?, _ key: String) {
-        // A token saved by this build stands for rows dated where the person is (startToken).
-        if let data { defaults.set(data, forKey: key); defaults.set(true, forKey: "localDates-" + key) } else { defaults.removeObject(forKey: key) }
+        if let data { defaults.set(data, forKey: key) } else { defaults.removeObject(forKey: key) }
         UserDefaults.standard.removeObject(forKey: key)
     }
 }

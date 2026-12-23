@@ -40,4 +40,16 @@ struct OutboxTests {
         ReadStore.remove(name, durable: true)
         #expect(ReadStore.load(name, durable: true) == nil)
     }
+
+    // MEASURES (function): a memo they cleared just after it was sent does not stay in their Narrative
+    // IF RED (1): fix serverHas before the build ships
+    // SEEN RED: apple/Core/Networking/MemoOutbox.swift: `return last.state == .landed && d.same(as: last.draft)` -> `return last.state == .landed && (d.same(as: last.draft) || d.same(as: read))`
+    @Test func whatTheyWentBackToIsSentAfterAnEdit() {
+        let empty = MemoDraft(body: "", valueIDs: []), hello = MemoDraft(body: "hello", valueIDs: [])
+        for state in [MemoDelivery.State.sending, .failed, .landed] {
+            #expect(!MemoDelivery.serverHas(empty, read: empty, last: MemoDelivery(draft: hello, state: state)), "\(state)")
+        }
+        #expect(MemoDelivery.serverHas(hello, read: empty, last: MemoDelivery(draft: hello, state: .landed)))
+        #expect(MemoDelivery.serverHas(empty, read: empty, last: nil))
+    }
 }

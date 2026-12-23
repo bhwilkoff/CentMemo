@@ -50,4 +50,24 @@ struct LedgerRuleTests {
         #expect(sums.map(\.currency) == ["EUR", "USD"])
         #expect(sums.map(\.minor) == [10_000, 150])
     }
+
+    private struct Bank: FinanceSource {
+        var unavailableReason: String? { nil }
+        func requestAccess() async throws -> Bool { true }
+        /// As FinanceKit does: only a reading from a token reports what was removed.
+        func changes(since token: Data?) async throws -> FinanceChanges {
+            FinanceChanges(deletedSourceIDs: token == nil ? [] : ["dropped"], newToken: Data((token == nil ? "all" : "some").utf8))
+        }
+    }
+
+    // MEASURES (function): a pending charge the bank dropped does not stay in their Narrative after the update
+    // IF RED (1): do not ship the Wallet sync
+    // SEEN RED: apple/Core/Finance/FinanceSource.swift: `all.deletedSourceIDs += changes.deletedSourceIDs` -> ``
+    @Test func readingEverythingAgainStillRemovesWhatTheBankRemoved() async throws {
+        let again = try await FinanceSources.read(Bank(), since: Data("old".utf8), redating: true)
+        #expect(again.newToken == Data("all".utf8))
+        #expect(again.deletedSourceIDs == ["dropped"])
+        let usual = try await FinanceSources.read(Bank(), since: Data("old".utf8), redating: false)
+        #expect(usual.newToken == Data("some".utf8))
+    }
 }

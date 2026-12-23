@@ -667,3 +667,6 @@ or files the person never asked to lose.
 **How to apply.** `ReadStore.wipeReads` never touches the unsent folder. Sign
 out sends first and asks. `delete-account` must be deployed before a client
 that no longer removes files itself.
+While a memo is being sent, or after a send failed, nothing written counts as
+already sent (`MemoDelivery`). The app tells the Wallet extension which purchases
+have an unsent memo, by id only (`Shared.unsentIDs`).
