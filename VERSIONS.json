@@ -1,0 +1,9 @@
+{
+  "seen": [
+    {"version": "1.0.46", "platform": "ios", "device": "iphone", "build": "47",
+     "commit": "e511a6fdefa09307362cb8644e87d407e9153f21", "on": "2026-12-23",
+     "artifact": "docs/seen/1.0.46-ios.png"}
+  ],
+  "cannot_see": [],
+  "ship": []
+}
