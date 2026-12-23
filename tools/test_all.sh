@@ -17,6 +17,7 @@ run "US English" python3 tools/test_us_english.py
 run "version: MAJOR.MINOR.PATCH, both numbers bumped" python3 tools/test_version_contract.py
 run "agent files" python3 tools/test_agent_files.py
 run "app identity" python3 tools/test_app_identity.py
+run "the 375px frame page frames only this site" node tools/test_phone_frame.mjs
 if [ -r "$HOME/.centmemo/test-users.json" ]; then
   run "row-level security (deployed)" node tools/test_rls.mjs
   run "story links: strangers, hidden things, turning off (deployed)" node tools/test_shares.mjs
