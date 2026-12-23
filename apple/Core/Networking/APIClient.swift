@@ -47,7 +47,7 @@ final class APIClient {
                 settingNames = nil
                 settingPlaces = nil
                 Themes.current = [:]
-                ReadStore.wipe()
+                ReadStore.wipeReads()
             }
         }
     }
@@ -102,6 +102,7 @@ final class APIClient {
 
     func signOut() async {
         // This device only: the server's default ends the person's sign-in everywhere.
+        discardUnsent()
         _ = try? await raw("auth/v1/logout", query: [.init(name: "scope", value: "local")], method: "POST", body: [String: String](), authed: true)
         session = nil
     }
@@ -117,10 +118,9 @@ final class APIClient {
     /// In-app account deletion (Decisions 035, 075): the server ends the Sign in
     /// with Apple link with `appleCode`, then every row cascades.
     func deleteAccount(appleCode: String?) async throws -> Deletion {
-        if let links = try? await shares() { await dropSharedPictures(links.map(\.code)) }
-        try await removeAllCopies()
         struct Body: Encodable { let code: String?; let client = "app" }
         let data = try await raw("functions/v1/delete-account", method: "POST", body: Body(code: appleCode))
+        discardUnsent()
         session = nil
         return (try? JSONDecoder().decode(Deletion.self, from: data)) ?? Deletion(deleted: true, revoked: false, reason: nil)
     }
@@ -252,8 +252,7 @@ final class APIClient {
             return try await raw(path, query: query, method: method, body: body, prefer: prefer, authed: authed, retried: true)
         }
         guard (200..<300).contains(code) else {
-            throw path == "auth/v1/token" ? APIError.refused(Self.message(from: data, code: code), code: code)
-                : APIError.server(Self.message(from: data, code: code))
+            throw APIError.refused(Self.message(from: data, code: code), code: code)
         }
         if let name, let who = session?.userID, name.hasPrefix(who) {
             ReadStore.save(data, as: name, if: { Self.signedInID.withLock { $0 } == who })
@@ -593,6 +592,19 @@ final class APIClient {
                                     body: chunk, prefer: "return=representation,resolution=ignore-duplicates")
             inserted += try JSONDecoder().decode([IDRow].self, from: got).count
         }
+        // A later export of a purchase that was pending carries its new state; the insert
+        // above ignores rows already here.
+        let cleared = Dictionary(rows.filter { $0.status == "booked" }.map { ($0.sourceID, $0) }, uniquingKeysWith: { a, _ in a })
+        if !cleared.isEmpty {
+            struct Pending: Decodable { let id: String; let source_id: String }
+            struct Now: Encodable { let status = "booked"; let posted_date: String? }
+            let pending: [Pending] = try await rest("transactions", [.init(name: "select", value: "id,source_id"), .init(name: "account_id", value: "eq." + account.id),
+                                                                    .init(name: "status", value: "eq.pending"), .init(name: "limit", value: "1000")])
+            for p in pending {
+                guard let r = cleared[p.source_id] else { continue }
+                try await raw("rest/v1/transactions", query: [.init(name: "id", value: "eq." + p.id)], method: "PATCH", body: Now(posted_date: r.postedDate))
+            }
+        }
         try await raw("rest/v1/import_batches", query: [.init(name: "id", value: "eq.\(batch.id)")], method: "PATCH",
                       body: ["inserted_count": inserted])
         return ImportResult(inserted: inserted, skipped: rows.count - inserted)
@@ -738,18 +750,6 @@ final class APIClient {
                       body: ["storage_path": Optional<String>.none])
     }
 
-    /// Every copy in the person's folder goes before the account does: storage
-    /// files are not removed by the database's cascade.
-    private func removeAllCopies() async throws {
-        guard let uid = session?.userID else { return }
-        struct Item: Decodable { let name: String }
-        struct ListBody: Encodable { let prefix: String; let limit = 1000 }
-        let listed = try await storage("POST", "object/list/attachments", body: try JSONEncoder().encode(ListBody(prefix: uid)), contentType: "application/json")
-        let names = (try? JSONDecoder().decode([Item].self, from: listed))?.map { "\(uid)/\($0.name)" } ?? []
-        guard !names.isEmpty else { return }
-        _ = try await storage("DELETE", "object/attachments", body: try JSONEncoder().encode(["prefixes": names]), contentType: "application/json")
-    }
-
     private func storage(_ method: String, _ path: String, body: Data? = nil, contentType: String? = nil, upsert: Bool = false, cache: String? = nil) async throws -> Data {
         try await refreshIfNeeded()
         var req = URLRequest(url: Self.projectURL.appending(path: "storage/v1/" + path))
@@ -790,6 +790,16 @@ final class APIClient {
         struct Link: Decodable { let code: String; let memo_ids: [String] }
         struct Copy: Decodable { let storage_path: String }
         struct Row: Decodable { let id: String }
+        // Drafts for the purchases about to go are dropped with them; every other draft stays.
+        var gone: [String] = []
+        let drafted = Array(unsent().keys)
+        if !drafted.isEmpty {
+            var mine: [URLQueryItem] = [.init(name: "select", value: "id"), .init(name: "source", value: "eq.financekit"),
+                                        .init(name: "id", value: "in.(\(drafted.joined(separator: ",")))")]
+            if let account { mine.append(.init(name: "account_id", value: "eq." + account)) }
+            let rows: [Row] = try await rest("transactions", mine)
+            gone = rows.map(\.id)
+        }
         let links: [Link] = try await rest("shares", [.init(name: "select", value: "code,memo_ids")])
         for link in links {
             var query: [URLQueryItem] = [.init(name: "select", value: "id"), .init(name: "source", value: "eq.financekit"),
@@ -810,7 +820,8 @@ final class APIClient {
         var which: [URLQueryItem] = [.init(name: "source", value: "eq.financekit")]
         if let account { which.append(.init(name: "id", value: "eq." + account)) }
         try await raw("rest/v1/accounts", query: which, method: "DELETE")
-        ReadStore.wipe()
+        gone.forEach(forget)
+        ReadStore.wipeReads()
     }
 
     /// Writes one batch of FinanceKit changes: accounts upserted by their
@@ -851,12 +862,35 @@ final class APIClient {
                 inserted += try JSONDecoder().decode([IDRow].self, from: got).count
             }
         }
-        if !changes.deletedSourceIDs.isEmpty {
-            try await raw("rest/v1/transactions", query: [.init(name: "source", value: "eq.financekit"),
-                                                          .init(name: "source_id", value: "in.(\(changes.deletedSourceIDs.joined(separator: ",")))")],
-                          method: "DELETE")
+        for start in stride(from: 0, to: changes.deletedSourceIDs.count, by: 100) {
+            try await removeFromBank(Array(changes.deletedSourceIDs[start..<min(start + 100, changes.deletedSourceIDs.count)]))
         }
         return ImportResult(inserted: inserted, skipped: 0)
+    }
+
+    /// Wallet reported these gone. A purchase with no memo and nothing attached is deleted;
+    /// one that carries the person's story is kept and marked rejected (it leaves the totals).
+    private func removeFromBank(_ sourceIDs: [String]) async throws {
+        struct Held: Decodable { let id: String }
+        struct Part: Decodable { let transaction_id: String }
+        let held: [Held] = try await rest("transactions", [.init(name: "select", value: "id"), .init(name: "source", value: "eq.financekit"),
+                                                          .init(name: "source_id", value: "in.(\(sourceIDs.joined(separator: ",")))")])
+        guard !held.isEmpty else { return }
+        let ids = held.map(\.id)
+        let among = URLQueryItem(name: "transaction_id", value: "in.(\(ids.joined(separator: ",")))")
+        var storied = Set(unsent().keys)
+        for table in ["memos", "attachments"] {
+            let parts: [Part] = try await rest(table, [.init(name: "select", value: "transaction_id"), among])
+            storied.formUnion(parts.map(\.transaction_id))
+        }
+        let split = FinanceChanges.removal(of: ids, storied: storied)
+        if !split.keep.isEmpty {
+            try await raw("rest/v1/transactions", query: [.init(name: "id", value: "in.(\(split.keep.joined(separator: ",")))")],
+                          method: "PATCH", body: ["status": "rejected"])
+        }
+        if !split.delete.isEmpty {
+            try await raw("rest/v1/transactions", query: [.init(name: "id", value: "in.(\(split.delete.joined(separator: ",")))")], method: "DELETE")
+        }
     }
 
     private struct ImportBatch: Encodable { let source: String; let filename: String; let row_count: Int }

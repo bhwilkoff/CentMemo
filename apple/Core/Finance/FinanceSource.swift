@@ -48,6 +48,13 @@ struct FinanceChanges: Sendable {
     }
 }
 
+extension FinanceChanges {
+    /// Of the purchases the bank removed, which to delete and which to keep for their story.
+    static func removal(of ids: [String], storied: Set<String>) -> (delete: [String], keep: [String]) {
+        (ids.filter { !storied.contains($0) }, ids.filter { storied.contains($0) })
+    }
+}
+
 struct FinanceAccount: Sendable, Hashable {
     var sourceID: String
     var kind: String          // "asset" or "liability"
@@ -77,7 +84,8 @@ enum FinanceSources {
 
     /// Where the next sync starts: the saved token, unless the server holds nothing for it.
     static func startToken(_ key: String) async throws -> Data? {
-        guard let token = Shared.financeToken(key) else { return nil }
+        // Once, everything is read again: earlier builds dated evening purchases a day late.
+        guard let token = Shared.financeToken(key), Shared.defaults.bool(forKey: "localDates-" + key) else { return nil }
         return try await APIClient.shared.hasFinanceAccounts() ? token : nil
     }
 }
@@ -228,7 +236,7 @@ struct FinanceKitSource: FinanceSource {
     /// FinanceKit amounts are always positive; the sign is creditDebitIndicator.
     private static func row(_ t: FinanceKit.Transaction) -> ImportRow {
         let amount = minor(t.transactionAmount.amount)
-        let iso = { (d: Date) in LedgerDate.string(d) }
+        let iso = { (d: Date) in LedgerDate.day(of: d) }
         let status: String = switch t.status {
         case .authorized: "authorized"
         case .pending: "pending"

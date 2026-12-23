@@ -197,8 +197,10 @@ struct MakeLinkSheet: View {
         field = nil
         making = true
         let page = draft
+        var live: String?
         do {
             let code = try await APIClient.shared.makeShare(page)
+            live = code
             // W7: the chosen pictures, re-encoded with nothing but their pixels, then counted.
             let chosen = pictures.pictures
             if page.kind == .memo, !chosen.isEmpty {
@@ -211,7 +213,16 @@ struct MakeLinkSheet: View {
             made = (StoryLink.url(code), page)
             copied = false; error = nil
             Haptic.success()
-        } catch { self.error = session.handle(error); Haptic.error() }
+        } catch {
+            self.error = session.handle(error)
+            // The page is already public. Turn it off; if that fails too, show the link so
+            // the person knows it is there.
+            if let live {
+                do { try await APIClient.shared.turnOffShare(live) }
+                catch { made = (StoryLink.url(live), page); self.error = "The link was made, but its pictures weren’t added." }
+            }
+            Haptic.error()
+        }
         making = false
     }
 }

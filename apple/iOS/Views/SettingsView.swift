@@ -14,6 +14,10 @@ struct SettingsView: View {
     @State private var unshared: Set<String> = []
     @State private var walletRemoval: WalletRemoval?
     private let finance = FinanceSources.current
+    @FocusState private var naming: String?
+    @State private var savedNames: [String: String] = [:]
+    @State private var unsentAtSignOut = 0
+    @State private var confirmSignOut = false
 
     @Environment(\.horizontalSizeClass) private var width
     @State private var pane: SettingsPane = {
@@ -25,6 +29,25 @@ struct SettingsView: View {
     }()
 
     var body: some View {
+        panes
+            .onChange(of: naming) { old, _ in if let old { Task { await rename(old) } } }
+            .onDisappear { for v in values { Task { await rename(v.id) } } }
+            .alert(unsentAtSignOut == 1 ? "1 memo isn’t sent yet" : "\(unsentAtSignOut) memos aren’t sent yet", isPresented: $confirmSignOut) {
+                Button("Stay signed in", role: .cancel) { }
+                Button("Sign out and discard", role: .destructive) { Task { await session.signOut() } }
+            } message: {
+                Text("Connect to the internet to send them, or sign out and lose them.")
+            }
+    }
+
+    /// Sends what is waiting first; asks before discarding what can't be sent.
+    private func signOut() async {
+        await APIClient.shared.sendUnsent()
+        unsentAtSignOut = APIClient.shared.unsent().count
+        if unsentAtSignOut == 0 { await session.signOut() } else { confirmSignOut = true }
+    }
+
+    @ViewBuilder private var panes: some View {
         #if os(macOS)
         // The Mac's Settings window: one tab per section, in the app menu (⌘,).
         TabView(selection: $pane) {
@@ -104,14 +127,14 @@ struct SettingsView: View {
         switch p {
         case .look:
             Section("Color") {
-                HStack(spacing: Spacing.s3) {
+                FlowLayout(spacing: Spacing.s3) {
                     ForEach(Ground.allCases) { g in
                         Button { Task { do { try await session.choose(g) } catch { self.error = session.handle(error) } } } label: {
                             VStack(spacing: Spacing.s1) {
                                 Circle().fill(g.color).frame(width: 40, height: 40)
                                     .overlay(Circle().strokeBorder(session.ground == g ? Color.brandPrimary : Color.brandBorder,
                                                                    lineWidth: session.ground == g ? 3 : 1))
-                                Text(g.name).font(TypeRamp.caption)
+                                Text(g.name).font(TypeRamp.caption).fixedSize()
                                     .fontWeight(session.ground == g ? .semibold : .regular)
                             }
                         }
@@ -132,7 +155,8 @@ struct SettingsView: View {
                     HStack(spacing: Spacing.s3) {
                         Capsule().fill(ThemeHue.color(v.name)).frame(width: 4, height: 22)
                         TextField("Theme", text: $v.name).labelsHidden()
-                            .onSubmit { Task { await rename(v) } }
+                            .focused($naming, equals: v.id)
+                            .onSubmit { Task { await rename(v.id) } }
                         #if os(macOS)
                         // The Mac's forms have no swipe.
                         Button("Remove \(v.name)", systemImage: "minus.circle") { removing = v }
@@ -207,7 +231,7 @@ struct SettingsView: View {
         case .account:
             Section("Account") {
                 if let email = session.email { LabeledContent("Signed in as", value: email) }
-                Button("Sign out") { Task { await session.signOut() } }
+                Button("Sign out") { Task { await signOut() } }
                 Button("Delete account", role: .destructive) { confirmDelete = true }
             }
         case .about:
@@ -216,13 +240,13 @@ struct SettingsView: View {
     }
 
     private func load() async {
-        if values.isEmpty, let held = await APIClient.shared.kept({ try await APIClient.shared.values() }) { values = held }
-        do { values = try await APIClient.shared.values(); error = nil } catch { self.error = session.handle(error) }
+        if values.isEmpty, let held = await APIClient.shared.kept({ try await APIClient.shared.values() }) { adopt(held) }
+        do { adopt(try await APIClient.shared.values()); error = nil } catch { self.error = session.handle(error) }
     }
     private func addStarter(_ s: Themes.Starter) async {
         do {
             _ = try await APIClient.shared.addValue(s.name)
-            values = try await APIClient.shared.values()
+            adopt(try await APIClient.shared.values())
             session.didChangeData()
             Haptic.success()
         } catch { self.error = session.handle(error) }
@@ -243,8 +267,24 @@ struct SettingsView: View {
             Haptic.error()
         }
     }
-    private func rename(_ v: LifeValue) async {
-        do { try await APIClient.shared.renameValue(v.id, to: v.name); session.didChangeData() } catch { self.error = session.handle(error) }
+    /// A name is saved on Return, on leaving the field, and on leaving the screen; an empty
+    /// or refused one goes back to what it was.
+    private func rename(_ id: String) async {
+        guard let i = values.firstIndex(where: { $0.id == id }), let old = savedNames[id] else { return }
+        let new = values[i].name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard new != old else { return }
+        guard !new.isEmpty else { values[i].name = old; return }
+        savedNames[id] = new
+        do { try await APIClient.shared.renameValue(id, to: new); session.didChangeData() }
+        catch {
+            savedNames[id] = old
+            if let i = values.firstIndex(where: { $0.id == id }) { values[i].name = old }
+            self.error = session.handle(error)
+        }
+    }
+    private func adopt(_ fresh: [LifeValue]) {
+        values = fresh
+        savedNames = Dictionary(fresh.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
     }
     private func remove(_ v: LifeValue) async {
         do { try await APIClient.shared.deleteValue(v.id); session.didChangeData() } catch { self.error = session.handle(error) }
@@ -460,6 +500,11 @@ struct ImportButton: View {
         defer { working = false }
         do {
             let (kind, rows) = try Money.parseAnyExport(text)
+            guard !rows.isEmpty else {
+                result = "No purchases found in this \(kind.displayName) file."
+                Haptic.error()
+                return
+            }
             let r = try await APIClient.shared.importExport(kind, rows, filename: filename)
             result = "\(kind.displayName): \(r.inserted) new" + (r.skipped > 0 ? ", \(r.skipped) already in CentMemo." : ".")
             session.didChangeData()
@@ -478,6 +523,8 @@ struct ImportButton: View {
 /// have no Wallet data.
 struct WalletSyncButton: View {
     let finance: FinanceSource
+    /// The filled button on the empty screen.
+    var prominent = false
     @Environment(SessionStore.self) private var session
     @State private var working = false
     @State private var result: String?
@@ -494,7 +541,16 @@ struct WalletSyncButton: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
-            Button(working ? "Syncing…" : connected ? "Sync Apple Wallet" : "Connect Apple Wallet") { Task { await sync() } }
+            Group {
+                let title = working ? "Syncing…" : connected ? "Sync Apple Wallet" : "Connect Apple Wallet"
+                if prominent {
+                    // The style's own white label vanishes on dark mode's pale primary.
+                    Button { Task { await sync() } } label: { Text(title).foregroundStyle(Color.brandOnPrimary) }
+                        .buttonStyle(.borderedProminent)
+                } else {
+                    Button(title) { Task { await sync() } }
+                }
+            }
                 .disabled(working)
                 .accessibilityIdentifier("wallet-sync")
             if let result {

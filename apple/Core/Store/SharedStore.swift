@@ -18,7 +18,8 @@ nonisolated enum Shared {
     }
 
     static func setFinanceToken(_ data: Data?, _ key: String) {
-        if let data { defaults.set(data, forKey: key) } else { defaults.removeObject(forKey: key) }
+        // A token saved by this build stands for rows dated where the person is (startToken).
+        if let data { defaults.set(data, forKey: key); defaults.set(true, forKey: "localDates-" + key) } else { defaults.removeObject(forKey: key) }
         UserDefaults.standard.removeObject(forKey: key)
     }
 }

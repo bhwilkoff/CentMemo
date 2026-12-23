@@ -16,6 +16,23 @@ struct SignInView: View {
     @State private var message: String?
 
     var body: some View {
+        // Scrolls when large text or a short screen needs it; otherwise fills the screen as before.
+        GeometryReader { screen in
+            ScrollView {
+                content.frame(minHeight: screen.size.height).frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(Color.brandBackground)
+        .tint(Color.brandPrimary)
+        .onAppear {
+            guard session.appleLinkRemains else { return }
+            session.appleLinkRemains = false
+            message = "Your account is deleted. Apple still lists CentMemo under Sign in with Apple in your Apple Account settings; you can remove it there."
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: Spacing.s6) {
             Spacer()
             VStack(alignment: .leading, spacing: Spacing.s2) {
@@ -50,14 +67,6 @@ struct SignInView: View {
         }
         .padding(Spacing.s6)
         .frame(maxWidth: 520)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.brandBackground)
-        .tint(Color.brandPrimary)
-        .onAppear {
-            guard session.appleLinkRemains else { return }
-            session.appleLinkRemains = false
-            message = "Your account is deleted. Apple still lists CentMemo under Sign in with Apple in your Apple Account settings; you can remove it there."
-        }
     }
 
     private func finish(_ result: Result<ASAuthorization, Error>) async {

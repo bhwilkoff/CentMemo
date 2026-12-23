@@ -142,7 +142,9 @@ struct EntryDetailView: View {
         // page or the app sends it at once. An empty memo is removed only on leaving, so
         // clearing the words to start again never drops the themes on the way.
         .task(id: draft) {
-            guard !loading, entry != nil, !isSent(draft) else { return }
+            guard !loading, entry != nil else { return }
+            // Taken back to what the server has: the abandoned draft must not be sent later.
+            guard !isSent(draft) else { APIClient.shared.forget(entryID); return }
             // Kept at once, so a memo emptied or written just before the app closes still counts.
             APIClient.shared.keep(draft, for: entryID)
             guard !draft.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -271,8 +273,6 @@ struct EntryDetailView: View {
             .accessibilityIdentifier("add-photo")
         } header: {
             Text("Photos")
-        } footer: {
-            if photos.contains(where: { $0.kind == "photo" }) { Text("Touch and hold a photo to choose its style or add words under it.") }
         }
     }
 
@@ -285,7 +285,7 @@ struct EntryDetailView: View {
             if !values.isEmpty {
                 FlowLayout(spacing: 8) {
                     ForEach(values) { v in
-                        Button { toggle(v.id) } label: { ValueChip(name: v.name, isOn: chosen.contains(v.id)) }
+                        Button { toggle(v.id) } label: { ValueChip(name: v.name, isOn: chosen.contains(v.id)).frame(minHeight: 44).contentShape(Rectangle()) }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(chosen.contains(v.id) ? .isSelected : [])
                     }
@@ -438,7 +438,8 @@ struct EntryDetailView: View {
 
     /// Leaving the page or the app: whatever differs goes now, an empty memo included.
     private func flush() {
-        guard !loading, entry != nil, !isSent(draft) else { return }
+        guard !loading, entry != nil else { return }
+        guard !isSent(draft) else { APIClient.shared.forget(entryID); return }
         let d = draft
         APIClient.shared.keep(d, for: entryID)
         Task { await send(d, leaving: true) }

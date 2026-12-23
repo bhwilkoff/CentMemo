@@ -42,7 +42,9 @@ enum Money {
     static func parseCSV(_ text: String) -> [[String]] {
         var rows: [[String]] = [], row: [String] = [], field = ""
         var quoted = false
-        var chars = Array(text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text)
+        // Scalars, as the web reads code units: Swift's Characters join "\r\n" into one,
+        // which matched neither case, and a CRLF file became a single row.
+        var chars = Array(text.unicodeScalars.drop(while: { $0 == "\u{FEFF}" }))
         chars.append("\n")
         var i = 0
         while i < chars.count {
@@ -50,18 +52,23 @@ enum Money {
             if quoted {
                 if c == "\"" && i + 1 < chars.count && chars[i + 1] == "\"" { field.append("\""); i += 2; continue }
                 if c == "\"" { quoted = false; i += 1; continue }
-                field.append(c); i += 1; continue
+                field.unicodeScalars.append(c); i += 1; continue
             }
             switch c {
             case "\"": quoted = true
             case ",": row.append(field); field = ""
             case "\r": break
             case "\n": row.append(field); rows.append(row); row = []; field = ""
-            default: field.append(c)
+            default: field.unicodeScalars.append(c)
             }
             i += 1
         }
         return rows.filter { $0.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty } }
+    }
+
+    /// Amounts in each currency, never added across them.
+    static func byCurrency(_ amounts: [(currency: String, minor: Int)]) -> [(currency: String, minor: Int)] {
+        Dictionary(amounts.map { ($0.currency, $0.minor) }, uniquingKeysWith: +).sorted { $0.key < $1.key }.map { (currency: $0.key, minor: $0.value) }
     }
 
     /// MM/DD/YYYY -> YYYY-MM-DD

@@ -12,7 +12,7 @@ extension View {
             } label: {
                 Label(e.isSkipped ? "Bring back" : "Skip", systemImage: e.isSkipped ? "arrow.uturn.backward" : "forward")
             }
-            .tint(Color.brandTextMuted)
+            .tint(Ground.onColor)
         }
     }
 }

@@ -44,6 +44,7 @@ struct MemoPhotos: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 4))
                                     .contextMenu { menu(a) }
                                     .accessibilityIdentifier("memo-photo-strip")
+                                    .overlay(alignment: .topTrailing) { more(menuFor: a) }
                             }
                         }
                         words(g.first { !($0.caption ?? "").isEmpty })
@@ -60,6 +61,7 @@ struct MemoPhotos: View {
                     .contextMenu { menu(a) }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("memo-photo-mounted")
+                    .overlay(alignment: .topTrailing) { more(menuFor: a) }
                 case .plate:
                     let a = g[0]
                     VStack(alignment: .leading, spacing: Spacing.s2) {
@@ -70,6 +72,7 @@ struct MemoPhotos: View {
                     .contextMenu { menu(a) }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("memo-photo-plate")
+                    .overlay(alignment: .topTrailing) { more(menuFor: a) }
                 }
             }
             .listRowSeparator(.hidden)
@@ -80,6 +83,18 @@ struct MemoPhotos: View {
         if let c = a?.caption, !c.isEmpty, a?.kind == "photo" {
             Text(c).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
         }
+    }
+
+    /// The same choices a long press or secondary click gives, where they can be seen.
+    private func more(menuFor a: APIClient.Attachment) -> some View {
+        Menu { menu(a) } label: {
+            Image(systemName: "ellipsis.circle.fill").font(.title3)
+                .symbolRenderingMode(.palette).foregroundStyle(.white, .black.opacity(0.55))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+        .accessibilityLabel("Photo options")
+        .accessibilityIdentifier("photo-options")
     }
 
     @ViewBuilder private func menu(_ a: APIClient.Attachment) -> some View {
@@ -109,7 +124,8 @@ struct MemoPhotoImage: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120).background(Color.brandSurfaceAlt)
             }
         }
-        .accessibilityLabel(attachment.caption.flatMap { $0.isEmpty ? nil : $0 } ?? "A photo in this memo")
+        // With no picture, the note on screen is what there is to say.
+        .accessibilityLabel(image == nil ? (note ?? "Loading photo") : attachment.caption.flatMap { $0.isEmpty ? nil : $0 } ?? "A photo in this memo")
         .task(id: attachment.id) { await load() }
     }
 

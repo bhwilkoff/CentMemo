@@ -4,7 +4,7 @@ import Foundation
 /// What the server last answered, kept on this device so CentMemo opens at once and
 /// refreshes behind what it shows. Encrypted with a key that lives in the Keychain, named
 /// by person, in Caches (never backed up), and erased when the person changes.
-/// The Wallet extension neither reads nor erases it.
+/// (Unsent writing outlives a change of person: see wipeReads.) The Wallet extension neither reads nor erases it.
 nonisolated enum ReadStore {
     private static let keyName = "reads-key"
     private static let limit = 150
@@ -16,7 +16,7 @@ nonisolated enum ReadStore {
     }
 
     /// W3: what the person wrote and the server has not yet confirmed. Application
-    /// Support, so the system never purges it; erased with the reads when the person changes.
+    /// Support, so the system never purges it; kept when the person changes (wipeReads).
     private static var kept: URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appending(path: "unsent", directoryHint: .isDirectory)
     }
@@ -63,13 +63,19 @@ nonisolated enum ReadStore {
         }
     }
 
-    static func wipe() {
+    /// Erases what the server answered. What the person wrote and hasn't sent stays, sealed and
+    /// named by its person, until it is sent or they say to discard it (remove).
+    static func wipeReads() {
         guard !isExtension else { return }
         queue.sync {
             if let folder { try? FileManager.default.removeItem(at: folder) }
-            if let kept { try? FileManager.default.removeItem(at: kept) }
-            Keychain.delete(account: keyName)
-            held = nil
+        }
+    }
+
+    static func remove(_ name: String, durable: Bool = false) {
+        guard !isExtension else { return }
+        queue.sync {
+            if let url = file(name, durable: durable) { try? FileManager.default.removeItem(at: url) }
         }
     }
 

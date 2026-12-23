@@ -21,7 +21,7 @@ struct UnexaminedView: View {
         LoadState(isLoading: loading && entries.isEmpty, error: error, holds: !entries.isEmpty, retry: load) {
             if entries.isEmpty {
                 if hasAny {
-                    ContentUnavailableView("Every purchase has a memo.", systemImage: "checkmark")
+                    ContentUnavailableView("Nothing is waiting for a memo.", systemImage: "checkmark")
                 } else {
                     ContentUnavailableView {
                         Label("Nothing in your Narrative yet", systemImage: "tray")
@@ -29,7 +29,7 @@ struct UnexaminedView: View {
                         // FinanceKit Addendum 3.3: what is read and why, before the person is asked.
                         Text(LocalizedStringKey(wallet.unavailableReason == nil ? ConnectorPolicy.walletNotice : Self.emptyWords))
                     } actions: {
-                        if wallet.unavailableReason == nil { WalletSyncButton(finance: wallet).buttonStyle(.borderedProminent) }
+                        if wallet.unavailableReason == nil { WalletSyncButton(finance: wallet, prominent: true) }
                         ImportButton()
                     }
                 }
@@ -123,6 +123,7 @@ struct UnexaminedView: View {
 /// Every transaction in a month, with the month's totals as plain facts.
 struct LedgerView: View {
     @Environment(SessionStore.self) private var session
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var showSkipped = false
     @State private var showCategories = false
     /// The month before, read when By category opens.
@@ -143,12 +144,12 @@ struct LedgerView: View {
                     // The month bar is a row, so it stands on the same edges as every
                     // other row (as a section header it ran past the column's edge).
                     HStack {
-                        Button { step(-1) } label: { Image(systemName: "chevron.left") }
+                        Button { step(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle()) }
                             .accessibilityLabel("Previous month")
                         Spacer()
                         Text(LedgerDate.monthName(month)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
                         Spacer()
-                        Button { step(1) } label: { Image(systemName: "chevron.right") }
+                        Button { step(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle()) }
                             .accessibilityLabel("Next month")
                     }
                     .buttonStyle(.borderless)
@@ -163,6 +164,14 @@ struct LedgerView: View {
                 if entries.isEmpty {
                     Text("Nothing recorded this month.").foregroundStyle(Color.brandTextMuted).onGround()
                 } else {
+                    if filter.apply(entries).isEmpty && (filter.show != .all || filter.theme != nil || filter.category != nil) {
+                        VStack(alignment: .leading, spacing: Spacing.s2) {
+                            Text("Nothing matches this filter.").foregroundStyle(Color.brandTextMuted)
+                            Button("Show all") { filter.show = .all; filter.theme = nil; filter.category = nil }
+                                .buttonStyle(.bordered)
+                        }
+                        .onGround().listRowSeparator(.hidden).columnRowInsets()
+                    }
                     ForEach(filter.apply(entries)) { e in
                         EntryLink(id: e.id) { ThreadRow(entry: e) }.onGround()
                             .listRowSeparator(.hidden)
@@ -185,7 +194,7 @@ struct LedgerView: View {
                         Section {
                             if showSkipped {
                                 ForEach(skipped) { e in
-                                    EntryLink(id: e.id) { EntryRow(entry: e).opacity(0.6) }.onGround().columnRowInsets()
+                                    EntryLink(id: e.id) { EntryRow(entry: e) }.onGround().columnRowInsets()
                                         .skipAction(e) { await skip(e, false) }
                                 }
                             }
@@ -212,7 +221,8 @@ struct LedgerView: View {
                     Picker("Show", selection: $filter.show) {
                         ForEach(NarrativeFilter.Show.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
-                    let themes = Array(Set(entries.flatMap { $0.memo?.valueNames ?? [] })).sorted()
+                    // A theme still chosen stays listed, so the menu never reads "Every theme" while it filters.
+                    let themes = Set(entries.flatMap { $0.memo?.valueNames ?? [] }).union(filter.theme.map { [$0] } ?? []).sorted()
                     if !themes.isEmpty {
                         Picker("Theme", selection: $filter.theme) {
                             Text("Every theme").tag(String?.none)
@@ -224,6 +234,8 @@ struct LedgerView: View {
                     Image(systemName: filter.isDefault ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
                 .accessibilityLabel("Filter")
+                .accessibilityValue([filter.show == .all ? nil : filter.show.rawValue, filter.theme, filter.category,
+                                     filter.details ? "Deposits and interest" : nil].compactMap { $0 }.joined(separator: ", "))
                 .accessibilityIdentifier("narrative-filter")
             }
         }
@@ -278,12 +290,18 @@ struct LedgerView: View {
 
     private var totals: some View {
         let live = entries.filter { $0.status != "rejected" }
-        let spent = live.filter { $0.amountMinor < 0 }.reduce(0) { $0 - $1.amountMinor }
-        let received = live.filter { $0.amountMinor > 0 }.reduce(0) { $0 + $1.amountMinor }
+        // One line for each currency: amounts in two currencies are never added.
+        func total(_ rows: [LedgerEntry]) -> String {
+            let sums = Money.byCurrency(rows.map { (currency: $0.currency, minor: abs($0.amountMinor)) })
+            return sums.isEmpty ? Money.format(0) : sums.map { Money.format($0.minor, currency: $0.currency) }.joined(separator: "\n")
+        }
         let written = entries.filter { $0.memo != nil }.count
-        return HStack(alignment: .top) {
-            fact("Spent", Money.format(spent))
-            fact("Paid or credited", Money.format(received))
+        // Side by side until the text is too large for thirds of a phone.
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s3))
+            : AnyLayout(HStackLayout(alignment: .top))
+        return layout {
+            fact("Spent", total(live.filter { $0.amountMinor < 0 }))
+            fact("Paid or credited", total(live.filter { $0.amountMinor > 0 }))
             fact("Memos", "\(written) of \(entries.count)")
         }
     }

@@ -80,7 +80,14 @@ struct SettingPlaceSection: View {
     let entries: [LedgerEntry]
     @Environment(SessionStore.self) private var session
 
+    @State private var failure: String?
+
     var body: some View {
+        content
+        if let failure { Text(failure).font(TypeRamp.caption).foregroundStyle(Color.semanticError) }
+    }
+
+    @ViewBuilder private var content: some View {
         if let place = model.place {
             PlaceMap(name: place.name, address: place.address, lat: place.lat, lon: place.lon)
                 .contextMenu {
@@ -95,9 +102,9 @@ struct SettingPlaceSection: View {
                 PlaceMap(name: item.name ?? shownName, address: SettingPlaceModel.address(item),
                          lat: item.location.coordinate.latitude, lon: item.location.coordinate.longitude)
                 HStack {
-                    Button("That's it") {
+                    Button {
                         Task { await run { try await model.confirm(item, setting: setting, shownName: shownName) } }
-                    }
+                    } label: { Text("That's it").foregroundStyle(Color.brandOnPrimary) }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("place-confirm")
                     Button(model.index + 1 < model.guesses.count ? "Another" : "Not here") { model.index += 1 }
@@ -138,13 +145,13 @@ struct SettingPlaceSection: View {
                     return
                 }
             }
-        } catch { _ = session.handle(error) }
+        } catch { failure = session.handle(error) }
     }
     #endif
 
     private func run(_ work: () async throws -> Void) async {
-        do { try await work(); Haptic.success() }
-        catch { _ = session.handle(error) }
+        do { try await work(); failure = nil; Haptic.success() }
+        catch { failure = session.handle(error); Haptic.error() }
     }
 }
 
