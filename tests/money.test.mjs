@@ -104,3 +104,11 @@ test('a month by category adds up to its spending (shared with Swift)', () => {
   const f = JSON.parse(readFileSync(new URL('./fixtures/category-spending.json', import.meta.url), 'utf8'));
   assert.deepEqual(M.byCategory(f.rows).map((p) => [p.category, p.spent]), f.parts);
 });
+
+// MEASURES (function): a 100 euro purchase is not told to them as 100 dollars
+// IF RED (1): fix byCurrency before merging
+// SEEN RED: js/money/money.js: `sums.set(t.currency || 'USD', (sums.get(t.currency || 'USD')` -> `sums.set('USD', (sums.get('USD')`
+test('two currencies are never added together', () => {
+  const rows = [{ currency: 'USD', amount_minor: -100 }, { currency: 'EUR', amount_minor: -10000 }, { currency: 'USD', amount_minor: -50 }];
+  assert.deepEqual(M.byCurrency(rows), [{ currency: 'EUR', minor: -10000 }, { currency: 'USD', minor: -150 }]);
+});

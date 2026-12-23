@@ -209,7 +209,7 @@ Deno.serve(
           if (!r.data.length) return text(`Nothing recorded from ${from} to ${to}.`);
           // deno-lint-ignore no-explicit-any
           return text(`By ${group_by}, ${from} to ${to}:\n` + r.data.map((s: any) =>
-            `- ${clean(s.label, 60)} | spent ${money(s.spent_minor)} | received ${money(s.received_minor)} | ${s.count} transaction(s)`).join('\n'));
+            `- ${clean(s.label, 60)} | spent ${money(s.spent_minor, s.currency)} | received ${money(s.received_minor, s.currency)} | ${s.count} transaction(s)`).join('\n'));
         });
 
         server.registerTool('unexamined_transactions', {

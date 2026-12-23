@@ -261,6 +261,12 @@
   // the month's Spent. Same rule as Swift's CategorySpending (shared fixture).
   const categoryName = (t) => t.plain_category || t.category || 'No category';
   const isSpending = (t) => t.amount_minor < 0 && t.status !== 'rejected';
+  // Each currency has its own total: amounts in two currencies are never added.
+  function byCurrency(rows) {
+    const sums = new Map();
+    for (const t of rows) sums.set(t.currency || 'USD', (sums.get(t.currency || 'USD') || 0) + t.amount_minor);
+    return [...sums].map(([currency, minor]) => ({ currency, minor })).sort((a, b) => a.currency.localeCompare(b.currency));
+  }
   function byCategory(rows) {
     const sums = new Map();
     for (const t of rows) if (isSpending(t)) sums.set(categoryName(t), (sums.get(categoryName(t)) || 0) - t.amount_minor);
@@ -268,7 +274,7 @@
       .sort((a, b) => b.spent - a.spent || (a.category < b.category ? -1 : 1));
   }
 
-  const api = { categoryName, isSpending, byCategory, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
+  const api = { categoryName, isSpending, byCategory, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
     looseMinor, parseVenmoCsv, parsePayPalCsv, parseCashAppCsv, detectExport, parseAnyExport };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.CentMoney = api;

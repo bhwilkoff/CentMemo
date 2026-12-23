@@ -30,7 +30,8 @@ const API = (() => {
     return db;
   }
   function must(r) {
-    if (r.error) throw new Error(r.error.message);
+    // The code says whether the server refused this write or merely couldn't be reached.
+    if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code });
     return r.data;
   }
 
@@ -135,13 +136,8 @@ const API = (() => {
   }
   /** Resolves to { deleted, revoked, reason }: revoked false means Apple still lists CentMemo. */
   async function deleteAccount(appleCode) {
-    // Storage files outlive the database cascade: remove the person's copies first.
-    const { data: { user } } = await client().auth.getUser();
-    if (user) {
-      await dropSharedPictures(must(await client().from('shares').select('code')).map((l) => l.code));
-      const { data: files } = await client().storage.from('attachments').list(user.id, { limit: 1000 });
-      if (files && files.length) must(await client().storage.from('attachments').remove(files.map((f) => user.id + '/' + f.name)));
-    }
+    // The function removes the person's files too, after the account is gone: a refused
+    // deletion must leave every photo and drawing where it was.
     await session();  // a fresh JWT before the Edge Function call
     const { data, error } = await client().functions.invoke('delete-account', { body: { code: appleCode || undefined, client: 'web' } });
     if (error) {
@@ -321,6 +317,15 @@ const API = (() => {
       const got = must(await client().from('transactions')
         .upsert(chunk, { onConflict: 'user_id,source,source_id', ignoreDuplicates: true }).select('id'));
       inserted += got.length;
+    }
+    // A later export of a purchase that was pending carries its new state; the
+    // insert above ignores rows already here.
+    const cleared = new Map(rows.filter((r) => r.status === 'booked').map((r) => [r.source_id, r]));
+    const pending = cleared.size ? must(await client().from('transactions').select('id, source_id')
+      .eq('account_id', account.id).eq('status', 'pending').limit(1000)) : [];
+    for (const p of pending) {
+      const r = cleared.get(p.source_id);
+      if (r) must(await client().from('transactions').update({ status: 'booked', posted_date: r.posted_date }).eq('id', p.id));
     }
     must(await client().from('import_batches').update({ inserted_count: inserted }).eq('id', batch.id));
     return { inserted, skipped: rows.length - inserted };
