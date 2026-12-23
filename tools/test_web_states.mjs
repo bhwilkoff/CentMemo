@@ -585,6 +585,64 @@ console.log('photo attached on the iPhone');
   }
 }
 
+console.log('a photo and a file added on the web (Item 10)');
+{
+  const s = await sessionFor('owner');
+  const hdr = { apikey: K, authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' };
+  const TXN = 'a3b8c10c-68b8-4bfe-9380-c87b7015a49d';
+  const rows = async () => (await (await fetch(P + '/rest/v1/attachments?select=id,kind,storage_path,caption&transaction_id=eq.' + TXN, { headers: hdr })).json());
+  const stored = async (p) => fetch(P + '/storage/v1/object/authenticated/attachments/' + p, { headers: hdr });
+  const before = new Set((await rows()).map((r) => r.id));
+  const added = async () => (await rows()).filter((r) => !before.has(r.id));
+  const open = async () => {
+    await openAs('owner', '#/ledger');
+    await evaluate(`location.hash = "#/t/${TXN}"; true`);
+    await waitFor(`!!document.querySelector("${VIS}[data-add=photo]")`);
+  };
+  const choose = (kind, make) => evaluate(`(async () => { const file = await (${make})(); const d = new DataTransfer(); d.items.add(file);
+    const input = document.querySelector("#view-txn [data-add=${kind}]"); input.files = d.files; input.dispatchEvent(new Event("change")); return true; })()`);
+  try {
+    await open();
+    await evaluate(`(() => { const a = document.querySelector("#memo-body"); window.__typed = a; return true; })()`);
+    // A 3000 x 2000 picture that says where it was taken, as a camera file does.
+    await choose('photo', `async () => { const c = document.createElement('canvas'); c.width = 3000; c.height = 2000; const g = c.getContext('2d'); g.fillStyle = '#c9b48a'; g.fillRect(0, 0, 3000, 2000); g.fillStyle = '#33524a'; g.fillRect(0, 0, 900, 900);
+      const b = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg'))).arrayBuffer());
+      const note = new TextEncoder().encode('Exif\\0\\0GPSMARKER'); const seg = new Uint8Array([0xff, 0xe1, 0, note.length + 2, ...note]);
+      return new File([b.slice(0, 2), seg, b.slice(2)], 'where.jpg', { type: 'image/jpeg' }); }`);
+    ok(await waitFor('[...document.querySelectorAll("#view-txn [data-photo-copies] img")].some(i => i.complete && i.naturalWidth === 1600 && i.naturalHeight === 1067)', 30000), 'a chosen picture stands in the memo, kept at 1600 px');
+    const photo = (await added()).find((r) => r.kind === 'photo');
+    const bytes = photo ? Buffer.from(await (await stored(photo.storage_path)).arrayBuffer()) : Buffer.alloc(0);
+    ok(bytes.length > 0 && !bytes.includes('GPSMARKER') && !bytes.includes('Exif'), 'and what is kept carries none of the original\'s camera details');
+    ok(await evaluate('window.__typed === document.querySelector("#memo-body")'), 'adding it leaves the memo being written alone');
+    await choose('file', `async () => new File(['%PDF-1.4\\n%%EOF'], 'Receipt.pdf', { type: 'application/pdf' })`);
+    ok(await waitFor('[...document.querySelectorAll("#view-txn [data-files] a")].some(a => a.textContent === "Receipt.pdf" && /token=/.test(a.href))', 30000), 'a chosen PDF lists by its name with a signed link');
+    await evaluate('document.querySelector("#view-txn [data-files-part]").scrollIntoView({ block: "end" }); true');
+    await sleep(500);
+    await shot('added-photo-and-file');
+    await choose('file', `async () => new File(['hello'], 'notes.txt', { type: 'text/plain' })`);
+    ok(await waitFor('/Choose a PDF or a picture/.test(document.querySelector("#view-txn [data-files-part] [role=alert]:not([hidden])")?.textContent || "")'), 'another kind of file is refused in words');
+    await open();
+    ok(await waitFor('!!document.querySelector("#view-txn [data-photo-copies] img") && !!document.querySelector("#view-txn [data-files] a")', 30000), 'both are there when the page opens again');
+    const [p, f] = [(await added()).find((r) => r.kind === 'photo'), (await added()).find((r) => r.kind === 'file')];
+    await evaluate(`window.confirm = () => false; document.querySelector('#view-txn [data-remove="${p.id}"]').click(); true`);
+    await sleep(1500);
+    ok((await added()).length === 2, 'saying no to Remove keeps it (control)');
+    await evaluate(`window.confirm = () => true; document.querySelector('#view-txn [data-remove="${p.id}"]').click(); true`);
+    ok(await waitFor('!document.querySelector("#view-txn [data-photo-copies]")', 30000), 'a removed photo leaves the memo');
+    await evaluate(`document.querySelector('#view-txn [data-remove="${f.id}"]').click(); true`);
+    ok(await waitFor('!document.querySelector("#view-txn [data-files]")', 30000), 'and so does a removed file');
+    // The folder's own list: a copy read a moment ago can still be answered from the CDN's cache.
+    const uid = p.storage_path.split('/')[0];
+    const kept = (await (await fetch(P + '/storage/v1/object/list/attachments', { method: 'POST', headers: hdr, body: JSON.stringify({ prefix: uid, limit: 1000 }) })).json()).map((o) => uid + '/' + o.name);
+    ok((await added()).length === 0 && !kept.includes(p.storage_path) && !kept.includes(f.storage_path), 'their rows and stored copies are gone');
+  } finally {
+    for (const r of await added()) {
+      if (r.storage_path) await fetch(P + '/storage/v1/object/attachments', { method: 'DELETE', headers: hdr, body: JSON.stringify({ prefixes: [r.storage_path] }) });
+      await fetch(P + '/rest/v1/attachments?id=eq.' + r.id, { method: 'DELETE', headers: hdr });
+    }
+  }
+}
+
 console.log('Apple same-window return (the fallback when a popup is blocked)');
 {
   const consent = SITE + 'oauth/consent/';

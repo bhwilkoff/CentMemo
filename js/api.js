@@ -341,6 +341,26 @@ const API = (() => {
   }
   // W8: how a photo stands in the memo, and the words under it.
   async function setPhoto(id, fields) { must(await client().from('attachments').update(fields).eq('id', id).select('id')); }
+  // A photo or file added here: the copy goes to the person's own folder, then the row.
+  // A row that can't be written takes its copy with it, so nothing is left unreachable.
+  async function addAttachment(transactionId, { kind, blob, ext, type, caption }) {
+    const s = await session();
+    if (!s) throw new Error('Signed out.');
+    const id = crypto.randomUUID(), path = s.user.id + '/' + id + '.' + ext;
+    const store = client().storage.from('attachments');
+    must(await store.upload(path, blob, { contentType: type }));
+    try {
+      return must(await client().from('attachments').insert({ id, transaction_id: transactionId, kind, storage_path: path, caption })
+        .select('id, kind, storage_path, caption, style').single());
+    } catch (e) {
+      await store.remove([path]).catch(() => {});
+      throw e;
+    }
+  }
+  async function removeAttachment(a) {
+    if (a.storage_path) must(await client().storage.from('attachments').remove([a.storage_path]));
+    must(await client().from('attachments').delete().eq('id', a.id).select('id'));
+  }
   async function turnOffShare(code) {
     await dropSharedPictures([code]);
     must(await client().from('shares').delete().eq('code', code).select('code'));
@@ -371,7 +391,7 @@ const API = (() => {
   }
 
   return {
-    walletAccounts, deleteWallet, makeShare, shares, turnOffShare, walletIds, getShare, SHARED_PICTURES, setPhoto,
+    walletAccounts, deleteWallet, makeShare, shares, turnOffShare, walletIds, getShare, SHARED_PICTURES, setPhoto, addAttachment, removeAttachment,
     MCP_URL, client, session, onAuthChange, signInWithApple, finishAppleRedirect, signOut, appleCodeForDeletion, deleteAccount,
     unexamined, suggestions, themeCounts, transactionCount, month, latestMonth, atSetting, transaction, stories,
     values, addValue, settingPlaces, copyUrls, setSkipped, renameValue, deleteValue, settingNames, renameSetting, saveMemo, importAppleCard, importExport, GROUNDS, ground, setGround,
