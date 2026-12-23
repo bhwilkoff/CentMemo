@@ -33,7 +33,7 @@ struct LedgerRuleTests {
 
     // MEASURES (function): a bank file with Windows line endings imports its purchases
     // IF RED (1): fix parseCSV before the build ships
-    // SEEN RED: apple/Core/Money/Money.swift: `var chars = Array(text.unicodeScalars.drop(while: { $0 == "\u{FEFF}" }))` -> `var chars = Array(text)`
+    // SEEN RED: apple/Core/Money/Money.swift: `var chars = Array(text.unicodeScalars.drop(while: { $0 == "\u{FEFF}" }))` -> `var chars = Array(text.map { $0 == "\r\n" ? " " : $0.unicodeScalars.first! }.drop(while: { $0 == "\u{FEFF}" }))`
     @Test func aCRLFExportImportsEveryRow() throws {
         let lf = MoneyTests.fixture
         let crlf = lf.replacingOccurrences(of: "\n", with: "\r\n")
