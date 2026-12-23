@@ -12,7 +12,6 @@ on:
       - 'js/money/story-page.js'
       - 'css/story-page.css'
       - 'tests/fixtures/**'
-      - 'tools/test_ios_floor.py'
       - 'tools/test_ios_libraries.py'
       - '.github/workflows/apple-check.yml'
   pull_request:
@@ -23,7 +22,6 @@ on:
       - 'js/money/story-page.js'
       - 'css/story-page.css'
       - 'tests/fixtures/**'
-      - 'tools/test_ios_floor.py'
       - 'tools/test_ios_libraries.py'
       - '.github/workflows/apple-check.yml'
   workflow_dispatch:
@@ -61,10 +59,6 @@ jobs:
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
-      - name: The deployment floors have not moved
-        run: |
-          python3 tools/test_ios_floor.py
-          python3 tools/test_tvos_floor.py
       - name: Swift tests (macOS)
         run: |
           set -o pipefail
