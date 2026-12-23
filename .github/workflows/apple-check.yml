@@ -11,6 +11,9 @@ on:
       - 'AppVersion.xcconfig'
       - 'js/money/story-page.js'
       - 'css/story-page.css'
+      - 'tests/fixtures/**'
+      - 'tools/test_ios_floor.py'
+      - 'tools/test_ios_libraries.py'
       - '.github/workflows/apple-check.yml'
   pull_request:
     paths:
@@ -19,6 +22,9 @@ on:
       - 'AppVersion.xcconfig'
       - 'js/money/story-page.js'
       - 'css/story-page.css'
+      - 'tests/fixtures/**'
+      - 'tools/test_ios_floor.py'
+      - 'tools/test_ios_libraries.py'
       - '.github/workflows/apple-check.yml'
   workflow_dispatch:
 
@@ -32,14 +38,47 @@ concurrency:
   group: apple-check-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
+# One Mac job, since Mac runners are few: the Swift tests, both app builds, and the UI tests'
+# compile. The reusable build check only builds, so the job is written here and borrows
+# its runner choice and once-per-change rule.
 jobs:
+  runner:
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-runner.yml@main
+
+  once:
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-once.yml@main
+
   apple:
-    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-check.yml@main
-    with:
-      project: "CentMemo.xcodeproj"
-      prepare: |
-        command -v xcodegen >/dev/null || brew install xcodegen; xcodegen generate
-      builds: >-
-        [
-        {"name": "iOS", "scheme": "CentMemo", "destination": "generic/platform=iOS"}
-        ]
+    needs: [runner, once]
+    if: ${{ !cancelled() && needs.runner.result == 'success' && needs.once.outputs.build != 'false' }}
+    name: Apple tests and builds
+    runs-on: ${{ needs.runner.outputs.label }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
+      - name: Generate the project
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+      - name: The deployment floors have not moved
+        run: |
+          python3 tools/test_ios_floor.py
+          python3 tools/test_tvos_floor.py
+      - name: Swift tests (macOS)
+        run: |
+          set -o pipefail
+          xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS \
+            -derivedDataPath "$RUNNER_TEMP/dd-mac" CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log \
+            | grep -E "error:|failed|Test run|TEST (SUCCEEDED|FAILED)" || true
+          grep -q "TEST SUCCEEDED" test.log || { tail -60 test.log; exit 1; }
+      - name: Mac app builds
+        run: |
+          xcodebuild build -project CentMemo.xcodeproj -scheme CentMemo -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd-mac" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: iPhone app and UI tests compile
+        run: |
+          xcodebuild build-for-testing -project CentMemo.xcodeproj -scheme CentMemoUITests -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd-ios" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: The iPhone app can start on iOS 18
+        run: python3 tools/test_ios_libraries.py "$RUNNER_TEMP/dd-ios"

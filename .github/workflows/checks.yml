@@ -1,0 +1,36 @@
+# Every check that needs no Mac, no device, and no secret. The Swift tests are in
+# apple-check.yml; the deployed suites run from tools/test_all.sh.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Money, connector guard, privacy, and account deletion
+        run: node --test tests/*.test.mjs
+      - name: Tokens, colors, words, version, agent files, and identity
+        run: |
+          node tools/test_design_tokens.mjs
+          node tools/test_grounds.mjs
+          python3 tools/test_us_english.py
+          python3 tools/test_version_contract.py
+          python3 tools/test_agent_files.py
+          python3 tools/test_app_identity.py
