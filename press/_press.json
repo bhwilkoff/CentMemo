@@ -1,0 +1,113 @@
+{
+  "name": "CentMemo",
+  "home": "../",
+  "icon": "icon.png",
+  "line": "Write the memo for each purchase on your Apple Card, and see what your money says you value.",
+  "line_source": {
+    "file": "index.html",
+    "says": "Write the memo for each purchase on your Apple Card, and see what your money says you value."
+  },
+  "theme": {
+    "display": "\"Newsreader\", Georgia, serif",
+    "body": "-apple-system, system-ui, \"Segoe UI\", sans-serif",
+    "stylesheets": [
+      "../css/fonts.css"
+    ],
+    "light": {
+      "bg": "#D4F8FE",
+      "ink": "#04272C",
+      "muted": "#365C63",
+      "rule": "#A5D4DD",
+      "accent": "#044B55"
+    },
+    "dark": {
+      "bg": "#05191D",
+      "ink": "#E0F0F3",
+      "muted": "#9EBEC4",
+      "rule": "#1D444A",
+      "accent": "#88DDED"
+    },
+    "radius": "10px"
+  },
+  "links": [
+    {
+      "label": "Open on the web",
+      "url": "https://centmemo.com/",
+      "source": {
+        "file": "CNAME",
+        "says": "centmemo.com"
+      }
+    },
+    {
+      "label": "Privacy",
+      "url": "../privacy/",
+      "source": {
+        "file": "privacy/index.html",
+        "says": "Privacy"
+      }
+    }
+  ],
+  "about_from": "From centmemo.com and its support page.",
+  "about": [
+    {
+      "heading": "Bring in purchases",
+      "items": [
+        "Import a CSV export from Apple Card, Venmo, PayPal, or Cash App."
+      ],
+      "source": {
+        "file": "index.html",
+        "says": "Choose a CSV from Apple Card, Venmo, PayPal, or Cash App"
+      }
+    },
+    {
+      "heading": "Your data",
+      "items": [
+        "Deleting your account removes every transaction, memo, value, and photo reference at once.",
+        "You can let your own Claude read your memos. It can never change anything, and never sees Apple Wallet purchases."
+      ],
+      "source": {
+        "file": "support/index.html",
+        "says": [
+          "Delete account. It removes every transaction, memo, value, and photo reference at once",
+          "Claude can read but never change anything, and never sees Apple Wallet purchases"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    {
+      "label": "Platforms",
+      "value": "Web. The iPhone app is in TestFlight and not yet in the App Store",
+      "source": {
+        "file": "PROMOTION.md",
+        "says": "Today it is on TestFlight only"
+      }
+    },
+    {
+      "label": "Website",
+      "value": "centmemo.com",
+      "source": {
+        "file": "CNAME",
+        "says": "centmemo.com"
+      },
+      "url": "https://centmemo.com/"
+    },
+    {
+      "label": "Company",
+      "value": "Learning is Change, Inc.",
+      "source": {
+        "file": "privacy/index.html",
+        "says": "Learning is Change"
+      }
+    },
+    {
+      "label": "Contact",
+      "value": "hello@centmemo.com",
+      "source": {
+        "file": "support/index.html",
+        "says": "hello@centmemo.com"
+      },
+      "url": "mailto:hello@centmemo.com"
+    }
+  ]
+}
