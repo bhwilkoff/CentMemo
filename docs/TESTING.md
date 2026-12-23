@@ -26,7 +26,9 @@ the last line says `PASS with 6 skipped`.
 
 In CI, `checks.yml` runs the offline node and Python checks on every pull
 request, and `apple-check.yml` runs `CentMemoTests` and builds both apps
-when Apple files change.
+when Apple files change. `tools/test_ios_floor.py` is not run there: it
+refuses the Wallet extension's iOS 26 floor, which is intended (the app
+itself is iOS 18, which `tools/test_ios_libraries.py` checks).
 
 ## SQL security checks, by hand
 
