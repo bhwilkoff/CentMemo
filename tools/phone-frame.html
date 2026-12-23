@@ -5,6 +5,10 @@
 <style>html,body{margin:0;background:#888}iframe{border:0;width:375px;height:812px;display:block;background:#fff}</style>
 <iframe id="f"></iframe>
 <script>
-  var p = new URLSearchParams(location.search);
-  document.getElementById('f').src = p.get('src') || '/';
+  // Frames a page of this site; on this computer, a page on another port too.
+  var u = null, here = location.hostname;
+  try { u = new URL(new URLSearchParams(location.search).get('src') || '/', location.href); } catch (e) {}
+  var web = u && (u.protocol === 'http:' || u.protocol === 'https:');
+  var local = web && (here === '127.0.0.1' || here === 'localhost') && u.hostname === here;
+  document.getElementById('f').src = web && (u.origin === location.origin || local) ? u.href : '/';
 </script>
