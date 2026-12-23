@@ -415,7 +415,8 @@
 
   /* ---- W3 (Decision 069): a memo saves itself. What the person wrote is kept in this
      browser until the server has it, so a closed tab or a lost connection loses nothing. */
-  const outbox = CentOutbox.create(window.localStorage);
+  // Reading localStorage throws where the browser blocks storage; the app still opens there.
+  const outbox = CentOutbox.create((() => { try { return window.localStorage; } catch (_) { return null; } })());
   let leaveMemo = null;
   const whoAmI = async () => { const s = await API.session(); return s && s.user ? s.user.id : null; };
   const sendUnsent = async () => {
@@ -537,19 +538,19 @@
       // No Save button: a pause in the writing sends it; leaving the page or the tab sends
       // it at once. An empty memo is removed only on leaving, so clearing the words to
       // start again never drops the themes on the way. Only a failure speaks.
-      let sent = { body: memo ? memo.body.trim() : '', ids: [...(memo ? (memo.memo_values || []).map((v) => v.value_id) : [])].sort() };
+      const first = { body: memo ? memo.body.trim() : '', ids: [...(memo ? (memo.memo_values || []).map((v) => v.value_id) : [])].sort() };
       const now = () => ({ body: area.value, ids: [...chosen].sort() });
       const same = (a, b) => a.body.trim() === b.body.trim() && a.ids.join() === b.ids.join();
+      const server = CentOutbox.onServer(first, same);
       let timer = null;
       async function send(leaving) {
         clearTimeout(timer);
         const d = now();
-        if (same(d, sent)) return outbox.forget(who, id);
+        if (server.has(d)) return outbox.forget(who, id);
         if (!leaving && !d.body.trim()) return;
         outbox.keep(who, id, d);
         try {
-          await API.saveMemo(t.id, d.body, d.ids);
-          sent = { body: d.body.trim(), ids: d.ids };
+          await server.put(d, () => API.saveMemo(t.id, d.body, d.ids));
           outbox.sent(who, id, d);
           status.textContent = '';
           if (leaving) return;
@@ -561,7 +562,7 @@
       function soon() {
         clearTimeout(timer);
         // Taken back to what the server has: the abandoned draft must not be sent later.
-        if (same(now(), sent)) outbox.forget(who, id);
+        if (server.has(now())) outbox.forget(who, id);
         else outbox.keep(who, id, now());
         timer = setTimeout(() => send(false), 1200);
       }

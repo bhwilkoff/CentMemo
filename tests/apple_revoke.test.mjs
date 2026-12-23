@@ -14,7 +14,7 @@ const ENV = { SUPABASE_URL: 'https://db.test', SUPABASE_ANON_KEY: 'anon', SUPABA
 
 function world({ email = 'person@privaterelay.appleid.com', identities = [{ provider: 'apple', identity_data: { sub: SUB } }],
   token = { status: 200, body: { id_token: fakeJwt({ sub: SUB }), refresh_token: 'apple-refresh', access_token: 'apple-access' } },
-  revoke = 200, rpc = 204, files = 0 } = {}) {
+  revoke = 200, rpc = 204, files = 0, storageErrors = 0 } = {}) {
   const calls = [];
   const held = Array.from({ length: files }, (_, i) => `user-1/f${i}.jpg`);
   const f = async (url, init = {}) => {
@@ -23,6 +23,7 @@ function world({ email = 'person@privaterelay.appleid.com', identities = [{ prov
     if (url.endsWith('/auth/token')) return Response.json(token.body, { status: token.status });
     if (url.endsWith('/auth/revoke')) return new Response('', { status: revoke });
     if (url.includes('/rest/v1/shares')) return Response.json([{ code: 'link1' }]);
+    if (url.includes('/storage/') && storageErrors-- > 0) return new Response('', { status: 503 });
     if (url.endsWith('/object/list/attachments')) return Response.json(held.slice(0, 1000).map((p) => ({ name: p.split('/')[1] })));
     if (url.endsWith('/object/list/shared')) return Response.json([]);
     if (url.endsWith('/object/attachments')) { const gone = new Set(JSON.parse(init.body).prefixes); held.splice(0, held.length, ...held.filter((p) => !gone.has(p))); return Response.json([]); }
@@ -143,11 +144,20 @@ test('the web may call it (CORS preflight)', async () => {
 // IF RED (1): do not deploy delete-account
 // SEEN RED: supabase/functions/delete-account/apple.js: `pass < 100; pass++` -> `pass < 1; pass++`
 test('every file goes, past the first thousand, and only after the account is gone', async () => {
-  const w = world({ files: 2500 });
+  const w = world({ files: 3500 });
   await run(w, { code: 'c', client: 'app' });
   assert.equal(w.held.length, 0);
   const path = w.calls.map((c) => new URL(c.url).pathname);
   assert.ok(path.indexOf('/storage/v1/object/attachments') > path.indexOf('/rest/v1/rpc/delete_my_account'));
+});
+
+// MEASURES (function): a passing storage error does not leave their private photos behind for good
+// IF RED (1): do not deploy delete-account
+// SEEN RED: supabase/functions/delete-account/apple.js: `i < 3 && !done` -> `i < 1 && !done`
+test('a storage error after the account is gone is tried again', async () => {
+  const w = world({ files: 3, storageErrors: 2 });
+  await run(w, { code: 'c', client: 'app' });
+  assert.equal(w.held.length, 0);
 });
 
 // MEASURES (function): a refused deletion does not cost them their photos and drawings
