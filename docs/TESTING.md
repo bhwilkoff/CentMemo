@@ -16,11 +16,26 @@ One command, about two minutes, no device needed:
 | `tools/test_design_tokens.mjs` | Every platform's tokens match the JSON; text pairs pass AA |
 | `tools/test_grounds.mjs` | Every color a person can choose: ink reads on it, it is never a page background, web and Apple agree |
 | `tools/test_web_states.mjs` | The web app at 375px in headless Chrome: empty (stranger), rows (owner, the control), error with Try again and recovery (REST blocked), offline banner and message; no horizontal scroll. Frames in `build/qa/web-states-<date>/` |
-| `supabase/tests/delete_my_account.sql` | Account deletion removes the person and their rows and nothing else; run as the stranger, always rolled back |
 | `tools/test_connector.mjs` | The Claude connector end to end, as Claude drives it: discovery, registration, PKCE, consent, token, all six tools, refresh. The agent token gets 403 on writes; a control shows the owner's token can write |
 | `tools/test_rls.mjs` | Deployed row-level security: a stranger sees and changes nothing; a read-only control proves the test can fail |
 | `CentMemoTests` (Swift) | The same money goldens as the web, plus calendar dates in any time zone |
 | iOS build | The app and its UI tests compile |
+
+Without `~/.centmemo/test-users.json` the deployed suites are skipped, and
+the last line says `PASS with 6 skipped`.
+
+In CI, `checks.yml` runs the offline node and Python checks on every pull
+request, and `apple-check.yml` runs `CentMemoTests` and builds both apps
+when Apple files change. `tools/test_ios_floor.py` is not run there: it
+refuses the Wallet extension's iOS 26 floor, which is intended (the app
+itself is iOS 18, which `tools/test_ios_libraries.py` checks).
+
+## SQL security checks, by hand
+
+`supabase/tests/delete_my_account.sql`, `agents_cannot_write.sql` (replace
+`:owner` with the test owner's user id), and `apple_sign_in_only.sql` are
+run by no script and no workflow. Run one in the Supabase SQL editor after a
+migration that touches what it covers; each rolls itself back.
 
 ## On a real iPhone (the bench)
 

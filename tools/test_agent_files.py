@@ -106,13 +106,16 @@ def skill_name(skill_md):
 agents_skills = ROOT / ".agents/skills"
 
 # Skills come from plugins. Each plugin in PLUGIN-SKILLS.json must be
-# enabled, and its marketplace registered, in .claude/settings.json.
+# listed in .claude/settings.json, on or explicitly off; one that is on needs
+# its marketplace registered there.
 plugin_names = set()
 claude_settings = json.loads((ROOT / ".claude/settings.json").read_text())
 enabled = claude_settings.get("enabledPlugins", {})
 markets = claude_settings.get("extraKnownMarketplaces", {})
 for plugin, names in json.loads(PLUGIN_SKILLS.read_text())["plugins"].items():
-    plugin_names |= set(names)
+    plugin_names |= set(names)   # a skill a doc names is real even where its plugin is off
+    if enabled.get(plugin) is False:
+        continue
     check(enabled.get(plugin) is True, f"{plugin} is enabled in .claude/settings.json")
     check(plugin.split("@")[1] in markets, f"marketplace of {plugin} is registered in .claude/settings.json")
 for entry in sorted(agents_skills.iterdir()):
