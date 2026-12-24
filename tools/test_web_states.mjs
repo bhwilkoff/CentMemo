@@ -293,6 +293,25 @@ console.log('a drawing made on the iPhone shows on the web memo page (W5)');
   }
 }
 
+console.log('signed out or changed in another tab: the page starts over');
+{
+  // What supabase-js posts from another tab, after it has changed the shared storage.
+  const otherTab = (event, s) => evaluate(`(() => { const k = ${JSON.stringify(STORAGE_KEY)}, s = ${JSON.stringify(s)};
+    if (s) localStorage.setItem(k, JSON.stringify(s)); else localStorage.removeItem(k);
+    window.__before = true; new BroadcastChannel(k).postMessage({ event: ${JSON.stringify(event)}, session: s }); return true; })()`);
+  const drawn = '[...document.querySelectorAll(".view")].map((v) => v.textContent).join(" ")';
+  const atZoo = async () => { await openAs('owner', '#/ledger'); await evaluate('location.hash = "#/setting/Denver%20Zoo"; true'); return waitFor('/Denver Zoo/.test(document.querySelector("#h-setting")?.textContent || "")'); };
+  ok(await atZoo(), 'control: the owner is at a place');
+  await otherTab('SIGNED_OUT', null);
+  ok(await waitFor('!window.__before && !document.getElementById("auth-screen").hidden'), 'signed out in another tab: the page reloads to the sign-in screen');
+  ok(await evaluate(`location.hash === "" && !/Zoo/.test(${drawn})`), 'with no place left in it or in its address');
+  ok(await atZoo(), 'control: the owner is at a place again');
+  await otherTab('SIGNED_IN', await sessionFor('stranger'));
+  ok(await waitFor(`!window.__before && !document.getElementById("app-screen").hidden && /Nothing in your Narrative yet/.test(${drawn})`), 'someone else signs in: the page reloads to their own empty Narrative');
+  ok(await evaluate(`!/setting/.test(location.hash) && !/Zoo|Great meals/.test(${drawn}) && (async () => (await API.values()).every((v) => v.name !== "Great meals"))()`), 'with none of the owner\'s places or themes');
+  await openAs('owner', '#/unexamined');
+}
+
 console.log('event page (D6): the Setting and the memo lead; the money is a footnote');
 {
   await evaluate('location.hash = "#/t/a3b8c10c-68b8-4bfe-9380-c87b7015a49d"; true');
