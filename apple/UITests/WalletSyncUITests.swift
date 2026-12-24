@@ -1,4 +1,5 @@
 import XCTest
+import os
 
 /// Connect Apple Wallet with the DEBUG sample source (APP_SAMPLE_FINANCE=1):
 /// the explanation shows before access is asked (FinanceKit Addendum 3.3), the
@@ -54,9 +55,15 @@ final class WalletSyncUITests: DeviceTestCase {
         guard let email = env["APP_TEST_EMAIL"], let password = env["APP_TEST_PASSWORD"] else { return false }
         let base = "https://qucsmmazfalbyduxlavl.supabase.co", key = "sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT"
         func call(_ req: URLRequest) -> (Int, Data) {
-            let done = expectation(description: "http"); var out = (0, Data())
-            URLSession.shared.dataTask(with: req) { d, r, _ in out = ((r as? HTTPURLResponse)?.statusCode ?? 0, d ?? Data()); done.fulfill() }.resume()
-            wait(for: [done], timeout: 20); return out
+            let done = expectation(description: "http")
+            let out = OSAllocatedUnfairLock(initialState: (0, Data()))
+            URLSession.shared.dataTask(with: req) { d, r, _ in
+                let answer = ((r as? HTTPURLResponse)?.statusCode ?? 0, d ?? Data())
+                out.withLock { $0 = answer }
+                done.fulfill()
+            }.resume()
+            wait(for: [done], timeout: 20)
+            return out.withLock { $0 }
         }
         var signIn = URLRequest(url: URL(string: base + "/auth/v1/token?grant_type=password")!)
         signIn.httpMethod = "POST"; signIn.setValue(key, forHTTPHeaderField: "apikey"); signIn.setValue("application/json", forHTTPHeaderField: "Content-Type")
