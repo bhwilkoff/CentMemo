@@ -73,7 +73,8 @@ struct ThemeShareItem: Identifiable { let name: String; var id: String { name } 
         months = listed
         let asked = scope!
         // A reload keeps as many pages as the person had opened.
-        let limit = max(APIClient.storyPage, loaded == asked ? entries.count : 0)
+        // The server hands out 1,000 rows at most; past that, Show more stays.
+        let limit = min(1000, max(APIClient.storyPage, loaded == asked ? entries.count : 0))
         let found = try await APIClient.shared.stories(asked, limit: limit)
         guard asked == scope else { return }
         entries = found
