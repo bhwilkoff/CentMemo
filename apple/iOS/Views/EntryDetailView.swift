@@ -29,6 +29,8 @@ struct EntryDetailView: View {
     @State private var choosingFile = false
     /// W5: the drawing open on the canvas; `nil` id for a new one.
     @State private var inking: InkEdit?
+    /// The drawing, photo, or file the person asked to take off, until they answer.
+    @State private var removing: APIClient.Attachment?
     /// W8: the photo whose words are being written.
     @State private var captioning: APIClient.Attachment?
     @State private var captionText = ""
@@ -131,10 +133,17 @@ struct EntryDetailView: View {
             Button("Cancel", role: .cancel) { captioning = nil }
             Button("Done") { if let a = captioning { Task { await recaption(a, captionText) } }; captioning = nil }
         }
+        .modifier(RemoveAttachmentAlert(removing: $removing) { a in
+            if a.kind == "ink" { _ = await removeInk(a) } else { await remove(a) }
+        })
         #if os(iOS)
         .sheet(item: $inking) { edit in
-            InkSheet(load: { await edit.attachment.asyncMap { try? await APIClient.shared.inkDrawing($0) } ?? nil },
+            InkSheet(load: edit.attachment.map { a -> () async throws -> Data in { try await APIClient.shared.inkDrawing(a) } },
                      keep: { d in await keepInk(d, edit.attachment) },
+                     remove: {
+                         guard let a = edit.attachment else { return true }
+                         return await removeInk(a)
+                     },
                      words: { found in memo += (memo.isEmpty || memo.hasSuffix("\n") ? "" : "\n") + found })
         }
         #endif
@@ -240,7 +249,7 @@ struct EntryDetailView: View {
                             .disabled(!canDraw)
                             .contextMenu {
                                 if canDraw { Button("Draw on it", systemImage: "pencil.tip") { inking = InkEdit(attachment: a) } }
-                                Button("Remove from this memo", systemImage: "trash", role: .destructive) { Task { await removeInk(a) } }
+                                Button("Remove from this memo", systemImage: "trash", role: .destructive) { removing = a }
                             }
                     }
                 }
@@ -268,7 +277,7 @@ struct EntryDetailView: View {
                            } else {
                                Button("Keep a copy in CentMemo", systemImage: "square.and.arrow.up") { Task { await keepCopy(a) } }
                            }
-                           Button("Remove from this memo", systemImage: "trash", role: .destructive) { Task { await remove(a) } }
+                           Button("Remove from this memo", systemImage: "trash", role: .destructive) { removing = a }
                        }) })
             Button { Task { await openPicker() } } label: {
                 Label("Add a photo", systemImage: "photo.badge.plus")
@@ -306,7 +315,7 @@ struct EntryDetailView: View {
                     Label(a.caption ?? a.deviceRef ?? "File", systemImage: (a.storagePath ?? "").hasSuffix(".pdf") ? "doc.richtext" : "photo")
                 }
                 .contextMenu {
-                    Button("Remove from this memo", role: .destructive) { Task { await remove(a) } }
+                    Button("Remove from this memo", role: .destructive) { removing = a }
                 }
                 .accessibilityIdentifier("attached-file")
             }
@@ -560,9 +569,9 @@ struct EntryDetailView: View {
         catch { photos[i].caption = was; self.error = session.handle(error) }
     }
 
-    private func removeInk(_ a: APIClient.Attachment) async {
-        do { try await APIClient.shared.removeInk(a); photos.removeAll { $0.id == a.id } }
-        catch { self.error = session.handle(error) }
+    private func removeInk(_ a: APIClient.Attachment) async -> Bool {
+        do { try await APIClient.shared.removeInk(a); photos.removeAll { $0.id == a.id }; return true }
+        catch { self.error = session.handle(error); return false }
     }
 
     private func addStarter(_ s: Themes.Starter) async {
@@ -607,6 +616,27 @@ struct EntryDetailView: View {
         }
     }
 }
+/// Taking something off a memo can't be undone, so it asks first.
+private struct RemoveAttachmentAlert: ViewModifier {
+    @Binding var removing: APIClient.Attachment?
+    let remove: (APIClient.Attachment) async -> Void
+    private var title: String {
+        switch removing?.kind {
+        case "ink": "Remove this drawing?"
+        case "file": "Remove this file?"
+        default: "Remove this photo?"
+        }
+    }
+    func body(content: Content) -> some View {
+        content.alert(title, isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { a in
+            Button("Keep it", role: .cancel) { }
+            Button("Remove", role: .destructive) { Task { await remove(a) } }
+        } message: { a in
+            if a.kind == "ink" || a.deviceRef == nil { Text("This is the only copy.") }
+        }
+    }
+}
+
 /// Inline title on a pushed purchase; in a pane the list keeps the screen's title.
 private struct InlineTitle: ViewModifier {
     let on: Bool
@@ -618,12 +648,5 @@ private struct InlineTitle: ViewModifier {
 struct InkEdit: Identifiable {
     let id = UUID()
     let attachment: APIClient.Attachment?
-}
-
-extension Optional {
-    func asyncMap<T>(_ f: (Wrapped) async -> T) async -> T? {
-        guard let self else { return nil }
-        return await f(self)
-    }
 }
 #endif

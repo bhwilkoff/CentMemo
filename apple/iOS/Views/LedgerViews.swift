@@ -41,6 +41,9 @@ struct UnexaminedView: View {
                         let (s, e) = picked[shown % picked.count]
                         Section {
                             EntryLink(id: e.id) { SuggestionCard(suggestion: s, entry: e) }
+                                // The card ends on "Write a memo", so no chevron; without one
+                                // the link is exactly the card, and its corner is the card's.
+                                .navigationLinkIndicatorVisibility(.hidden)
                                 .skipAction(e) { await skip(e) }
                                 // In the card's corner, beside the reason (Ben, 2026-11-23: "within
                                 // the card as well"). An overlay, not a child, so it never opens the event.
@@ -130,6 +133,9 @@ struct LedgerView: View {
     @State private var before: (month: String, entries: [LedgerEntry])?
     @State private var filter = NarrativeFilter()
     @State private var month: String?
+    /// The first and latest months with purchases: where the arrows stop.
+    @State private var first: String?
+    @State private var latest: String?
     /// The month on screen, and whether the person chose it.
     @State private var loaded: String?
     @State private var stepped = false
@@ -145,11 +151,13 @@ struct LedgerView: View {
                     // other row (as a section header it ran past the column's edge).
                     HStack {
                         Button { step(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                            .disabled(month <= (first ?? ""))
                             .accessibilityLabel("Previous month")
                         Spacer()
                         Text(LedgerDate.monthName(month)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
                         Spacer()
                         Button { step(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                            .disabled(month >= max(latest ?? LedgerDate.thisMonth, LedgerDate.thisMonth))
                             .accessibilityLabel("Next month")
                     }
                     .buttonStyle(.borderless)
@@ -163,6 +171,10 @@ struct LedgerView: View {
                 }
                 if entries.isEmpty {
                     Text("Nothing recorded this month.").foregroundStyle(Color.brandTextMuted).onGround()
+                    if let latest, latest != month, !loading {
+                        Button("Go to \(LedgerDate.monthName(latest))") { go(to: latest) }
+                            .buttonStyle(.bordered).onGround().listRowSeparator(.hidden)
+                    }
                 } else {
                     if filter.apply(entries).isEmpty && (filter.show != .all || filter.theme != nil || filter.category != nil) {
                         VStack(alignment: .leading, spacing: Spacing.s2) {
@@ -316,8 +328,12 @@ struct LedgerView: View {
 
     private func step(_ n: Int) {
         guard let month else { return }
+        go(to: LedgerDate.step(month, by: n))
+    }
+
+    private func go(to ym: String) {
         stepped = true
-        self.month = LedgerDate.step(month, by: n)
+        month = ym
         filter.category = nil
         Haptic.selection()
     }
@@ -342,13 +358,17 @@ struct LedgerView: View {
                 LaunchTrace.mark("Narrative shows \(held.count) kept")
             }
             // A month that began since this device last looked.
-            async let newest = stepped ? nil : APIClient.shared.latestMonth()
+            async let newest = APIClient.shared.latestMonth()
+            async let oldest = try? APIClient.shared.firstMonth()
             let rows = try await APIClient.shared.month(asked)
             if rows != entries { entries = rows }
             loaded = asked
             LaunchTrace.mark("Narrative shows \(rows.count)")
             error = nil
-            if let newest = try await newest, newest != asked, !stepped { month = newest; return }
+            first = await oldest
+            let recent = try await newest
+            latest = recent
+            if let recent, recent != asked, !stepped { month = recent; return }
         } catch { if !Task.isCancelled { self.error = session.handle(error) } }
         loading = false
     }

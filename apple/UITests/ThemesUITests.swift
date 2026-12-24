@@ -14,5 +14,6 @@ final class ThemesUITests: DeviceTestCase {
         shot(app, "theme-great-meals")
         app.buttons["every-memo"].tap()
         XCTAssertTrue(text(app, matching: "penguins").waitForExistence(timeout: 10), "Every memo goes back")
+        XCTAssertFalse(app.buttons["every-memo"].exists, "to all of them, not one theme")
     }
 }

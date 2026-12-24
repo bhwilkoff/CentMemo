@@ -40,6 +40,7 @@ final class PhotoStyleUITests: DeviceTestCase {
         let strip = again.descendants(matching: .any)["memo-photo-strip"]
         strip.press(forDuration: 1.2)
         again.buttons["Remove from this memo"].tap()
+        again.alerts.buttons["Remove"].tap()
         XCTAssertTrue(strip.waitForNonExistence(timeout: 10), "removed")
     }
 }

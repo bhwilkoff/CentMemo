@@ -68,6 +68,33 @@ final class InkUITests: DeviceTestCase {
         XCTAssertNotEqual(Self.status(of: code), 200, "removing the memo took the link's picture away")
 
         app.terminate()
+        // With the strokes unreadable there is no canvas and no Done, so nothing can replace them.
+        let failing = launch(["APP_START_ITEM": Fixture.unexamined, "APP_FAIL_NETWORK": "drawings"])
+        let broken = failing.descendants(matching: .any)["ink-picture"]
+        XCTAssertTrue(reach(failing, broken), "the drawing is still in the memo")
+        broken.tap()
+        XCTAssertTrue(failing.buttons["ink-retry"].waitForExistence(timeout: 15), "Try again is offered")
+        XCTAssertFalse(failing.buttons["ink-done"].exists, "and no Done")
+        shot(failing, "ink-failed")
+        failing.buttons["ink-cancel"].tap()
+        failing.terminate()
+
+        // A new stroke, then Cancel, asks before it is lost.
+        let drawn = launch(["APP_START_ITEM": Fixture.unexamined])
+        let old = drawn.descendants(matching: .any)["ink-picture"]
+        XCTAssertTrue(reach(drawn, old))
+        old.tap()
+        let paper = drawn.descendants(matching: .any)["ink-canvas"]
+        XCTAssertTrue(paper.waitForExistence(timeout: 20), "the strokes arrive")
+        sleep(1)
+        paper.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6))
+            .press(forDuration: 0.05, thenDragTo: paper.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.62)))
+        drawn.buttons["ink-cancel"].tap()
+        XCTAssertTrue(drawn.alerts.buttons["Keep drawing"].waitForExistence(timeout: 5), "Cancel asks first")
+        shot(drawn, "ink-discard")
+        drawn.alerts.buttons["Discard"].tap()
+        drawn.terminate()
+
         let again = launch(["APP_START_ITEM": Fixture.unexamined])
         XCTAssertTrue(again.textViews["memo-editor"].waitForExistence(timeout: 25))
         let kept = again.descendants(matching: .any)["ink-picture"]
@@ -78,7 +105,27 @@ final class InkUITests: DeviceTestCase {
         let remove = again.buttons["Remove from this memo"]
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "Remove in the drawing's menu")
         remove.tap()
-        XCTAssertTrue(kept.waitForNonExistence(timeout: 15), "and it comes off")
+        let keep = again.alerts.buttons["Keep it"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "removing asks first")
+        keep.tap()
+        XCTAssertTrue(kept.exists, "Keep it keeps the drawing")
+        again.terminate()
+
+        // Emptied, then Done: the drawing goes only when the person says so.
+        let erased = launch(["APP_START_ITEM": Fixture.unexamined, "APP_INK_ERASE": "1"])
+        let last = erased.descendants(matching: .any)["ink-picture"]
+        XCTAssertTrue(reach(erased, last), "the drawing is still there after a relaunch")
+        last.tap()
+        XCTAssertTrue(erased.buttons["ink-done"].waitForExistence(timeout: 20))
+        erased.buttons["ink-done"].tap()
+        XCTAssertTrue(erased.alerts.buttons["Remove"].waitForExistence(timeout: 5), "an emptied drawing asks")
+        shot(erased, "ink-remove")
+        erased.alerts.buttons["Remove"].tap()
+        XCTAssertTrue(last.waitForNonExistence(timeout: 15), "and it comes off")
+        erased.terminate()
+        let after = launch(["APP_START_ITEM": Fixture.unexamined])
+        XCTAssertTrue(after.textViews["memo-editor"].waitForExistence(timeout: 25))
+        XCTAssertFalse(reach(after, after.descendants(matching: .any)["ink-picture"], swipes: 4), "gone after a relaunch")
     }
 
     /// The public picture's status, at a fresh address so no CDN copy answers.

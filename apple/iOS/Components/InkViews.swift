@@ -50,47 +50,109 @@ import Vision
 /// "Add as words" reads the handwriting into the memo, only when the person asks.
 struct InkSheet: View {
     /// The strokes to draw on again; nil for a new drawing.
-    let load: () async -> Data?
+    let load: (() async throws -> Data)?
     let keep: (PKDrawing) async -> Bool
+    /// Takes the drawing off the memo, when the person empties it and says so.
+    let remove: () async -> Bool
     let words: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var drawing = PKDrawing()
+    /// What the sheet opened with, to know whether closing would lose anything.
+    @State private var opened = PKDrawing()
+    @State private var phase = Phase.loading
     @State private var keeping = false
     @State private var reading = false
     @State private var note: String?
+    @State private var confirmRemove = false
+    @State private var confirmDiscard = false
+
+    enum Phase { case loading, ready, failed }
+    private var changed: Bool { phase == .ready && drawing != opened }
 
     var body: some View {
         NavigationStack {
-            InkCanvas(drawing: $drawing)
-                .ignoresSafeArea(edges: .bottom)
-                .navigationTitle("Drawing")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            Group {
+                switch phase {
+                case .loading:
+                    ProgressView()
+                case .failed:
+                    // No canvas and no Done: a blank one kept here would replace the drawing.
+                    ContentUnavailableView {
+                        Label("This drawing couldn't be loaded.", systemImage: "scribble")
+                    } actions: {
+                        Button("Try again") { Task { await open() } }.accessibilityIdentifier("ink-retry")
+                    }
+                case .ready:
+                    InkCanvas(drawing: $drawing).ignoresSafeArea(edges: .bottom)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .navigationTitle("Drawing")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { if changed { confirmDiscard = true } else { dismiss() } }
+                        .accessibilityIdentifier("ink-cancel")
+                }
+                if phase == .ready {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") {
-                            Task {
-                                keeping = true
-                                let kept = drawing.strokes.isEmpty ? true : await keep(drawing)
-                                if kept { dismiss() } else { note = "This drawing wasn't kept. Try again." }
-                                keeping = false
-                            }
-                        }
-                        .disabled(keeping)
-                        .accessibilityIdentifier("ink-done")
+                        Button("Done") { Task { await done() } }
+                            .disabled(keeping)
+                            .accessibilityIdentifier("ink-done")
                     }
                     ToolbarItem(placement: .primaryAction) {
                         Button("Add as words", systemImage: "character.cursor.ibeam") { Task { await read() } }
                             .disabled(drawing.strokes.isEmpty || reading)
                     }
                 }
-                .safeAreaInset(edge: .top) {
-                    if let note {
-                        Text(note).font(TypeRamp.caption).padding(Spacing.s2).frame(maxWidth: .infinity).background(Color.brandSurfaceAlt)
-                    }
+            }
+            .safeAreaInset(edge: .top) {
+                if let note {
+                    Text(note).font(TypeRamp.caption).padding(Spacing.s2).frame(maxWidth: .infinity).background(Color.brandSurfaceAlt)
                 }
+            }
+            .alert("Remove this drawing?", isPresented: $confirmRemove) {
+                Button("Keep it", role: .cancel) { drawing = opened }
+                Button("Remove", role: .destructive) {
+                    Task { if await remove() { dismiss() } else { note = "This drawing wasn't removed. Try again." } }
+                }
+            } message: {
+                Text("This is the only copy.")
+            }
+            .alert("Discard this drawing?", isPresented: $confirmDiscard) {
+                Button("Keep drawing", role: .cancel) { }
+                Button("Discard", role: .destructive) { dismiss() }
+            }
         }
-        .task { if let data = await load(), let d = try? PKDrawing(data: data) { drawing = d } }
+        // A swipe down must not lose new strokes.
+        .interactiveDismissDisabled(changed)
+        .task { await open() }
+    }
+
+    private func open() async {
+        guard let load else { phase = .ready; return }
+        phase = .loading
+        do {
+            let strokes = try PKDrawing(data: try await load())
+            opened = strokes
+            drawing = strokes
+            #if DEBUG
+            // DEBUG door APP_INK_ERASE=1: the drawing opens as if every stroke had been
+            // erased, which the tool picker gives a test no reliable way to do.
+            if ProcessInfo.processInfo.environment["APP_INK_ERASE"] == "1" { drawing = PKDrawing() }
+            #endif
+            phase = .ready
+        } catch { phase = .failed }
+    }
+
+    private func done() async {
+        if drawing.strokes.isEmpty {
+            if opened.strokes.isEmpty { dismiss() } else { confirmRemove = true }
+            return
+        }
+        keeping = true
+        if await keep(drawing) { dismiss() } else { note = "This drawing wasn't kept. Try again." }
+        keeping = false
     }
 
     /// The person's own handwriting as text they can edit in the memo, never words written for them.

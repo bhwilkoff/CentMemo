@@ -20,6 +20,13 @@ final class FileAttachUITests: DeviceTestCase {
         let remove = app.buttons["Remove from this memo"]
         XCTAssertTrue(remove.waitForExistence(timeout: 5))
         remove.tap()
+        let keep = app.alerts.buttons["Keep it"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "removing asks first")
+        keep.tap()
+        XCTAssertTrue(file.exists, "Keep it keeps the file")
+        file.press(forDuration: 1.2)
+        remove.tap()
+        app.alerts.buttons["Remove"].tap()
         XCTAssertTrue(file.waitForNonExistence(timeout: 10), "removed, with its copy")
     }
 }

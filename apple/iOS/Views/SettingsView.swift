@@ -307,6 +307,7 @@ private struct AboutSection: View {
         Section {
             Link("Privacy", destination: URL(string: "https://centmemo.com/privacy/")!)
             Link("Terms", destination: URL(string: "https://centmemo.com/terms/")!)
+            Link("Support", destination: URL(string: "https://centmemo.com/support/")!)
         }
     }
 }
