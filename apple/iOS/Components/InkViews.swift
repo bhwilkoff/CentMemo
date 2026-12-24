@@ -183,15 +183,12 @@ struct InkCanvas: UIViewRepresentable {
         c.overrideUserInterfaceStyle = .light
         c.backgroundColor = InkPaper.paper
         c.drawing = drawing
-        let pencil = PKInkingTool(.pen, color: InkPaper.pencil, width: 4)
-        c.tool = pencil
+        c.tool = context.coordinator.pen.inkingTool
         c.drawingPolicy = UIDevice.current.userInterfaceIdiom == .pad ? .default : .anyInput
         c.alwaysBounceVertical = true
         c.delegate = context.coordinator
         c.accessibilityIdentifier = "ink-canvas"
         let picker = context.coordinator.picker
-        // The picker hands the canvas its own selected tool (a black pen), so it starts on ours.
-        picker.selectedTool = pencil
         picker.setVisible(true, forFirstResponder: c)
         picker.addObserver(c)
         DispatchQueue.main.async { c.becomeFirstResponder() }
@@ -205,8 +202,16 @@ struct InkCanvas: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, PKCanvasViewDelegate {
         var parent: InkCanvas
-        let picker = PKToolPicker()
-        init(_ p: InkCanvas) { parent = p }
+        let pen = PKToolPickerInkingItem(type: .pen, color: InkPaper.pencil, width: 4)
+        let picker: PKToolPicker
+        init(_ p: InkCanvas) {
+            parent = p
+            // The picker hands the canvas its selected tool, so its pen is ours, not the black one.
+            let others = PKToolPicker().toolItems.filter { ($0 as? PKToolPickerInkingItem)?.inkingTool.inkType != .pen }
+            picker = PKToolPicker(toolItems: [pen] + others)
+            picker.selectedToolItem = pen
+            super.init()
+        }
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) { parent.drawing = canvasView.drawing }
     }
 }

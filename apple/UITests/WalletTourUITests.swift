@@ -6,6 +6,7 @@ import XCTest
 /// Apple Card and a few purchases, records each screen's accessibility labels as
 /// text, and goes back. It never taps anything that moves money or changes a card,
 /// and never launches CentMemo. Runs only from tools/wallet_tour.py (WALLET_TOUR=1).
+@MainActor
 final class WalletTourUITests: XCTestCase {
     /// Never tapped, whatever else happens: anything that could move money, change
     /// a card, or reveal card numbers.
