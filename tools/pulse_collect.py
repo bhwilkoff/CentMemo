@@ -233,15 +233,17 @@ def total(vals):
 # ─────────────────────────────────────────────────────────────── Apple
 
 def _asc_key():
-    # The environment (CI writes the .p8 and passes the ids), else the login Keychain (tools/asc_key.py).
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     import asc_key
     kid, iss = (asc_key.value("ASC_KEY_ID") or "").strip(), (asc_key.value("ASC_ISSUER_ID") or "").strip()
     if not (kid and iss):
-        raise RuntimeError("no App Store Connect key in this environment (ASC_KEY_ID / ASC_ISSUER_ID, or the Keychain)")
+        raise RuntimeError("no App Store Connect key in this environment or Keychain (ASC_KEY_ID / ASC_ISSUER_ID)")
+    # The key arrives as a file path (CI writes it) or from the login Keychain, never as raw key text in an env var:
+    # that looked right and read zero reviews.
     try:
         return kid, iss, asc_key.key_pem(kid)
-    except OSError as e:
-        raise RuntimeError(f"ASC key {kid} is not in the Keychain and not on disk ({e.filename})")
+    except OSError:
+        raise RuntimeError(f"ASC key {kid} is neither in the Keychain nor on disk")
 
 
 def _jwt(kid, iss, key):
@@ -462,7 +464,7 @@ def apple_downloads(state):
     aid = need("appleAppId", "apple.appStoreId")
     vendor = os.environ.get("ASC_VENDOR_NUMBER", "").strip()
     if not vendor:
-        raise RuntimeError("set ASC_VENDOR_NUMBER (App Store Connect -> Payments and "
+        raise NotConfigured("set ASC_VENDOR_NUMBER (App Store Connect -> Payments and "
                            "Financial Reports) to read downloads")
     import gzip
     days, by_dev, by_country, by_version, skipped = [], {}, {}, {}, {}
@@ -873,7 +875,7 @@ def _bucket():
     need("playPackage", "play.package")
     b = ID.get("playBucket")
     if not b:
-        raise RuntimeError("set PLAY_REPORTS_BUCKET (Play Console -> Download reports -> "
+        raise NotConfigured("set PLAY_REPORTS_BUCKET (Play Console -> Download reports -> "
                            "Statistics -> Copy Cloud Storage URI; NOT the developer id in the URL)")
     return b
 

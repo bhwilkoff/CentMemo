@@ -12,18 +12,11 @@ name: Pulse
 # It takes no lock: it writes files nothing else touches.
 
 on:
-  # DORMANT BY DEFAULT. Copy ops/pulse.config.example.json to
-  # ops/pulse.config.json, set the secrets below, run it once by hand
-  # (workflow_dispatch), then uncomment the triggers.
-  #
-  # schedule:
-  #   # GitHub runs scheduled workflows HOURS late on a busy account — one
-  #   # repo measured 4-5 h, consistently, across four daily workflows. Aim
-  #   # for when the page must be ready MINUS that lag: 08:17 UTC lands
-  #   # ~06:30-07:30 America/Denver. Measure your own lag from run history.
-  #   - cron: "17 8 * * *"
-  #   # A second reading, so a day's store actions are on the page that evening.
-  #   - cron: "17 20 * * *"
+  # Twice a day; GitHub runs scheduled workflows hours late on a busy account. The fleet
+  # page reads ops/pulse.json from this repository.
+  schedule:
+    - cron: "17 8 * * *"
+    - cron: "17 20 * * *"
   #
   # # A RELEASE CHANGES WHAT THE PAGE SHOULD SAY: re-read only the stores the
   # # moment a release workflow finishes (a full reading is ~10 minutes, and
