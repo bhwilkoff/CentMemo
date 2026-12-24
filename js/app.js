@@ -181,16 +181,19 @@
     leaveMemo = null;
     resend = null;
     memoProblem('');
+    // A question asked on the page being left is not answered on the next one.
+    document.querySelectorAll('dialog.ask').forEach((d) => d.close());
     const body = showView(view, view === 'txn' || view === 'setting' ? null : view);
     $('main-content').scrollTop = 0;
-    if (view !== 'import') loading(body);
+    // Import clears now, not after the waits below, which would wipe a file already chosen.
+    if (view === 'import') importView(); else loading(body);
     const sending = flush(leaving);
     const draw = () => {
       if (view === 'ledger') { lastList = location.hash; return ledgerView(arg); }
       if (view === 'txn') return txnView(arg);
       if (view === 'setting') return settingView(decodeURIComponent(arg));
       if (view === 'story') { lastList = location.hash; return storyView(arg ? decodeURIComponent(arg) : null); }
-      if (view === 'import') return importView();
+      if (view === 'import') return null;
       if (view === 'settings') return settingsView();
       lastList = '#/unexamined';
       return unexaminedView();
@@ -1130,6 +1133,9 @@
   /* ---- Story: the memos, read in order ---- */
   // Kept by reference: it is drawn inside the Story's shelf each time.
   const STORY_CONTROLS = document.querySelector('.story-controls');
+  // As the iPhone: a redraw keeps as many pages of Every memo as were opened, so
+  // Back returns to a memo past the first page.
+  let everyShown = 0;
   async function storyView(scope) {
     const body = showView('story', 'story');
     const controls = STORY_CONTROLS, select = controls.querySelector('select');
@@ -1156,7 +1162,7 @@
       const valueId = scope.startsWith('value:') ? scope.slice(6) : null;
       // Themes have their own shelf below; the picker is for months (as on the iPhone).
       controls.hidden = !!valueId;
-      const page = every ? await API.everyStory(0) : null;
+      const page = every ? await API.everyStory(0, Math.max(50, everyShown)) : null;
       const rows = every ? page.rows : await API.stories(valueId ? { valueId } : { ym: scope });
       const total = every ? page.count : rows.length;
       const title = valueId ? (vals.find((v) => v.id === valueId) || {}).name || 'Theme' : every ? 'Every memo' : monthName(scope);
@@ -1201,6 +1207,7 @@
           const next = await API.everyStory(seen);
           list.append(...next.rows.map(entry));
           seen += next.rows.length;
+          everyShown = seen;
           if (!next.rows.length || seen >= next.count) more.remove();
         } catch (err) { moreNote.textContent = unreachable(err) || 'CentMemo couldn\u2019t load more. Try again.'; }
         more.disabled = false;
@@ -1435,6 +1442,7 @@
     $('auth-screen').hidden = false;
     document.title = 'CentMemo';
     memoProblem('');
+    everyShown = 0;
     const sent = $('auth-sent');
     sent.hidden = !message; sent.textContent = message || '';
     // Signed out: nothing the person saw stays drawn behind this screen.
