@@ -199,7 +199,19 @@ console.log('the token cannot reach Wallet');
   ok(!off.ok || (await off.json()).length === 0, 'nor turn one off');
   const still = await (await fetch(PROJECT + '/rest/v1/shares?select=code&code=eq.' + code, { headers: asOwner })).json();
   ok(still.length === 1, 'control: the person still has it');
-  if (code) await fetch(PROJECT + '/rest/v1/shares?code=eq.' + code, { method: 'DELETE', headers: asOwner });
+  // A link's pictures sit in a folder named by its code, and the code opens the page.
+  if (code) {
+    const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==', 'base64');
+    const folders = async (headers) => { const r = await fetch(PROJECT + '/storage/v1/object/list/shared', { method: 'POST', headers, body: JSON.stringify({ prefix: '', limit: 1000 }) }); return r.ok ? (await r.json()).map((o) => o.name) : []; };
+    try {
+      const up = await fetch(PROJECT + '/storage/v1/object/shared/' + code + '/0.jpg', { method: 'POST', body: jpeg, headers: { ...asOwner, 'content-type': 'image/jpeg', 'cache-control': 'max-age=60' } });
+      ok(up.ok && (await folders(asOwner)).includes(code), `control: the person adds a picture and sees its folder (${up.status})`);
+      ok(!(await folders(asAgent)).includes(code), 'the agent cannot list the folders of the person\'s links, which are named by their codes');
+    } finally {
+      await fetch(PROJECT + '/storage/v1/object/shared', { method: 'DELETE', headers: asOwner, body: JSON.stringify({ prefixes: [code + '/0.jpg'] }) });
+    }
+    await fetch(PROJECT + '/rest/v1/shares?code=eq.' + code, { method: 'DELETE', headers: asOwner });
+  }
 }
 const ownerWrite = await fetch(PROJECT + '/rest/v1/life_values', { method: 'POST', headers: { ...asOwner, prefer: 'return=representation' }, body: JSON.stringify({ name: 'control probe ' + Date.now() }) });
 const made = ownerWrite.ok ? await ownerWrite.json() : [];
