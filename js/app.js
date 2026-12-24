@@ -1185,6 +1185,8 @@
     $('auth-screen').hidden = false;
     const sent = $('auth-sent');
     sent.hidden = !message; sent.textContent = message || '';
+    // Signed out: nothing the person saw stays drawn behind this screen.
+    document.querySelectorAll('.view [data-body]').forEach((b) => b.replaceChildren());
   }
   function showApp() {
     API.ground().then(applyGround).catch(() => {});
@@ -1216,7 +1218,10 @@
     try {
       const s = await API.session();
       if (s) showApp(); else showAuth();
-      API.onAuthChange((session) => {
+      API.onAuthChange((session, startOver) => {
+        // Signed out in another tab, or someone else signed in: nothing of the earlier person
+        // stays, and the address goes too, because it can name a place (#/setting/...).
+        if (startOver) { history.replaceState(null, '', location.pathname); return location.reload(); }
         if (session && $('app-screen').hidden) showApp();
         if (!session && !$('app-screen').hidden) showAuth();
       });
