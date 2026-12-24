@@ -8,7 +8,8 @@ import XCTest
     override func setUp() {
         continueAfterFailure = true
         // one left by an earlier test covers every test after it
-        MainActor.assumeIsolated { _ = declineSystemPrompt(wait: 1) }  // XCTest calls setUp on the main thread
+        nonisolated(unsafe) let test = self
+        MainActor.assumeIsolated { _ = test.declineSystemPrompt(wait: 1) }  // XCTest calls setUp on the main thread
     }
 
     /// Declines a system permission prompt: a test never grants access on a phone.
