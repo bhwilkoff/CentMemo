@@ -146,7 +146,11 @@ export async function handleDelete(req, { env, fetch: f = fetch, now } = {}) {
   }
   const folders = [['attachments', user.id], ...codes.map((c) => ['shared', c])];
   for (const [bucket, folder] of folders) {
-    const done = await emptyFolder(f, env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, bucket, folder).catch(() => false);
+    // The account is gone, so nobody can ask again: a passing storage error gets two more tries.
+    let done = false;
+    for (let i = 0; i < 3 && !done; i++) {
+      done = await emptyFolder(f, env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, bucket, folder).catch(() => false);
+    }
     if (!done) console.error('delete-account: files left behind in', bucket, folder);
   }
   return reply(200, apple.revoked ? { deleted: true, revoked: true } : { deleted: true, revoked: false, reason: apple.reason });

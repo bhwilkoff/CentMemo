@@ -27,7 +27,7 @@ export function unguardedReads(code) {
   }
   // An embed reads the other table through this one.
   for (const m of code.matchAll(/\.\s*select\s*\(\s*(['"`])((?:(?!\1)[\s\S])*)\1/g)) {
-    const embeds = [...m[2].matchAll(/(\w+)(?:!\w+)?\s*\(/g)].map((e) => e[1]).filter((n) => WALLET.includes(n));
+    const embeds = [...m[2].matchAll(/(\w+)(?:!\w+)?\s*\(/g)].map((e) => e[1]).filter((n) => !PLAIN.includes(n));
     const before = code.slice(Math.max(0, m.index - 80), m.index);
     if (embeds.length && !/guarded\(\s*supabase\s*\.\s*from\([^)]*\)\s*$/.test(before)) bad.push('embed ' + embeds.join());
   }
@@ -52,6 +52,7 @@ test('negative control: an unguarded read is caught', () => {
     'await supabase.from("transactions").select("*")',
     "await supabase\n  .from('balances')\n  .select('*')",
     "await supabase.from('memos').select('*, transactions(*)')",
+    "await supabase.from('memos').select('*, import_batches(*)')",
     "await supabase.rpc('wallet_rows')",
     "await supabase.from(table).select('*')",
   ]) assert.notDeepEqual(unguardedReads(code), [], code);

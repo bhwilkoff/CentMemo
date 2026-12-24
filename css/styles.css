@@ -646,7 +646,9 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 .photo-copies img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control, 8px); }
 
 .files-list { list-style: none; padding: 0; margin: 0 0 var(--space-3); }
-.files-list li { padding: var(--space-1) 0; }
+.files-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) 0; }
+.files-list li > span { min-width: 0; overflow-wrap: anywhere; }
+.part-error { color: var(--color-error); margin: 0; }
 
 /* ---- Every width (DESIGN W) ----
    One column until there is room; then the side stands beside what it belongs to.
@@ -743,5 +745,5 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 .memo-photo-strip .memo-photo-pics { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .memo-photo-strip img { aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
 .memo-photo figcaption { margin-top: var(--space-2); font-size: var(--type-caption-size); color: var(--color-text-muted); }
-.memo-photo-tool { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.memo-photo-tool { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .memo-photo-tool select { font: inherit; }
