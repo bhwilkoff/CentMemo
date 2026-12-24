@@ -73,6 +73,9 @@ jobs:
 
       - name: Read every channel
         env:
+          # Only ops/pulse.config.json names what to read: this app is in no Play store, and app_config's
+          # package would turn six Play readers on and leave the reading mostly dark.
+          PULSE_NO_APP_CONFIG: "1"
           ASC_VENDOR_NUMBER: ${{ secrets.ASC_VENDOR_NUMBER }}
           # A SECOND key, Sales-and-Reports only. The release key is App
           # Manager, and Apple will not widen a key after it is created.
