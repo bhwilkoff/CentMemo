@@ -101,6 +101,8 @@ if (!control) {
   try {
     const up = await store(owner, mine, { method: 'POST', body: jpeg, headers: { 'content-type': 'image/jpeg', 'x-upsert': 'true' } });
     ok(up.ok, 'owner uploads a copy into their own folder (' + up.status + ')');
+    const again = await store(owner, mine, { method: 'POST', body: jpeg, headers: { 'content-type': 'image/jpeg', 'x-upsert': 'true' } });
+    ok(again.ok, 'owner saves over their own file, as a drawing drawn on again does (' + again.status + ')');
     const peek = await store(stranger, 'authenticated/' + mine);
     ok(!peek.ok, 'a stranger cannot read the owner\'s copy (' + peek.status + ')');
     const plant = await store(stranger, 'attachments/' + sub(owner) + '/planted.jpg', { method: 'POST', body: jpeg, headers: { 'content-type': 'image/jpeg' } });
