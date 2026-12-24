@@ -91,16 +91,49 @@
   }
 
   /* ---- Four states (universal-feature-states) ---- */
-  function loading(body) { fill(body, h('p', { class: 'state state-loading', role: 'status' }, 'Loading…')); }
+  // A refresh behind a drawn page keeps what is there.
+  let quiet = false;
+  function loading(body) { if (!quiet) fill(body, h('p', { class: 'state state-loading', role: 'status' }, 'Loading…')); }
   function empty(body, text, action) { fill(body, h('div', { class: 'state state-empty' }, h('p', {}, text), action || null)); }
+  const unreachable = (err) => !navigator.onLine ? 'You\'re offline.'
+    : /Failed to fetch|NetworkError|Load failed/i.test((err && err.message) || '') ? 'CentMemo couldn\'t reach its server.' : null;
   function failed(body, err, retry) {
     fill(body, h('div', { class: 'banner banner-error', role: 'alert' },
-      h('span', {}, !navigator.onLine ? 'You\'re offline.'
-        : /Failed to fetch|NetworkError|Load failed/i.test((err && err.message) || '') ? 'CentMemo couldn\'t reach its server.'
-        : (err && err.message) || 'Something went wrong.'),
+      h('span', {}, unreachable(err) || (err && err.message) || 'Something went wrong.'),
       retry ? h('button', { class: 'btn btn-small', onclick: retry }, 'Try again') : null));
   }
-  function updateOnline() { $('offline-banner').hidden = navigator.onLine; }
+  // DESIGN E8: a problem on the memo page stays in sight, pinned above the tabs.
+  function memoProblem(text) {
+    const bar = $('memo-banner');
+    fill(bar, text ? [icon('alert'), h('span', {}, text),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Dismiss', onclick: () => memoProblem('') }, icon('close'))] : null);
+    bar.hidden = !text;
+  }
+  // DESIGN Q: what can't be undone is asked in a native dialog, in the iPhone's words.
+  function ask({ title, message, keep, act, run }) {
+    const no = h('button', { type: 'button', class: 'btn', autofocus: true, 'data-keep': '' }, keep);
+    const yes = h('button', { type: 'button', class: 'btn btn-danger', 'data-act': '' }, act);
+    const box = h('dialog', { class: 'ask', 'aria-labelledby': 'ask-title', 'aria-describedby': 'ask-text' },
+      h('h2', { id: 'ask-title', class: 'section-heading' }, title), h('p', { id: 'ask-text' }, message),
+      h('div', { class: 'actions' }, no, yes));
+    no.addEventListener('click', () => box.close());
+    // A press beside the buttons leaves the focus where it was.
+    box.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) e.preventDefault(); });
+    // The second click of a double-click on the button that asked never answers.
+    yes.addEventListener('click', (e) => { if (e.detail > 1) return; box.close(); run(); });
+    box.addEventListener('close', () => box.remove());
+    document.body.append(box);
+    box.showModal();
+  }
+  // Whether this browser lets CentMemo keep an unsent memo.
+  function canKeep() {
+    try { localStorage.setItem('cm_can_keep', '1'); localStorage.removeItem('cm_can_keep'); return true; } catch (_) { return false; }
+  }
+  function updateOnline() {
+    $('offline-banner').textContent = canKeep() ? 'You\'re offline. Memos you write are kept in this browser and sent when you\'re back.'
+      : 'You\'re offline. Memos can\'t be kept in this browser.';
+    $('offline-banner').hidden = navigator.onLine;
+  }
   window.addEventListener('online', updateOnline);
   window.addEventListener('offline', updateOnline);
 
@@ -122,34 +155,96 @@
     document.querySelectorAll('.tab').forEach((a) => {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    $('main-content').scrollTop = 0;
     return $('view-' + id).querySelector('[data-body]');
   }
 
   let lastList = '#/unexamined';
   let depth = 0;
-  async function route() {
-    if (history.state && history.state.depth) depth = history.state.depth;
+  let visit = 0;
+  const VIEWS = { ledger: 'ledger', story: 'story', import: 'import', settings: 'settings' };
+  const shown = (el) => el.getClientRects().length > 0;
+  const listRows = (view) => [...view.querySelectorAll('a.row, a.trow')].filter(shown);
+
+  // The draft is already kept in this browser, so the next page draws at once and the
+  // send goes on behind it. `from` is true when the address changed (a link, or Back).
+  async function route(from) {
+    const held = history.state;
+    if (held && held.depth) depth = held.depth;
     else history.replaceState({ depth: ++depth }, '');
+    // Only a page come back to has somewhere to return to.
+    const back = from === true && held && held.depth ? held : null;
     const parts = (location.hash.replace(/^#\/?/, '') || 'unexamined').split('/');
     const [name, arg] = parts;
+    const view = name === 't' && arg ? 'txn' : name === 'setting' && arg ? 'setting' : VIEWS[name] || 'unexamined';
+    const mine = ++visit;
+    const leaving = leaveMemo ? leaveMemo() : null;
+    leaveMemo = null;
+    resend = null;
+    memoProblem('');
+    const body = showView(view, view === 'txn' || view === 'setting' ? null : view);
+    $('main-content').scrollTop = 0;
+    if (view !== 'import') loading(body);
+    const sending = flush(leaving);
+    const draw = () => {
+      if (view === 'ledger') { lastList = location.hash; return ledgerView(arg); }
+      if (view === 'txn') return txnView(arg);
+      if (view === 'setting') return settingView(decodeURIComponent(arg));
+      if (view === 'story') { lastList = location.hash; return storyView(arg ? decodeURIComponent(arg) : null); }
+      if (view === 'import') return importView();
+      if (view === 'settings') return settingsView();
+      lastList = '#/unexamined';
+      return unexaminedView();
+    };
     try {
       try { NAMES = await API.settingNames(); } catch (_) { NAMES = {}; }
       try { THEME_COLORS = CentThemes.assignColors(await API.values()); } catch (_) { THEME_COLORS = {}; }
-      if (leaveMemo) { const leave = leaveMemo; leaveMemo = null; await leave(); }
-      await sendUnsent();
-      if (name === 'ledger') { lastList = location.hash; return await ledgerView(arg); }
-      if (name === 't' && arg) return await txnView(arg);
-      if (name === 'setting' && arg) return await settingView(decodeURIComponent(arg));
-      if (name === 'story') { lastList = location.hash; return await storyView(arg ? decodeURIComponent(arg) : null); }
-      if (name === 'import') return importView();
-      if (name === 'settings') return await settingsView();
-      lastList = '#/unexamined';
-      return await unexaminedView();
+      if (mine !== visit) return;
+      await draw();
+      if (mine !== visit) return;
+      arrive(view, arg, back);
+      // What was just sent shows in the lists.
+      if (await sending && mine === visit && ['unexamined', 'ledger', 'story'].includes(view)) {
+        const focused = $('view-' + view).contains(document.activeElement) && document.activeElement.getAttribute('href');
+        quiet = true;
+        const again = draw();
+        quiet = false;
+        await again;
+        if (focused && mine === visit) listRows($('view-' + view)).find((a) => a.getAttribute('href') === focused)?.focus({ preventScroll: true });
+      }
     } catch (err) {
       console.error(err);
     }
   }
+  // Each page names itself and takes the keyboard, so a screen reader hears the change.
+  // A page come back to keeps the person's place instead. No store's name in a title:
+  // titles stay in a shared browser's history.
+  function arrive(view, arg, back) {
+    const el = $('view-' + view);
+    const month = (ym) => (/^\d{4}-\d{2}$/.test(ym || '') ? ', ' + monthName(ym) : '');
+    document.title = ({ unexamined: 'Unexamined', ledger: 'Narrative' + month(el.dataset.month), txn: 'Memo', setting: 'Setting',
+      story: 'Story' + (arg === 'all' ? ', Every memo' : month(el.dataset.month)), import: 'Import', settings: 'Settings' })[view] + ' | CentMemo';
+    if (back && back.top != null) {
+      $('main-content').scrollTop = back.top;
+      const rows = listRows(el);
+      // A row that now has its memo is gone from Unexamined; the next one stands in its place.
+      const row = back.row && (rows.find((a) => a.getAttribute('href') === back.row) || rows[Math.min(back.index, rows.length - 1)]);
+      if (row) return row.focus({ preventScroll: true });
+    }
+    if (el.contains(document.activeElement)) return;
+    const heading = el.querySelector('h1');
+    if (heading) heading.tabIndex = -1;
+    (heading || $('main-content')).focus({ preventScroll: true });
+  }
+  // Kept before a link in the page is followed, for Back.
+  $('main-content').addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#/"]');
+    if (!link) return;
+    const rows = listRows(link.closest('.view'));
+    history.replaceState({ ...history.state, top: $('main-content').scrollTop,
+      row: rows.includes(link) ? link.getAttribute('href') : null, index: rows.indexOf(link) }, '');
+  }, true);
+  // The router reads any # as a page, so the skip link moves focus itself.
+  document.querySelector('.skip-link').addEventListener('click', (e) => { e.preventDefault(); $('main-content').focus(); });
 
   /* ---- Rows ---- */
   function txnRow(t) {
@@ -305,19 +400,15 @@
     const list = h('ul', { class: 'list categories' });
     let then = null;
     const total = (parts) => parts.reduce((a, p) => a + p.spent, 0);
-    const row = (name, spent, before, category) => h('li', {}, h('button', { type: 'button', class: 'category-row', 'aria-pressed': String(filter.category === category),
-      onclick: () => {
-        filter.category = category;
-        list.querySelectorAll('.category-row').forEach((b, i) => b.setAttribute('aria-pressed', String((i ? now[i - 1].category : '') === category)));
-        draw();
-      } }, h('span', {}, name),
+    const row = (name, spent, before, category) => h('li', {}, h('button', { type: 'button', class: 'category-row', 'data-category': category, 'aria-pressed': String(filter.category === category),
+      onclick: () => { filter.category = category; draw(); } }, h('span', {}, name),
       h('span', { class: 'category-money' }, h('strong', {}, money(spent)), before == null ? null : h('span', { class: 'caption' }, money(before) + ' in ' + lastName))));
     const fillList = () => fill(list, row('All spending', total(now), then && total(then), ''),
       ...now.map((p) => row(p.category, p.spent, then && (then.find((b) => b.category === p.category) || { spent: 0 }).spent, p.category)));
     fillList();
     const box = h('details', { class: 'by-category' }, h('summary', {}, 'By category'), list);
     box.addEventListener('toggle', async () => {
-      if (!box.open) { if (filter.category) { filter.category = ''; fillList(); draw(); } return; }
+      if (!box.open) { if (filter.category) { filter.category = ''; draw(); } return; }
       if (then) return;
       try { then = CentMoney.byCategory(await API.month(last)); fillList(); } catch (_) { /* this month still shows */ }
     });
@@ -326,7 +417,10 @@
 
   function narrativeFilters(rows) {
     const thread = h('div', { class: 'thread' });
+    // One place marks the chosen category, however the filter changed.
+    const markCategory = () => document.querySelectorAll('#view-ledger .category-row').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.category === filter.category)));
     const draw = () => {
+      markCategory();
       const shown = narrativeFilter(rows);
       const narrowed = filter.theme || filter.show !== 'all' || filter.category;
       fill(thread, shown.length || !narrowed ? shown.map(threadRow) : h('div', { class: 'state state-empty' },
@@ -385,8 +479,14 @@
     filter.category = '';
     loading(body);
     try {
-      const rows = await API.month(ym);
-      if (!rows.length) return empty(body, 'Nothing recorded in ' + monthName(ym) + '.');
+      const [rows, first, latest] = await Promise.all([API.month(ym), API.firstMonth().catch(() => null), API.latestMonth().catch(() => null)]);
+      // The arrows stop at the first month with purchases, and at this month or the latest one.
+      const low = first || thisMonth(), high = latest && latest > thisMonth() ? latest : thisMonth();
+      const step = (n) => document.querySelector('[data-month-step="' + n + '"]');
+      step(-1).disabled = ym <= low;
+      step(1).disabled = ym >= high;
+      if (!rows.length) return empty(body, 'Nothing recorded in ' + monthName(ym) + '.',
+        latest && latest !== ym ? h('a', { class: 'btn', href: '#/ledger/' + latest }, 'Go to ' + monthName(latest)) : null);
       const live = rows.filter((t) => t.status !== 'rejected');
       const sum = (keep) => CentMoney.byCurrency(live.filter(keep)).map((c) => money(Math.abs(c.minor), c.currency));
       const spent = sum((t) => t.amount_minor < 0), received = sum((t) => t.amount_minor > 0);
@@ -419,16 +519,49 @@
   const outbox = CentOutbox.create((() => { try { return window.localStorage; } catch (_) { return null; } })());
   let leaveMemo = null;
   const whoAmI = async () => { const s = await API.session(); return s && s.user ? s.user.id : null; };
-  const sendUnsent = async () => {
-    const who = await whoAmI();
-    if (who) await outbox.sendAll(who, (id, d) => API.saveMemo(id, d.body, d.ids));
-  };
+  // Writes on their way, by purchase, so no memo is ever being written twice at once.
+  const inFlight = new Map();
+  function track(id, write) {
+    inFlight.set(id, write);
+    const done = () => { if (inFlight.get(id) === write) inFlight.delete(id); };
+    write.then(done, done);
+    return write;
+  }
+  // Resolves to how many landed. One run at a time.
+  let unsentRun = null;
+  function sendUnsent(skip) {
+    if (!unsentRun) {
+      unsentRun = (async () => {
+        let landed = 0;
+        const who = await whoAmI();
+        if (who) await outbox.sendAll(who, (id, d) => track(id, API.saveMemo(id, d.body, d.ids)).then(() => { landed++; }),
+          (id) => id === skip || inFlight.has(id));
+        return landed;
+      })();
+      const done = () => { unsentRun = null; };
+      unsentRun.then(done, done);
+    }
+    return unsentRun;
+  }
+  // Behind a new page: the memo just left, then anything older. One that just failed
+  // is not tried again straight away.
+  async function flush(leaving) {
+    try {
+      const sent = leaving ? await leaving.done : false;
+      return (await sendUnsent(leaving && !sent ? leaving.id : null)) + (sent ? 1 : 0);
+    } catch (_) { return 0; }
+  }
+  // The open memo page's own send, for when the connection comes back.
+  let resend = null;
+  window.addEventListener('online', () => { if (resend) resend(); sendUnsent().catch(() => {}); });
 
   /* ---- One transaction: the memo is written here ---- */
   async function txnView(id) {
     const body = showView('txn', null);
     loading(body);
     try {
+      // A write of this memo still on its way is read after it lands.
+      await inFlight.get(id)?.catch(() => {});
       const [t, vals, who] = await Promise.all([API.transaction(id), API.values(), whoAmI()]);
       if (!t) return empty(body, 'This event isn\'t in your CentMemo.');
       const memo = t.memos && (Array.isArray(t.memos) ? t.memos[0] : t.memos);
@@ -479,13 +612,21 @@
         else if (e.key === 'i') { e.preventDefault(); wrap('*'); }
         else if (e.key === 'u') e.preventDefault();
       });
-      const status = h('p', { class: 'caption', role: 'status' });
-      const error = h('div', { class: 'banner banner-error', role: 'alert', hidden: true });
+      // E1: only a failure speaks, under the memo.
+      const status = h('p', { class: 'unsent', role: 'status' });
 
       // Skip (Decision 065): the web's version of the iPhone's swipe.
       const skipBtn = h('button', { type: 'button', class: 'btn btn-quiet', 'data-skip': '' }, t.skipped_at ? 'Bring back' : 'Skip');
       skipBtn.addEventListener('click', async () => {
-        try { await API.setSkipped(t.id, !t.skipped_at); txnView(id); } catch (err) { failed(body, err, () => txnView(id)); }
+        const skip = !t.skipped_at;
+        skipBtn.disabled = true;
+        memoProblem('');
+        try {
+          await API.setSkipped(t.id, skip);
+          t.skipped_at = skip ? new Date().toISOString() : null;
+          skipBtn.textContent = skip ? 'Bring back' : 'Skip';
+        } catch (err) { memoProblem(unreachable(err) || (skip ? 'CentMemo couldn\u2019t skip that. Try again.' : 'CentMemo couldn\u2019t bring that back. Try again.')); }
+        skipBtn.disabled = false;
       });
       const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Themes' });
       function drawChips(list) {
@@ -516,23 +657,30 @@
                 vals.push(v);
                 THEME_COLORS = CentThemes.assignColors(await API.values());
                 chosen.add(v.id); drawChips(vals); drawStarters(); soon();
-              } catch (err) { b.disabled = false; error.textContent = err.message; error.hidden = false; }
+              } catch (err) { b.disabled = false; memoProblem(themeRefused(err)); }
             });
             return b;
           })));
       };
       drawStarters();
       const newValue = h('input', { type: 'text', class: 'field-input field-inline', maxlength: '60', 'aria-label': 'New theme', placeholder: 'Add a theme' });
-      const addBtn = h('button', { type: 'button', class: 'btn btn-small' }, 'Add theme');
-      addBtn.addEventListener('click', async () => {
+      const addBtn = h('button', { type: 'submit', class: 'btn btn-small', disabled: true }, 'Add');
+      const addForm = h('form', { class: 'inline-form' }, newValue, addBtn);
+      let adding = false;
+      const ready = () => { addBtn.disabled = adding || !newValue.value.trim(); addBtn.textContent = adding ? 'Adding\u2026' : 'Add'; };
+      newValue.addEventListener('input', ready);
+      addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
         const name = newValue.value.trim();
-        if (!name) return newValue.focus();
+        if (!name || adding) return;
+        adding = true; ready(); memoProblem('');
         try {
           const v = await API.addValue(name);
           vals.push(v); vals.sort((a, b) => a.name.localeCompare(b.name));
           THEME_COLORS = CentThemes.assignColors(await API.values());
           chosen.add(v.id); newValue.value = ''; drawChips(vals); drawStarters(); soon();
-        } catch (err) { error.textContent = /duplicate|unique/i.test(err.message) ? 'You already have that theme.' : err.message; error.hidden = false; }
+        } catch (err) { memoProblem(themeRefused(err)); }
+        adding = false; ready();
       });
 
       // No Save button: a pause in the writing sends it; leaving the page or the tab sends
@@ -550,14 +698,16 @@
         if (!leaving && !d.body.trim()) return;
         outbox.keep(who, id, d);
         try {
-          await server.put(d, () => API.saveMemo(t.id, d.body, d.ids));
+          await track(id, server.put(d, () => API.saveMemo(t.id, d.body, d.ids)));
           outbox.sent(who, id, d);
-          status.textContent = '';
-          if (leaving) return;
+          fill(status);
+          if (leaving) return true;
           // Share and Make a link read the saved memo, not the one this page opened with.
           const fresh = await API.transaction(t.id).catch(() => null);
           if (fresh) drawShare(fresh);
-        } catch (_) { status.textContent = 'Not sent yet. It\'s kept in this browser.'; }
+          return true;
+        } catch (_) { fill(status, icon('cloud-off'), h('span', {}, canKeep() ? 'Not sent yet. It\'s kept in this browser.' : 'Not sent yet.')); }
+        return false;
       }
       function soon() {
         clearTimeout(timer);
@@ -569,7 +719,9 @@
       area.addEventListener('input', soon);
       const hidden = () => { if (document.visibilityState === 'hidden') send(true); };
       document.addEventListener('visibilitychange', hidden);
-      leaveMemo = async () => { document.removeEventListener('visibilitychange', hidden); await send(true); };
+      // send() keeps the draft before it first waits, so leaving never loses it.
+      leaveMemo = () => { document.removeEventListener('visibilitychange', hidden); return { id, done: send(true) }; };
+      resend = () => send(false);
       if (kept) soon();
 
       const share = h('div', {});
@@ -597,14 +749,14 @@
         h('label', { class: 'field-label', for: 'memo-body' }, 'Memo'),
         formatBar,
         area,
+        status,
         inkList(t.attachments) || '',
         parts.photos]), h('div', { class: 'split-side' }, [
         h('p', { class: 'field-label' }, 'Themes'),
         chips,
         starters,
-        h('div', { class: 'inline-form' }, newValue, addBtn),
-        error,
-        h('div', { class: 'actions' }, status, skipBtn),
+        addForm,
+        h('div', { class: 'actions' }, skipBtn),
         parts.files,
         h('details', { class: 'txn-details' },
           h('summary', {},
@@ -621,6 +773,8 @@
         share);
     } catch (err) { failed(body, err, () => txnView(id)); }
   }
+  const themeRefused = (err) => (err && err.code === '23505') || /duplicate|unique/i.test((err && err.message) || '') ? 'You already have that theme.'
+    : unreachable(err) || 'CentMemo couldn\u2019t add that theme. Try again.';
   // D8: a Setting's page, every visit there as a thread (as the iPhone's SettingView).
   async function settingView(name) {
     const body = showView('setting', null);
@@ -867,9 +1021,7 @@
   function memoParts(t) {
     const list = [...(t.attachments || [])];
     const photos = h('div', { 'data-photos-part': '' }), files = h('div', { 'data-files-part': '' });
-    const problem = () => h('p', { class: 'caption part-error', role: 'alert', hidden: true });
-    const say = (p, text) => { p.textContent = text; p.hidden = !text; };
-    function adder(label, kind, accept, error, redraw) {
+    function adder(label, kind, accept, redraw) {
       const input = h('input', { type: 'file', accept, multiple: true, hidden: true, 'data-add': kind });
       const button = h('button', { type: 'button', class: 'btn btn-small' }, label);
       button.addEventListener('click', () => input.click());
@@ -878,6 +1030,7 @@
         input.value = '';
         if (!chosen.length) return;
         button.disabled = true; button.textContent = 'Adding…';
+        memoProblem('');
         let failed = '';
         for (const file of chosen) {
           try {
@@ -887,27 +1040,27 @@
         }
         redraw(failed);
       });
-      return h('div', { class: 'actions' }, button, input, error);
+      return h('div', { class: 'actions' }, button, input);
     }
-    function remover(a, what, error, redraw) {
+    function remover(a, what, redraw) {
       const b = h('button', { type: 'button', class: 'btn btn-small btn-quiet', 'data-remove': a.id }, 'Remove');
       b.addEventListener('click', async () => {
         if (!window.confirm('Remove this ' + what + ' from the memo?')) return;
         b.disabled = true;
         try { await API.removeAttachment(a); list.splice(list.indexOf(a), 1); redraw(''); }
-        catch (_) { b.disabled = false; say(error, 'CentMemo couldn’t remove that. Try again.'); }
+        catch (_) { b.disabled = false; memoProblem('CentMemo couldn’t remove that. Try again.'); }
       });
       return b;
     }
     function drawPhotos(message) {
-      const error = problem(); say(error, message);
-      fill(photos, photosNote(list, (a) => remover(a, 'photo', error, drawPhotos)),
-        adder('Add a photo', 'photo', CentAttach.PHOTO_ACCEPT, error, drawPhotos));
+      if (message) memoProblem(message);
+      fill(photos, photosNote(list, (a) => remover(a, 'photo', drawPhotos)),
+        adder('Add a photo', 'photo', CentAttach.PHOTO_ACCEPT, drawPhotos));
     }
     function drawFiles(message) {
-      const error = problem(); say(error, message);
-      fill(files, filesList(list, (a) => remover(a, 'file', error, drawFiles)),
-        adder('Add a file', 'file', CentAttach.FILE_ACCEPT, error, drawFiles));
+      if (message) memoProblem(message);
+      fill(files, filesList(list, (a) => remover(a, 'file', drawFiles)),
+        adder('Add a file', 'file', CentAttach.FILE_ACCEPT, drawFiles));
     }
     drawPhotos(''); drawFiles('');
     return { photos, files };
@@ -959,9 +1112,9 @@
           g.find((a) => a.caption) ? h('figcaption', {}, g.find((a) => a.caption).caption) : null);
         const tools = h('div', { class: 'memo-photo-tools' }, g.map((a) => {
           const pick = h('select', { 'aria-label': 'Style of this photo' }, ['plate', 'mounted', 'strip'].map((v) => h('option', { value: v, selected: (a.style || 'plate') === v }, v[0].toUpperCase() + v.slice(1))));
-          pick.addEventListener('change', async () => { try { await API.setPhoto(a.id, { style: pick.value }); a.style = pick.value; draw(urls); } catch (_) { pick.value = a.style || 'plate'; } });
+          pick.addEventListener('change', async () => { try { await API.setPhoto(a.id, { style: pick.value }); a.style = pick.value; draw(urls); } catch (_) { pick.value = a.style || 'plate'; memoProblem('CentMemo couldn’t change that photo. Try again.'); } });
           const words = h('input', { type: 'text', class: 'field-input', maxlength: '500', placeholder: 'Words under it', value: a.caption || '', 'aria-label': 'Words under this photo' });
-          words.addEventListener('change', async () => { try { await API.setPhoto(a.id, { caption: words.value.trim() }); a.caption = words.value.trim(); draw(urls); } catch (_) { words.value = a.caption || ''; } });
+          words.addEventListener('change', async () => { try { await API.setPhoto(a.id, { caption: words.value.trim() }); a.caption = words.value.trim(); draw(urls); } catch (_) { words.value = a.caption || ''; memoProblem('CentMemo couldn’t keep those words. Try again.'); } });
           return h('div', { class: 'memo-photo-tool' }, pick, remove(a), words);
         }));
         return h('div', {}, fig, tools);
@@ -985,28 +1138,37 @@
       const vals = await API.values();
       const counts = await API.themeCounts().catch(() => ({}));
       const latest = (await API.latestMonth()) || thisMonth();
+      const span = await API.memoMonths().catch(() => null);
       if (!scope) scope = latest;
+      // Every month from the first memo to the latest one, so none is out of reach.
       const months = [];
-      for (let ym = latest, i = 0; i < 24; i++, ym = stepMonth(ym, -1)) months.push(ym);
-      if (/^\d{4}-\d{2}$/.test(scope) && !months.includes(scope)) months.unshift(scope);
-      fill(select, 
+      if (span) for (let ym = span.last; ym >= span.first; ym = stepMonth(ym, -1)) months.push(ym);
+      if (/^\d{4}-\d{2}$/.test(scope) && !months.includes(scope)) {
+        months.push(scope);
+        months.sort().reverse();
+      }
+      const every = scope === 'all';
+      $('view-story').dataset.month = every || scope.startsWith('value:') ? '' : scope;
+      fill(select, h('option', { value: 'all', selected: every }, 'Every memo'),
         months.map((ym) => h('option', { value: ym, selected: scope === ym }, monthName(ym))));
       select.onchange = () => { location.hash = '#/story/' + encodeURIComponent(select.value); };
 
       const valueId = scope.startsWith('value:') ? scope.slice(6) : null;
       // Themes have their own shelf below; the picker is for months (as on the iPhone).
       controls.hidden = !!valueId;
-      const rows = await API.stories(valueId ? { valueId } : { ym: scope });
-      const title = valueId ? (vals.find((v) => v.id === valueId) || {}).name || 'Theme' : monthName(scope);
+      const page = every ? await API.everyStory(0) : null;
+      const rows = every ? page.rows : await API.stories(valueId ? { valueId } : { ym: scope });
+      const total = every ? page.count : rows.length;
+      const title = valueId ? (vals.find((v) => v.id === valueId) || {}).name || 'Theme' : every ? 'Every memo' : monthName(scope);
       $('h-story').textContent = 'Story';
       // D12 (Decision 065): Themes are the Story's collections, as on the iPhone.
       const shelfVals = vals.filter((v) => counts[v.id]);
       const shelf = shelfVals.length ? h('nav', { class: 'theme-shelf', 'aria-label': 'Themes' },
         h('p', { class: 'field-label' }, 'Themes'),
-        shelfVals.map((v) => h('a', { class: 'theme-row', href: valueId === v.id ? '#/story/' + latest : '#/story/value:' + v.id,
+        shelfVals.map((v) => h('a', { class: 'theme-row', href: valueId === v.id ? '#/story/all' : '#/story/value:' + v.id,
           'aria-current': valueId === v.id ? 'true' : null, 'data-theme': v.name },
           h('i', { style: 'background: ' + themeHue(v.name) }), h('span', {}, v.name), h('span', { class: 'caption' }, String(counts[v.id])))),
-        valueId ? h('a', { class: 'theme-row every', href: '#/story/' + latest }, 'Every memo') : null)
+        valueId ? h('a', { class: 'theme-row every', href: '#/story/all' }, 'Every memo') : null)
         // W1: no themes yet, so the starters are offered here, each in its color.
         : vals.length ? '' : h('nav', { class: 'theme-shelf starter-shelf', 'aria-label': 'Starter themes' },
           h('p', { class: 'caption' }, 'Themes gather your memos into stories. Start with one.'),
@@ -1015,32 +1177,48 @@
             try { await API.addValue(t.name); route(); } catch (err) { btn.disabled = false; failed(body, err, route); }
           })));
       const none = rows.length ? null : h('div', { class: 'state state-empty' },
-        h('p', {}, valueId ? 'No memos carry this theme yet.' : 'No memos written for ' + title + '.'),
+        h('p', {}, valueId ? 'No memos carry this theme yet.' : every ? 'No memos written yet.' : 'No memos written for ' + title + '.'),
         h('a', { class: 'btn', href: '#/unexamined' }, 'Write a memo'));
+      const entry = (t) => {
+        const memo = Array.isArray(t.memos) ? t.memos[0] : t.memos;
+        const names = (memo.memo_values || []).map((mv) => mv.life_values && mv.life_values.name).filter(Boolean);
+        // D6: the memo is the headline; when, where and how much are its footnote.
+        return h('li', { class: 'story-entry' },
+          memoBlock(memo.body),
+          names.length ? h('p', { class: 'chips chips-static' }, names.map((n) => h('span', { class: 'chip', style: '--hue: ' + themeHue(n) }, n))) : null,
+          h('a', { class: 'story-meta', href: '#/t/' + t.id },
+            h('span', {}, niceDate(t.txn_date) + ' \u00B7 ' + merchantOf(t)),
+            h('span', { class: 'row-amount' }, money(t.amount_minor, t.currency))));
+      };
+      const list = h('ol', { class: 'story' }, rows.map(entry));
+      // Every memo comes a page at a time.
+      let seen = rows.length;
+      const more = every && seen < total ? h('button', { type: 'button', class: 'btn', 'data-more': '' }, 'Show more') : null;
+      const moreNote = h('p', { class: 'caption', role: 'alert' });
+      if (more) more.addEventListener('click', async () => {
+        more.disabled = true; moreNote.textContent = '';
+        try {
+          const next = await API.everyStory(seen);
+          list.append(...next.rows.map(entry));
+          seen += next.rows.length;
+          if (!next.rows.length || seen >= next.count) more.remove();
+        } catch (err) { moreNote.textContent = unreachable(err) || 'CentMemo couldn\u2019t load more. Try again.'; }
+        more.disabled = false;
+      });
       // W4: the shelf on the left, the memos as one column to read.
       fill(body, split([controls, shelf], none || [
         h('header', { class: 'story-head' },
           h('h2', { class: 'section-heading' }, title),
-          h('p', { class: 'caption' }, rows.length + (rows.length === 1 ? ' memo' : ' memos'))),
+          h('p', { class: 'caption' }, total + (total === 1 ? ' memo' : ' memos'))),
         valueId ? oneShare('Share this theme', shareThemePanel(title, rows), linkPanel('theme', rows, { name: title, id: valueId })) : '',
-        h('ol', { class: 'story' }, rows.map((t) => {
-          const memo = Array.isArray(t.memos) ? t.memos[0] : t.memos;
-          const names = (memo.memo_values || []).map((mv) => mv.life_values && mv.life_values.name).filter(Boolean);
-          // D6: the memo is the headline; when, where and how much are its footnote.
-          return h('li', { class: 'story-entry' },
-            memoBlock(memo.body),
-            names.length ? h('p', { class: 'chips chips-static' }, names.map((n) => h('span', { class: 'chip', style: '--hue: ' + themeHue(n) }, n))) : null,
-            h('a', { class: 'story-meta', href: '#/t/' + t.id },
-              h('span', {}, niceDate(t.txn_date) + ' · ' + merchantOf(t)),
-              h('span', { class: 'row-amount' }, money(t.amount_minor, t.currency))));
-        }))]));
+        list, more, more ? moreNote : null]));
     } catch (err) { failed(body, err, () => storyView(scope)); }
   }
 
   /* ---- Import ---- */
   function importView() {
-    const body = showView('import', 'import');
-    if (!body.childElementCount) fill(body);
+    // An earlier result or preview is not this visit's.
+    fill(showView('import', 'import'));
   }
   $('import-file').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
@@ -1049,27 +1227,28 @@
     loading(body);
     let rows, kind;
     try {
-      ({ kind, rows } = await M.parseAnyExport(await file.text()));
+      const text = await file.text();
+      // Cleared once read, so choosing the same file again is a new choice.
+      e.target.value = '';
+      ({ kind, rows } = await M.parseAnyExport(text));
     } catch (err) { e.target.value = ''; return failed(body, err); }
-    if (!rows.length) { e.target.value = ''; return empty(body, 'That export has no purchases in it.'); }
+    if (!rows.length) return empty(body, 'That export has no purchases in it.');
     const dates = rows.map((r) => r.txn_date).sort();
     const spent = rows.filter((r) => r.amount_minor < 0).reduce((a, r) => a - r.amount_minor, 0);
-    const NAMES = { applecard: 'Apple Card', venmo: 'Venmo', paypal: 'PayPal', cashapp: 'Cash App' };
-    const go = h('button', { class: 'btn btn-primary' }, 'Import ' + rows.length + ' ' + NAMES[kind] + ' events');
+    const go = h('button', { class: 'btn btn-primary' }, 'Import ' + rows.length + (rows.length === 1 ? ' purchase' : ' purchases'));
     const status = h('p', { class: 'caption', role: 'status' });
     go.addEventListener('click', async () => {
       go.disabled = true; status.textContent = 'Importing…';
       try {
         const r = await API.importExport(kind, rows, file.name);
-        e.target.value = '';
         fill(body, h('div', { class: 'state' },
           h('p', {}, r.inserted + ' new' + (r.skipped ? ', ' + r.skipped + ' already in CentMemo.' : '.')),
           h('a', { class: 'btn btn-primary', href: '#/unexamined' }, 'Start writing')));
-      } catch (err) { go.disabled = false; status.textContent = ''; failed(body, err); }
+      } catch (err) { go.disabled = false; go.textContent = 'Try again'; status.textContent = unreachable(err) || 'CentMemo couldn\u2019t import that. Try again.'; }
     });
     fill(body, 
       h('dl', { class: 'totals' },
-        h('div', {}, h('dt', {}, 'Events'), h('dd', {}, String(rows.length))),
+        h('div', {}, h('dt', {}, 'Purchases'), h('dd', {}, String(rows.length))),
         h('div', {}, h('dt', {}, 'From'), h('dd', {}, niceDate(dates[0]))),
         h('div', {}, h('dt', {}, 'To'), h('dd', {}, niceDate(dates[dates.length - 1]))),
         h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, money(spent)))),
@@ -1089,26 +1268,49 @@
     loading(body);
     try {
       const [vals, session, current] = await Promise.all([API.values(), API.session(), API.ground()]);
+      // A change that is refused says so beside itself; Settings stays where it is.
+      const line = () => h('p', { class: 'caption row-error', role: 'alert' });
+      const colorNote = line(), starterNote = line();
+      let chosen = current;
       const picker = h('div', { class: 'grounds', role: 'group', 'aria-label': 'Color' }, API.GROUNDS.map((g) => {
-        const b = h('button', { type: 'button', class: 'ground-swatch', 'aria-pressed': g.id === current ? 'true' : 'false' },
+        const b = h('button', { type: 'button', class: 'ground-swatch', 'data-ground-id': g.id, 'aria-pressed': g.id === current ? 'true' : 'false' },
           h('i', { style: 'background:' + g.hex }), h('span', {}, g.name));
+        const show = (id) => {
+          picker.querySelectorAll('.ground-swatch').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.groundId === id)));
+          applyGround(id);
+        };
         b.addEventListener('click', async () => {
-          picker.querySelectorAll('.ground-swatch').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          applyGround(g.id);
-          try { await API.setGround(g.id); } catch (err) { failed(body, err, settingsView); }
+          colorNote.textContent = '';
+          show(g.id);
+          try { await API.setGround(g.id); chosen = g.id; }
+          catch (err) { show(chosen); colorNote.textContent = unreachable(err) || 'CentMemo couldn\u2019t keep that color. Try again.'; }
         });
         return b;
       }));
       const valueList = h('ul', { class: 'list' }, vals.map((v) => {
         const input = h('input', { type: 'text', class: 'field-input field-inline', value: v.name, maxlength: '60', 'aria-label': 'Theme name' });
-        const rename = h('button', { class: 'btn btn-small' }, 'Rename');
-        const del = h('button', { class: 'btn btn-small btn-quiet' }, 'Remove');
-        rename.addEventListener('click', async () => { try { await API.renameValue(v.id, input.value); rename.textContent = 'Renamed'; } catch (err) { failed(body, err, settingsView); } });
-        del.addEventListener('click', async () => {
-          if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Remove from all memos'; return; }
-          try { await API.deleteValue(v.id); settingsView(); } catch (err) { failed(body, err, settingsView); }
+        const del = h('button', { type: 'button', class: 'btn btn-small btn-quiet' }, 'Remove');
+        const note = line();
+        let saved = v.name;
+        // As the iPhone: kept on Return and on leaving the field; blank or refused goes back.
+        input.addEventListener('change', async () => {
+          const name = input.value.trim(), old = saved;
+          note.textContent = '';
+          if (!name || name === old) { input.value = old; return; }
+          saved = name; input.value = name;
+          try { await API.renameValue(v.id, name); }
+          catch (err) {
+            saved = old; input.value = old;
+            note.textContent = err.code === '23505' ? 'You already have that theme.' : unreachable(err) || 'CentMemo couldn\u2019t rename that. Try again.';
+          }
         });
-        return h('li', { class: 'row row-static' }, h('i', { class: 'theme-mark', style: 'background: ' + themeHue(v.name) }), input, rename, del);
+        del.addEventListener('click', () => ask({ title: 'Remove \u201C' + saved + '\u201D?', message: 'It comes off every memo that has it. Your memos stay.',
+          keep: 'Keep it', act: 'Remove from all memos', run: async () => {
+            note.textContent = '';
+            try { await API.deleteValue(v.id); settingsView(); }
+            catch (err) { note.textContent = unreachable(err) || 'CentMemo couldn\u2019t remove that. Try again.'; }
+          } }));
+        return h('li', { class: 'row row-static theme-item' }, h('i', { class: 'theme-mark', style: 'background: ' + themeHue(v.name) }), input, del, note);
       }));
 
       const copy = h('button', { class: 'btn btn-small' }, 'Copy');
@@ -1119,29 +1321,25 @@
       signOutBtn.addEventListener('click', async () => {
         signOutBtn.disabled = true;
         const who = await whoAmI();
-        if (signOutBtn.dataset.confirm !== '1') {
-          await sendUnsent().catch(() => {});
-          const left = outbox.count(who);
-          if (left) {
-            signOutBtn.disabled = false; signOutBtn.dataset.confirm = '1'; signOutBtn.textContent = 'Sign out and discard';
-            delNote.textContent = (left === 1 ? '1 memo isn\u2019t' : left + ' memos aren\u2019t') + ' sent yet. Signing out discards ' + (left === 1 ? 'it.' : 'them.');
-            return;
-          }
-        }
-        outbox.clear(who);
-        await API.signOut(); showAuth();
+        await sendUnsent().catch(() => {});
+        await Promise.allSettled([...inFlight.values()]);
+        const out = async () => { outbox.clear(who); await API.signOut(); showAuth(); };
+        const left = outbox.count(who);
+        if (!left) return out();
+        signOutBtn.disabled = false;
+        const them = left === 1 ? 'it' : 'them';
+        ask({ title: left === 1 ? '1 memo isn\u2019t sent yet' : left + ' memos aren\u2019t sent yet',
+          message: 'Connect to the internet to send ' + them + ', or sign out and lose ' + them + '.',
+          keep: 'Stay signed in', act: 'Sign out and discard', run: out });
       });
-      const del = h('button', { class: 'btn btn-danger' }, 'Delete account');
+      const del = h('button', { type: 'button', class: 'btn btn-danger' }, 'Delete account');
       const delNote = h('p', { class: 'caption', role: 'status' });
-      del.addEventListener('click', async () => {
-        if (del.dataset.confirm !== '1') {
-          del.dataset.confirm = '1'; del.textContent = 'Delete everything, permanently';
-          delNote.textContent = 'This removes every event, memo, and theme, and cannot be undone.';
-          return;
-        }
-        del.disabled = true; delNote.textContent = 'Deleting…';
+      const remove = async () => {
+        // Apple's popup opens inside the dialog button's own click, before any wait, or Safari blocks it.
+        const asked = API.appleCodeForDeletion();
+        del.disabled = true; delNote.textContent = 'Deleting\u2026';
         try {
-          const code = await API.appleCodeForDeletion(), who = await whoAmI();
+          const code = await asked, who = await whoAmI();
           const done = await API.deleteAccount(code);
           outbox.clear(who);
           location.hash = '';
@@ -1150,19 +1348,22 @@
             : 'Your account and everything in it is deleted.');
         }
         catch (err) { del.disabled = false; delNote.textContent = err.message; }
-      });
+      };
+      del.addEventListener('click', () => ask({ title: 'Delete your account?', message: 'This removes every event, memo, and theme, and can\u2019t be undone.',
+        keep: 'Keep my account', act: 'Delete everything, permanently', run: remove }));
 
       fill(body, sections([
         h('h2', { class: 'section-heading' }, 'Color'),
         picker,
+        colorNote,
         h('h2', { class: 'section-heading' }, 'Themes'),
         vals.length ? valueList : h('p', { class: 'caption' }, 'Add a starter theme below, or name one on any memo.'),
         (() => {
           const rows = starterRows(vals, async (t, btn) => {
-            btn.disabled = true;
-            try { await API.addValue(t.name); settingsView(); } catch (err) { btn.disabled = false; failed(body, err, settingsView); }
+            btn.disabled = true; starterNote.textContent = '';
+            try { await API.addValue(t.name); settingsView(); } catch (err) { btn.disabled = false; starterNote.textContent = themeRefused(err); }
           });
-          return rows.length ? h('div', {}, h('p', { class: 'field-label' }, 'Starter themes'), h('ul', { class: 'list starters' }, rows)) : '';
+          return rows.length ? h('div', {}, h('p', { class: 'field-label' }, 'Starter themes'), h('ul', { class: 'list starters' }, rows), starterNote) : '';
         })(),
         h('h2', { class: 'section-heading' }, 'Your links'),
         linksBox(),
@@ -1174,7 +1375,7 @@
         h('p', {}, session && session.user ? session.user.email : ''),
         h('div', { class: 'actions' }, signOutBtn, del),
         delNote,
-        h('p', { class: 'caption' }, h('a', { href: 'privacy/' }, 'Privacy'), ' · ', h('a', { href: 'terms/' }, 'Terms'))]));
+        h('p', { class: 'caption legal' }, h('a', { href: 'privacy/' }, 'Privacy'), ' · ', h('a', { href: 'terms/' }, 'Terms'), ' · ', h('a', { href: 'support/' }, 'Support'))]));
     } catch (err) { failed(body, err, settingsView); }
   }
 
@@ -1187,16 +1388,13 @@
       if (!held.length) return fill(box);
       const del = h('button', { type: 'button', class: 'btn btn-danger' }, 'Delete Apple Wallet purchases');
       const note = h('p', { class: 'caption', role: 'status' });
-      del.addEventListener('click', async () => {
-        if (del.dataset.confirm !== '1') {
-          del.dataset.confirm = '1'; del.textContent = 'Delete purchases and memos';
-          note.textContent = 'This also deletes the memos you wrote on them, and cannot be undone. Purchases you imported stay.';
-          return;
-        }
-        del.disabled = true; note.textContent = 'Deleting…';
-        try { await API.deleteWallet(); fill(box, h('h2', { class: 'section-heading' }, 'Apple Wallet'), h('p', { class: 'caption', role: 'status' }, 'Deleted.')); }
-        catch (err) { del.disabled = false; note.textContent = err.message; }
-      });
+      del.addEventListener('click', () => ask({ title: 'Delete Apple Wallet purchases?',
+        message: 'This also deletes the memos you wrote on them, and can\u2019t be undone. Purchases you imported stay.',
+        keep: 'Keep them', act: 'Delete purchases and memos', run: async () => {
+          del.disabled = true; note.textContent = 'Deleting\u2026';
+          try { await API.deleteWallet(); fill(box, h('h2', { class: 'section-heading' }, 'Apple Wallet'), h('p', { class: 'caption', role: 'status' }, 'Deleted.')); }
+          catch (err) { del.disabled = false; note.textContent = unreachable(err) || 'CentMemo couldn\u2019t delete those. Try again.'; }
+        } }));
       fill(box, h('h2', { class: 'section-heading' }, 'Apple Wallet'), h('p', {}, held.map((a) => a.display_name).join(', ')), h('div', { class: 'actions' }, del), note);
     };
     load().catch(() => fill(box, h('h2', { class: 'section-heading' }, 'Apple Wallet'),
@@ -1235,6 +1433,8 @@
   function showAuth(message) {
     $('app-screen').hidden = true;
     $('auth-screen').hidden = false;
+    document.title = 'CentMemo';
+    memoProblem('');
     const sent = $('auth-sent');
     sent.hidden = !message; sent.textContent = message || '';
     // Signed out: nothing the person saw stays drawn behind this screen.
@@ -1256,7 +1456,7 @@
     btn.disabled = false;
   });
 
-  window.addEventListener('hashchange', () => { if (!$('app-screen').hidden) route(); });
+  window.addEventListener('hashchange', () => { if (!$('app-screen').hidden) route(true); });
 
   async function start() {
     buildTabs();

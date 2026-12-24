@@ -85,6 +85,40 @@ async function openAs(who, route) {
   await waitFor('document.readyState === "complete" && !document.getElementById("app-screen").hidden');
 }
 const visibleText = 'document.body.innerText';
+// Requests the check holds, refuses, or only counts: `rule` answers for each one.
+let rule = null;
+const sent = [];
+ws.addEventListener('message', (e) => {
+  const m = JSON.parse(e.data);
+  if (m.method !== 'Fetch.requestPaused') return;
+  const { requestId, request } = m.params;
+  const pass = () => cdp('Fetch.continueRequest', { requestId });
+  if (request.method === 'OPTIONS' || !rule) return pass();
+  sent.push(request.method + ' ' + request.url);
+  rule({ request, pass, fail: () => cdp('Fetch.failRequest', { requestId, errorReason: 'Failed' }) });
+});
+async function intercept(handler) {
+  rule = handler; sent.length = 0;
+  if (handler) await cdp('Fetch.enable', { patterns: [{ urlPattern: P + '/rest/v1/*' }] });
+  else await cdp('Fetch.disable');
+}
+const writes = (method, table) => sent.filter((s) => s.startsWith(method + ' ') && s.includes('/rest/v1/' + table)).length;
+const press = async (selector, clickCount) => {
+  const at = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}); r.scrollIntoView({ block: 'center' }); const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount });
+};
+const key = async (name, code, text) => {
+  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name, windowsVirtualKeyCode: code, ...(text ? { text } : {}) });
+  await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
+};
+const go = async (hash, ready) => { await evaluate(`location.hash = ${JSON.stringify(hash)}; true`); return waitFor(ready); };
+// Lone controls under 44px on the screen in view; a link inside a sentence is not one.
+const SMALL = `[...document.querySelectorAll('section:not([hidden]) :is(button, select, summary, input:not([type=file]):not([type=hidden]), textarea, a), .tabs-bottom a')]
+  .filter((el) => el.getClientRects().length && !(el.matches('input[type=radio], input[type=checkbox]')) && !(el.matches('a') && el.closest('p:not(.legal), .place-line, .row-main, figcaption, .files-list, .share-words')))
+  .filter((el) => !el.closest('.share-words, .sp'))
+  .map((el) => ({ el, b: el.getBoundingClientRect() })).filter(({ b }) => b.height > 0 && b.height < 43.5)
+  .map(({ el, b }) => el.tagName + '.' + el.className + ' "' + (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30) + '" ' + Math.round(b.height))`;
+
 // Only the view on screen counts: hidden sections keep the banners of earlier visits.
 const VIS = 'section:not([hidden]) ';
 
@@ -146,7 +180,7 @@ for (const route of ['unexamined', 'ledger', 'story', 'settings', 'import', 't/a
   ok(await evaluate('!document.body.innerText.split("\\n").some((l) => /^(null|undefined|false|\\[object .*)$/.test(l.trim()))'), `${route} prints no null`);
 }
 await evaluate('location.hash = "#/story"; true');
-ok(await waitFor('document.querySelectorAll("#story-scope option").length === 24 && !!document.getElementById("story-scope").value'), 'the Story offers 24 months and shows the current one');
+ok(await waitFor('document.querySelector("#story-scope option")?.value === "all" && /^\\d{4}-\\d{2}$/.test(document.getElementById("story-scope").value)'), 'the Story offers Every memo first and shows a month');
 await evaluate('location.hash = "#/unexamined"; true');
 await waitFor('document.querySelectorAll("#view-unexamined a.row").length > 0');
 
@@ -464,6 +498,134 @@ console.log('event page (D6): the Setting and the memo lead; the money is a foot
   }
 }
 
+console.log('design audit, 2026-12-24: asking, refusing, leaving, focus, and touch');
+{
+  const s = await sessionFor('owner');
+  const hdr = { apikey: K, authorization: 'Bearer ' + s.access_token };
+  const themes = async () => (await (await fetch(P + '/rest/v1/life_values?select=id,name&order=name', { headers: hdr })).json());
+  const before = await themes();
+  await openAs('owner', '#/ledger');
+  ok(await go('#/settings', 'document.querySelectorAll("#view-settings .theme-item").length >= 2'), 'control: Settings lists two themes or more');
+  await intercept(({ pass }) => pass());
+  // A double-click on Remove: the question opens and nothing is deleted.
+  await press('#view-settings .theme-item .btn', 1);
+  await press('#view-settings .theme-item .btn', 2);
+  await sleep(800);
+  ok(await evaluate('!!document.querySelector("dialog.ask[open]") && document.activeElement.textContent === "Keep it"') && writes('DELETE', 'life_values') === 0, 'a double-click on Remove asks, with Keep it focused, and deletes nothing');
+  await shot('theme-remove-ask');
+  await key('Escape', 27);
+  ok(await waitFor('!document.querySelector("dialog.ask")') && (await themes()).length === before.length, 'Escape closes it and the theme remains');
+  // Blank goes back without a request; a taken name is refused under its row.
+  const field = '#view-settings .theme-item input';
+  const rename = async (to) => {
+    await evaluate(`(() => { const i = document.querySelector(${JSON.stringify(field)}); i.focus(); i.select(); return true; })()`);
+    if (to) await cdp('Input.insertText', { text: to }); else await key('Delete', 46);
+    await key('Enter', 13, '\r');
+    await sleep(1500);
+  };
+  const first = await evaluate(`document.querySelector(${JSON.stringify(field)}).value`);
+  await rename('');
+  ok(writes('PATCH', 'life_values') === 0 && await evaluate(`document.querySelector(${JSON.stringify(field)}).value`) === first, 'a blank name sends nothing and the old one returns');
+  await rename(before.find((v) => v.name !== first).name);
+  ok(writes('PATCH', 'life_values') === 1 && await waitFor('/You already have that theme\\./.test(document.querySelector("#view-settings .theme-item .row-error").textContent)'), 'a taken name says "You already have that theme." under the row');
+  ok(await evaluate('["Color","Themes","Your links","Connect Claude","Account"].every((h) => [...document.querySelectorAll("#view-settings .section-heading")].some((e) => e.textContent === h)) && !/constraint|duplicate key/i.test(document.body.innerText)'), 'and every Settings heading stays, with no database words');
+  ok(await evaluate(`document.querySelector(${JSON.stringify(field)}).value`) === first && (await themes()).map((v) => v.name).join() === before.map((v) => v.name).join(), 'the old name is kept');
+  await shot('theme-rename-refused');
+  ok(await evaluate('!!document.querySelector("#view-settings .legal a[href=\\"support/\\"]")'), 'signed-in Settings links to Support');
+  await intercept(null);
+  // The skip link moves focus and leaves the page where it is.
+  await evaluate('document.querySelector(".skip-link").focus(); true');
+  await key('Enter', 13, '\r');
+  ok(await evaluate('location.hash === "#/settings" && document.activeElement.id === "main-content" && !document.getElementById("view-settings").hidden'), 'Skip to content focuses the page and leaves the address');
+  // Each page has its own title and takes focus on its heading.
+  const titles = [];
+  for (const [hash, view] of [['#/unexamined', 'unexamined'], ['#/ledger', 'ledger'], ['#/story', 'story'], ['#/import', 'import'], ['#/settings', 'settings']]) {
+    await go(hash, `document.activeElement === document.querySelector("#view-${view} h1")`);
+    ok(await evaluate(`document.activeElement === document.querySelector("#view-${view} h1")`), `${view}: its heading has focus`);
+    titles.push(await evaluate('document.title'));
+  }
+  ok(new Set(titles).size === 5, 'the five tabs have five titles: ' + titles.join(' / '));
+  // The arrows stop at the latest month.
+  const nowMonth = await evaluate('new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0")');
+  await go('#/ledger/' + nowMonth, 'document.querySelector("[data-month-step=\\"1\\"]").disabled');
+  const at = await evaluate('location.hash');
+  await evaluate('document.querySelector("[data-month-step=\\"1\\"]").click(); true');
+  await sleep(500);
+  ok(await evaluate('document.querySelector("[data-month-step=\\"1\\"]").disabled && !document.querySelector("[data-month-step=\\"-1\\"]").disabled') && await evaluate('location.hash') === at, 'at this month, past the latest purchase, the next arrow is off');
+  // Show all clears the chosen category too.
+  await go('#/ledger/2026-11', '!!document.querySelector("#view-ledger .by-category summary")');
+  await evaluate('document.querySelector("#view-ledger .by-category summary").click(); document.querySelectorAll("#view-ledger .category-row")[1].click(); const sh = document.getElementById("filter-show"); sh.value = "unwritten"; sh.dispatchEvent(new Event("change")); true');
+  const narrowed = await evaluate('!!document.querySelector("#view-ledger .thread .state .btn")');
+  if (!narrowed) await evaluate('(() => { const sh = document.getElementById("filter-show"); sh.value = "written"; sh.dispatchEvent(new Event("change")); return true; })()');
+  ok(await evaluate('(() => { const b = document.querySelector("#view-ledger .thread .state .btn"); if (!b) return false; b.click(); const p = document.querySelectorAll("#view-ledger .category-row[aria-pressed=\\"true\\"]"); return p.length === 1 && p[0].dataset.category === ""; })()'), 'after Show all the marked row is All spending');
+  // Back keeps the person's place.
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 500, deviceScaleFactor: 2, mobile: true });
+  await go('#/unexamined', 'document.querySelectorAll("#view-unexamined a.row").length > 3');
+  const top = await evaluate('(() => { const m = document.getElementById("main-content"); m.scrollTop = Math.min(700, m.scrollHeight - m.clientHeight); return m.scrollTop; })()');
+  await evaluate('(() => { const r = [...document.querySelectorAll("#view-unexamined a.row")]; r[Math.min(9, r.length - 1)].click(); return true; })()');
+  await waitFor('!!document.getElementById("memo-body")');
+  ok(await evaluate('document.title === "Memo | CentMemo" && document.activeElement === document.getElementById("h-txn")'), 'an opened memo takes focus, and its title names no store');
+  await evaluate('document.querySelector("#view-txn [data-back]").click(); true');
+  await waitFor('!document.getElementById("view-unexamined").hidden && document.activeElement.matches("a.row")');
+  ok(top > 100 && await evaluate(`Math.abs(document.getElementById("main-content").scrollTop - ${top}) <= 60 && document.activeElement.matches("a.row")`), `Back returns to where the list was (${top}), with focus on a row`);
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
+  // 44px to the touch.
+  for (const [hash, ready] of [['#/unexamined', 'document.querySelectorAll("#view-unexamined a.row").length > 0'], ['#/ledger/2026-11', '!!document.querySelector("#view-ledger .trow")'],
+    ['#/story', '!!document.querySelector("#view-story .story-entry, #view-story .state")'], ['#/t/a3b8c10c-68b8-4bfe-9380-c87b7015a49d', '!!document.getElementById("memo-body")'],
+    ['#/settings', '!!document.querySelector("#view-settings .theme-item")'], ['#/import', '!document.getElementById("view-import").hidden']]) {
+    await go(hash, ready);
+    await sleep(800);
+    const small = await evaluate(SMALL);
+    ok(Array.isArray(small) && !small.length, `${hash}: every control is 44px tall${small && small.length ? ': ' + small.join(' | ') : ''}`);
+  }
+  // Writes that fail: the page stays, and says so under the memo and in the banner.
+  const page = '#/t/e5626ed0-b9f2-48a0-8df7-672ae6016a40';
+  await go(page, '/King Soopers/.test(document.querySelector("#h-txn")?.textContent || "")');
+  const write = (words) => evaluate(`(() => { const a = document.getElementById("memo-body"); a.value = ${JSON.stringify(words)}; a.dispatchEvent(new Event("input")); return true; })()`);
+  await intercept(({ request, pass, fail }) => (request.method === 'GET' ? pass() : fail()));
+  await write('Kept words.');
+  ok(await waitFor('/Not sent yet/.test(document.querySelector("#view-txn .unsent").textContent)') && await evaluate('(() => { const a = document.getElementById("memo-body").getBoundingClientRect(), u = document.querySelector("#view-txn .unsent").getBoundingClientRect(); return u.top - a.bottom >= 0 && u.top - a.bottom <= 24; })()'), '"Not sent yet" stands right under the memo');
+  await evaluate('document.querySelector("#view-txn [data-skip]").click(); true');
+  ok(await waitFor('!document.getElementById("memo-banner").hidden') && await evaluate('document.getElementById("memo-body")?.value === "Kept words." && document.getElementById("memo-banner").getAttribute("role") === "alert"'), 'a failed Skip says so in the banner and keeps the memo on screen');
+  await shot('memo-unsent-and-skip-failed');
+  const theme = '#view-txn form.inline-form';
+  ok(await evaluate(`document.querySelector("${theme} button").disabled`), 'Add is off while the theme field is empty');
+  sent.length = 0;
+  await evaluate(`(() => { const i = document.querySelector("${theme} input"); i.focus(); return true; })()`);
+  await cdp('Input.insertText', { text: 'A test theme' });
+  await key('Enter', 13, '\r');
+  await sleep(1500);
+  ok(writes('POST', 'life_values') === 1, 'Enter in Add a theme sends one request (refused here, so nothing is added)');
+  await write('');
+  // Leaving on a slow connection: the next page is there at once, with one write on its way.
+  await intercept(({ request, pass }) => (request.method === 'GET' ? pass() : setTimeout(pass, 4000)));
+  await write('A slow memo.');
+  const t0 = Date.now();
+  await evaluate('document.querySelector(".tabs-bottom [data-tab=story]").click(); true');
+  const came = await waitFor('!document.getElementById("view-story").hidden && document.querySelector(".tabs-bottom [data-tab=story]").getAttribute("aria-current") === "page"', 3000);
+  ok(came && Date.now() - t0 <= 300 + 250, `Story is marked and shown at once (${Date.now() - t0} ms)`);
+  await sleep(1500);
+  ok(writes('POST', 'memos') === 1, 'and only one write of the memo is on its way');
+  await sleep(5000);
+  await intercept(null);
+  await go(page, 'document.getElementById("memo-body")?.value === "A slow memo."');
+  ok(await evaluate('document.getElementById("memo-body")?.value === "A slow memo."'), 'which landed');
+  // Offline: the banner says the words are kept, and they arrive when the connection does.
+  await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  ok(await waitFor('document.getElementById("offline-banner").textContent === "You\'re offline. Memos you write are kept in this browser and sent when you\'re back."'), 'the offline banner says memos are kept');
+  await write('Written offline.');
+  await sleep(1800);
+  await shot('offline-memo');
+  await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await sleep(2500);
+  await openAs('owner', '#/ledger');
+  await go(page, 'document.getElementById("memo-body")?.value === "Written offline."');
+  ok(await evaluate('document.getElementById("memo-body")?.value === "Written offline." && !Object.keys(localStorage).some((k) => k.startsWith("centmemo-unsent-"))'), 'and reading it back shows what was written offline');
+  await write('');
+  await go('#/unexamined', '!document.getElementById("view-unexamined").hidden');
+  await sleep(1500);
+}
+
 console.log('error (REST blocked)');
 await openAs('owner', '#/ledger');
 await waitFor('document.querySelectorAll(".row").length > 0');
@@ -500,22 +662,32 @@ console.log('import (stranger, through the real file input)');
     const q = await cdp('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '#import-file' });
     await cdp('DOM.setFileInputFiles', { nodeId: q.result.nodeId, files: [FIXTURE] });
   };
-  const clickImport = () => evaluate(`[...document.querySelectorAll("${VIS}button")].find(b => /^Import \\d+ Apple Card events$/.test(b.textContent))?.click(), true`);
+  const clickImport = () => evaluate(`[...document.querySelectorAll("${VIS}button")].find(b => /^Import \\d+ purchases?$/.test(b.textContent))?.click(), true`);
   try {
     await openAs('stranger', '#/import');
     // A new, empty account lands on Unexamined; go to Import once the app has settled.
     await evaluate('location.hash = "#/import"; true');
     ok(await waitFor('!document.getElementById("view-import").hidden'), 'the Import view is on screen');
     await choose();
-    ok(await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => /^Import \\d+ Apple Card events$/.test(b.textContent))`), 'choosing the export shows a preview and Import N Apple Card events');
+    ok(await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => /^Import \\d+ purchases?$/.test(b.textContent))`), 'choosing the export shows a preview and Import N purchases');
     const n = await evaluate(`Number(([...document.querySelectorAll("${VIS}button")].find(b => /^Import \\d+/.test(b.textContent))?.textContent.match(/\\d+/) || [0])[0])`);
+    // A failed import keeps the preview and offers the same press again.
+    await intercept(({ request, pass, fail }) => (request.method === 'GET' ? pass() : fail()));
     await clickImport();
+    ok(await waitFor('document.querySelector("#view-import .actions button")?.textContent === "Try again" && !document.querySelector("#view-import .actions button").disabled') && await evaluate('!!document.querySelector("#view-import .totals") && document.querySelectorAll("#view-import [data-body] button").length === 1 && document.getElementById("import-file").files.length === 0 && /couldn.t reach its server/.test(document.querySelector("#view-import [role=status]").textContent)'), 'a failed import keeps the totals and one Try again, and the file input is clear');
+    await shot('import-failed');
+    sent.length = 0;
+    await evaluate('document.querySelector("#view-import .actions button").click(); true');
+    await sleep(1500);
+    ok(writes('POST', 'accounts') === 1, 'Try again sends it again');
+    await intercept(null);
+    await evaluate('document.querySelector("#view-import .actions button").click(); true');
     const lines = 'document.querySelector("section:not([hidden]) [data-body]")?.innerText.split("\\n") || []';
     ok(await waitFor(`(${lines}).some(l => l.trim() === "${n} new.")`, 20000), `first import: ${n} new`);
     await shot('import-first');
     await evaluate('document.getElementById("import-file").value = ""; true');
     await choose();
-    await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => /^Import \\d+ Apple Card events$/.test(b.textContent))`);
+    await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => /^Import \\d+ purchases?$/.test(b.textContent))`);
     await clickImport();
     ok(await waitFor(`(${lines}).some(l => l.trim() === "0 new, ${n} already in CentMemo.")`, 20000), `second import: 0 new, ${n} already in CentMemo (Decision 057)`);
     await cdp('Page.navigate', { url: SITE + '#/ledger' });
@@ -544,8 +716,8 @@ console.log('import (stranger, through the real file input)');
       const q = await cdp('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '#import-file' });
       await cdp('DOM.setFileInputFiles', { nodeId: q.result.nodeId, files: [path.join(ROOT, 'tests/fixtures/venmo-sample.csv')] });
     }
-    ok(await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => b.textContent === "Import 3 Venmo events")`), 'a Venmo statement is recognized: Import 3 Venmo events');
-    await evaluate(`[...document.querySelectorAll("${VIS}button")].find(b => b.textContent === "Import 3 Venmo events").click(); true`);
+    ok(await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => b.textContent === "Import 3 purchases")`), 'a Venmo statement is read: Import 3 purchases');
+    await evaluate(`[...document.querySelectorAll("${VIS}button")].find(b => b.textContent === "Import 3 purchases").click(); true`);
     ok(await waitFor(`(${lines}).some(l => l.trim() === "3 new.")`, 20000), 'Venmo import: 3 new');
     const venmo = await (await fetch(P + '/rest/v1/transactions?select=description,accounts(display_name)&source_id=like.venmo*', { headers: hdr })).json();
     ok(venmo.length === 3 && venmo.every((t) => t.accounts?.display_name === 'Venmo') && venmo.some((t) => /Pizza night/.test(t.description)), 'in the Venmo account, with the person\'s notes');
@@ -563,15 +735,25 @@ console.log('import (stranger, through the real file input)');
     await evaluate('location.hash = "#/unexamined"; true');
     await evaluate('location.hash = "#/settings"; true');
     ok(await waitFor('/Apple Card \\(test\\)/.test(document.getElementById("wallet-box")?.innerText || "")'), 'Settings names the Wallet account');
-    await evaluate('document.querySelector("#wallet-box button").click(); true');
-    ok(await evaluate('/also deletes the memos/.test(document.getElementById("wallet-box").innerText)') && await count('accounts?select=id&source=eq.financekit') === 1, 'the first press only warns that the memos go');
-    await evaluate('document.getElementById("wallet-box").scrollIntoView(); true');
+    await evaluate('document.getElementById("wallet-box").scrollIntoView(); document.querySelector("#wallet-box button").click(); true');
+    ok(await evaluate('/also deletes the memos/.test(document.querySelector("dialog.ask[open]")?.innerText || "") && document.activeElement.textContent === "Keep them"') && await count('accounts?select=id&source=eq.financekit') === 1, 'the press only asks, says the memos go, and Keep them has focus');
     await shot('settings-wallet-delete');
-    await evaluate('document.querySelector("#wallet-box button").click(); true');
-    ok(await waitFor('/Deleted\\./.test(document.getElementById("wallet-box").innerText)'), 'the second deletes');
+    await evaluate('document.querySelector("dialog.ask [data-act]").click(); true');
+    ok(await waitFor('/Deleted\\./.test(document.getElementById("wallet-box").innerText)'), 'Delete purchases and memos deletes');
     ok(await count('transactions?select=id&source=eq.financekit') === 0 && await count('memos?select=transaction_id&transaction_id=eq.' + bought.id) === 0, 'the purchases and their memos are gone');
     ok(!(await fetch(P + '/storage/v1/object/authenticated/attachments/' + file, { headers: hdr })).ok, 'the copied photo is gone too');
     ok(imported > 0 && await count('transactions?select=id&source=eq.csv') === imported, 'imported purchases stay');
+    // Every memo: two memos 30 months apart, both listed, the older month in the picker.
+    const apart = await post('accounts', { source: 'csv', source_id: 'web-test-apart', kind: 'liability', display_name: 'Test' });
+    for (const [sid, date, words] of [['web-old', '2024-05-10', 'The older memo.'], ['web-new', '2026-11-10', 'The newer memo.']]) {
+      const t = await post('transactions', { account_id: apart.id, source: 'csv', source_id: sid, txn_date: date, amount_minor: -100, currency: 'USD', description: 'Test', merchant: 'Test', category: '', txn_type: 'Purchase', status: 'booked' });
+      await post('memos', { transaction_id: t.id, body: words });
+    }
+    await evaluate('location.hash = "#/unexamined"; true');
+    await evaluate('location.hash = "#/story/all"; true');
+    ok(await waitFor('/The older memo[\\s\\S]*The newer memo/.test(document.querySelector("#view-story .story")?.innerText || "") && document.querySelector("#view-story .story-head h2").textContent === "Every memo"'), 'Every memo lists both, oldest first');
+    ok(await evaluate('[...document.querySelectorAll("#story-scope option")].some((o) => o.value === "2024-05")'), 'and the older month is in the picker');
+    await shot('story-every');
   } finally {
     await fetch(P + '/rest/v1/accounts?source=in.(csv,financekit)', { method: 'DELETE', headers: hdr });
     await fetch(P + '/rest/v1/life_values?id=not.is.null', { method: 'DELETE', headers: hdr });
@@ -639,7 +821,7 @@ console.log('a photo and a file added on the web (Item 10)');
     await sleep(500);
     await shot('added-photo-and-file');
     await choose('file', `async () => new File(['hello'], 'notes.txt', { type: 'text/plain' })`);
-    ok(await waitFor('/Choose a PDF or a picture/.test(document.querySelector("#view-txn [data-files-part] [role=alert]:not([hidden])")?.textContent || "")'), 'another kind of file is refused in words');
+    ok(await waitFor('/Choose a PDF or a picture/.test(document.querySelector("#memo-banner:not([hidden])")?.textContent || "")'), 'another kind of file is refused in words');
     await open();
     ok(await waitFor('!!document.querySelector("#view-txn [data-photo-copies] img") && !!document.querySelector("#view-txn [data-files] a")', 30000), 'both are there when the page opens again');
     const [p, f] = [(await added()).find((r) => r.kind === 'photo'), (await added()).find((r) => r.kind === 'file')];
