@@ -651,3 +651,22 @@ Apple listing they can remove themselves.
   fallback, the Apple ID check, and the signed client secret.
 
 **Deployed December 21, 2026 (the account-deletion Apple link).** A Sign in with Apple key for CentMemo exists (ID 5H58HXJ7KT, primary App ID com.learningischange.centmemo), with a copy only in the login Keychain as `centmemo:APPLE_SIWA_P8_5H58HXJ7KT`. The three `APPLE_*` secrets are set on the Supabase project and `delete-account` is deployed. Apple accepts the key for both clients (a fake code returns invalid_grant). Not yet observed: a real Apple account deleted from the app or the website.
+
+## 076. What a person wrote outlives a sign-out, a refusal, and a bank's deletion (2026-12-23)
+
+**Rule.** An unsent memo is kept, sealed and named by its person, until the
+server has it or the person says to discard it. A purchase Wallet reports
+deleted is deleted only when nothing was written or attached; otherwise it is
+kept and marked `rejected`. Account deletion removes files on the server, after
+the account is gone.
+
+**Why.** An audit found a sign-out, a refused refresh, a Wallet removal, a
+pending-charge deletion, and a refused account deletion each destroying words
+or files the person never asked to lose.
+
+**How to apply.** `ReadStore.wipeReads` never touches the unsent folder. Sign
+out sends first and asks. `delete-account` must be deployed before a client
+that no longer removes files itself.
+While a memo is being sent, or after a send failed, nothing written counts as
+already sent (`MemoDelivery`). The app tells the Wallet extension which purchases
+have an unsent memo, by id only (`Shared.unsentIDs`).

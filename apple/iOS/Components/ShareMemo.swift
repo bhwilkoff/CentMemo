@@ -136,6 +136,8 @@ struct ShareWords: View {
                     Text(w).font(DisplayType.memo).foregroundStyle(Color.brandText)
                         .padding(.vertical, 4)
                         .overlay(alignment: .bottom) { if on { Capsule().fill(Color.brandPrimary).frame(height: 3) } }
+                        // A one-letter word is still a target for a thumb.
+                        .frame(minWidth: 24, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

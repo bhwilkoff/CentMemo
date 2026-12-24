@@ -108,6 +108,12 @@ enum LedgerDate {
     }()
     static func date(_ s: String) -> Date? { iso.date(from: s) }
     static func string(_ d: Date) -> String { iso.string(from: d) }
+    /// The calendar day of a moment where the person is: a 6 PM purchase in Denver on
+    /// November 30 is November 30. A value at exactly UTC midnight is a date alone, and keeps it.
+    static func day(of d: Date, in zone: TimeZone = .current) -> String {
+        if d.timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400) == 0 { return string(d) }
+        return string(d.addingTimeInterval(TimeInterval(zone.secondsFromGMT(for: d))))
+    }
     static func display(_ s: String) -> String {
         guard let d = date(s) else { return s }
         // Ledger dates are calendar days, parsed at UTC midnight: format at UTC
@@ -118,7 +124,7 @@ enum LedgerDate {
     }
     /// A row's date: the year only when it isn't this one (DESIGN W2).
     static func row(_ s: String, today: Date = Date()) -> String {
-        guard let d = date(s), s.prefix(4) == string(today).prefix(4) else { return display(s) }
+        guard let d = date(s), s.prefix(4) == day(of: today).prefix(4) else { return display(s) }
         var style = Date.FormatStyle.dateTime.month(.abbreviated).day().locale(Locale(identifier: "en_US"))
         style.timeZone = TimeZone(identifier: "UTC")!
         return d.formatted(style)
@@ -141,7 +147,7 @@ enum LedgerDate {
         guard let d = date(next + "-01") else { return ym + "-28" }
         return string(d.addingTimeInterval(-86_400))
     }
-    static var thisMonth: String { String(string(Date()).prefix(7)) }
+    static var thisMonth: String { String(day(of: Date()).prefix(7)) }
 }
 
 /// D8: a push to one Setting's page (every visit there), by its cleaned name.

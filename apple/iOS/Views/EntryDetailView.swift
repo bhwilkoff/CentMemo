@@ -142,7 +142,9 @@ struct EntryDetailView: View {
         // page or the app sends it at once. An empty memo is removed only on leaving, so
         // clearing the words to start again never drops the themes on the way.
         .task(id: draft) {
-            guard !loading, entry != nil, !isSent(draft) else { return }
+            guard !loading, entry != nil else { return }
+            // Taken back to what the server has: the abandoned draft must not be sent later.
+            guard !isSent(draft) else { APIClient.shared.forget(entryID); return }
             // Kept at once, so a memo emptied or written just before the app closes still counts.
             APIClient.shared.keep(draft, for: entryID)
             guard !draft.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -259,7 +261,10 @@ struct EntryDetailView: View {
                        caption: { a in captionText = a.caption ?? ""; captioning = a },
                        more: { a in AnyView(Group {
                            if let path = a.storagePath {
-                               Button("Remove the copy in CentMemo", systemImage: "minus.circle") { Task { await dropCopy(a, path) } }
+                               // A photo added on centmemo.com is only its copy: "Remove from this memo" is the way.
+                               if a.deviceRef != nil {
+                                   Button("Remove the copy in CentMemo", systemImage: "minus.circle") { Task { await dropCopy(a, path) } }
+                               }
                            } else {
                                Button("Keep a copy in CentMemo", systemImage: "square.and.arrow.up") { Task { await keepCopy(a) } }
                            }
@@ -271,8 +276,6 @@ struct EntryDetailView: View {
             .accessibilityIdentifier("add-photo")
         } header: {
             Text("Photos")
-        } footer: {
-            if photos.contains(where: { $0.kind == "photo" }) { Text("Touch and hold a photo to choose its style or add words under it.") }
         }
     }
 
@@ -285,7 +288,7 @@ struct EntryDetailView: View {
             if !values.isEmpty {
                 FlowLayout(spacing: 8) {
                     ForEach(values) { v in
-                        Button { toggle(v.id) } label: { ValueChip(name: v.name, isOn: chosen.contains(v.id)) }
+                        Button { toggle(v.id) } label: { ValueChip(name: v.name, isOn: chosen.contains(v.id)).frame(minHeight: 44).contentShape(Rectangle()) }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(chosen.contains(v.id) ? .isSelected : [])
                     }
@@ -407,7 +410,7 @@ struct EntryDetailView: View {
     private func read() async throws {
         // Looked at before the reads go out: a memo kept here and sent meanwhile is newer
         // than an answer the server gave before it arrived.
-        let pending = APIClient.shared.unsent()[entryID]
+        let pending = APIClient.shared.unsent()[entryID], last = APIClient.shared.delivered[entryID]
         async let e = APIClient.shared.transaction(entryID)
         async let v = APIClient.shared.values()
         async let p = APIClient.shared.attachments(for: entryID)
@@ -418,6 +421,7 @@ struct EntryDetailView: View {
         valuesLoaded = true
         photos = attached
         entry = fresh
+        APIClient.shared.trustRead(entryID, since: last)
         if untouched {
             // A memo written here and not yet sent is newer than the server's.
             if let kept = pending {
@@ -433,12 +437,14 @@ struct EntryDetailView: View {
 
     /// The server already holds these words and themes.
     private func isSent(_ d: MemoDraft) -> Bool {
-        d.same(as: MemoDraft(body: entry?.memo?.body ?? "", valueIDs: entry?.memo?.valueIDs ?? []))
+        MemoDelivery.serverHas(d, read: MemoDraft(body: entry?.memo?.body ?? "", valueIDs: entry?.memo?.valueIDs ?? []),
+                               last: APIClient.shared.delivered[entryID])
     }
 
     /// Leaving the page or the app: whatever differs goes now, an empty memo included.
     private func flush() {
-        guard !loading, entry != nil, !isSent(draft) else { return }
+        guard !loading, entry != nil else { return }
+        guard !isSent(draft) else { APIClient.shared.forget(entryID); return }
         let d = draft
         APIClient.shared.keep(d, for: entryID)
         Task { await send(d, leaving: true) }
@@ -588,7 +594,8 @@ struct EntryDetailView: View {
             try await APIClient.shared.send(d, for: entryID)
             unsent = nil
             // Share and Make a link read the saved memo, not the one this page opened with.
-            if let fresh = try? await APIClient.shared.transaction(entryID) { entry = fresh }
+            let last = APIClient.shared.delivered[entryID]
+            if let fresh = try? await APIClient.shared.transaction(entryID) { entry = fresh; APIClient.shared.trustRead(entryID, since: last) }
             // The lists follow when a memo appears or goes, its themes change, or the page closes.
             if leaving || wasEmpty != isEmpty || themesChanged { session.didChangeData() }
         } catch {

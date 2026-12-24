@@ -62,7 +62,7 @@ SCENARIOS = {
     # Each regex is text only that screen draws, never a tab-bar label (Ear Drama's
     # lesson: the bar's own words made frames pass). Calibrate on the iPhone 12.
     "unexamined": {"env": {HOOK_START_TAB: "unexamined"}, "minutes": 0.5,
-                   "expect_any": r"waiting for a memo|Every purchase has a memo|No transactions yet"},
+                   "expect_any": r"waiting for a memo|No transactions yet"},
     "ledger":     {"env": {HOOK_START_TAB: "ledger"}, "minutes": 0.5,
                    "expect_any": r"Spent|Paid or credited|Nothing recorded"},
     "story":      {"env": {HOOK_START_TAB: "story"}, "minutes": 0.5,

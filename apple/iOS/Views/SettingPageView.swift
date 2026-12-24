@@ -84,6 +84,14 @@ struct SettingPageView: View {
         .toolbar {
             Button("Rename", systemImage: "pencil") { draft = shown; openings += 1; renaming = true }
                 .accessibilityIdentifier("setting-rename")
+            if #available(iOS 26.0, *), let model = places as? SettingPlaceModel, model.place != nil {
+                Button("Choose a different place", systemImage: "arrow.triangle.2.circlepath") {
+                    Task {
+                        do { try await model.forget(setting: name, shownName: shown, entries: entries) }
+                        catch { self.error = session.handle(error) }
+                    }
+                }
+            }
         }
         .alert("Rename \(name)", isPresented: $renaming) {
             // A new field each time: the Mac empties an alert's field when it closes, and the

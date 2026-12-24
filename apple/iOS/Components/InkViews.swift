@@ -34,7 +34,7 @@ struct InkPicture: View {
         .clipShape(RoundedRectangle(cornerRadius: Radius.card / 2))
         .overlay(RoundedRectangle(cornerRadius: Radius.card / 2).strokeBorder(Color.brandBorder))
         .accessibilityElement()
-        .accessibilityLabel("Drawing")
+        .accessibilityLabel(failed ? "This drawing couldn't be loaded." : "Drawing")
         .accessibilityIdentifier("ink-picture")
         .task(id: path) {
             if let data = try? await APIClient.shared.copyData(path), let img = PlatformImage(data: data) { image = img } else { failed = true }
