@@ -1,4 +1,5 @@
 import XCTest
+import os
 
 /// W5 (Decision 069): a drawing is a memo part. On the iPhone a finger draws; the
 /// drawing is kept, comes back after a relaunch, and comes off again (data left as found).
@@ -132,9 +133,12 @@ final class InkUITests: DeviceTestCase {
     static func status(of code: String) -> Int {
         guard let url = URL(string: "https://qucsmmazfalbyduxlavl.supabase.co/storage/v1/object/public/shared/\(code)/0.jpg?probe=\(Date().timeIntervalSince1970)") else { return 0 }
         let done = DispatchSemaphore(value: 0)
-        var code = 0
-        URLSession.shared.dataTask(with: url) { _, r, _ in code = (r as? HTTPURLResponse)?.statusCode ?? 0; done.signal() }.resume()
+        let answer = OSAllocatedUnfairLock(initialState: 0)
+        URLSession.shared.dataTask(with: url) { _, r, _ in
+            answer.withLock { $0 = (r as? HTTPURLResponse)?.statusCode ?? 0 }
+            done.signal()
+        }.resume()
         _ = done.wait(timeout: .now() + 20)
-        return code
+        return answer.withLock { $0 }
     }
 }

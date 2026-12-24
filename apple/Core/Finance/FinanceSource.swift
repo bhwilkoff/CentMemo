@@ -290,8 +290,8 @@ struct FinanceKitSource: FinanceSource {
 enum FinanceBackgroundSync {
     static func run() async {
         #if canImport(FinanceKit) && os(iOS)
-        await APIClient.shared.reloadStoredSession()
-        guard let email = await APIClient.shared.email, !SessionStore.isSynthetic(email),
+        APIClient.shared.reloadStoredSession()
+        guard let email = APIClient.shared.email, !SessionStore.isSynthetic(email),
               FinanceStore.isDataAvailable(.financialData),
               (try? await FinanceStore.shared.authorizationStatus()) == .authorized else { return }
         let key = FinanceSources.tokenKey(email)
@@ -370,8 +370,8 @@ enum WalletAccessCheck {
     }
 
     static func run() async {
-        await APIClient.shared.reloadStoredSession()
-        let email = await APIClient.shared.email
+        APIClient.shared.reloadStoredSession()
+        let email = APIClient.shared.email
         await FinanceRevocation.check(email: email)
         schedule(email: email)
     }

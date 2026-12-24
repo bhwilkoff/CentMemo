@@ -693,7 +693,7 @@ final class APIClient {
         do {
             _ = try await storage("POST", "object/attachments/" + path, body: data, contentType: isPDF ? "application/pdf" : "image/jpeg", upsert: true)
         } catch {
-            try? await raw("rest/v1/attachments", query: [.init(name: "id", value: "eq." + a.id)], method: "DELETE")
+            _ = try? await raw("rest/v1/attachments", query: [.init(name: "id", value: "eq." + a.id)], method: "DELETE")
             throw error
         }
         try await raw("rest/v1/attachments", query: [.init(name: "id", value: "eq." + a.id)], method: "PATCH", body: ["storage_path": path])
@@ -721,7 +721,7 @@ final class APIClient {
             _ = try await storage("POST", "object/attachments/\(uid)/\(a.id).drawing", body: drawing, contentType: "application/octet-stream", upsert: true)
             _ = try await storage("POST", "object/attachments/" + path, body: png, contentType: "image/png", upsert: true)
         } catch {
-            if existing == nil { try? await raw("rest/v1/attachments", query: [.init(name: "id", value: "eq." + a.id)], method: "DELETE") }
+            if existing == nil { _ = try? await raw("rest/v1/attachments", query: [.init(name: "id", value: "eq." + a.id)], method: "DELETE") }
             throw error
         }
         if a.storagePath != path {
