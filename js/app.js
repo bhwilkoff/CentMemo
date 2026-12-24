@@ -590,6 +590,7 @@
             h('p', { class: 'caption' }, niceDate(t.txn_date) + ' · ',
               h('a', { href: '#/setting/' + encodeURIComponent(placeKey(t)), 'data-setting': '' }, 'Every visit')),
             placeLine(await API.settingPlaces().then((p) => p[placeKey(t)]).catch(() => null))));
+      const parts = memoParts(t);
       // W3: the memo is the page; what belongs to it stands beside it when there is room.
       fill(body, h('div', { class: 'split split-desk' }, h('div', { class: 'split-main' }, [
         head,
@@ -597,14 +598,14 @@
         formatBar,
         area,
         inkList(t.attachments) || '',
-        photosNote(t.attachments) || '']), h('div', { class: 'split-side' }, [
+        parts.photos]), h('div', { class: 'split-side' }, [
         h('p', { class: 'field-label' }, 'Themes'),
         chips,
         starters,
         h('div', { class: 'inline-form' }, newValue, addBtn),
         error,
         h('div', { class: 'actions' }, status, skipBtn),
-        filesList(t.attachments) || '',
+        parts.files,
         h('details', { class: 'txn-details' },
           h('summary', {},
             h('span', { class: 'txn-amount' + (t.amount_minor > 0 ? ' is-credit' : '') }, money(t.amount_minor, t.currency)),
@@ -861,21 +862,71 @@
     if ((history.state && history.state.depth) > 1) history.back(); else location.hash = lastList;
   }));
 
-  // Photos are attached on the iPhone by PhotoKit reference (money-story-design);
-  // the web cannot draw them, so it says they exist and where they live.
-  // Item 10: files the person added on the iPhone, kept privately; each opens
-  // through a link that lasts an hour.
-  function filesList(list) {
-    const files = (list || []).filter((a) => a.kind === 'file' && a.storage_path);
-    if (!files.length) return null;
-    const ul = h('ul', { class: 'files-list', 'data-files': '' }, files.map((a) => h('li', { 'data-file': a.storage_path }, a.caption || 'File')));
+  // Item 10: photos and files, kept privately; added here or in the apps. Each section
+  // redraws by itself, so adding to a memo never disturbs the words being written.
+  function memoParts(t) {
+    const list = [...(t.attachments || [])];
+    const photos = h('div', { 'data-photos-part': '' }), files = h('div', { 'data-files-part': '' });
+    const problem = () => h('p', { class: 'caption part-error', role: 'alert', hidden: true });
+    const say = (p, text) => { p.textContent = text; p.hidden = !text; };
+    function adder(label, kind, accept, error, redraw) {
+      const input = h('input', { type: 'file', accept, multiple: true, hidden: true, 'data-add': kind });
+      const button = h('button', { type: 'button', class: 'btn btn-small' }, label);
+      button.addEventListener('click', () => input.click());
+      input.addEventListener('change', async () => {
+        const chosen = [...input.files];
+        input.value = '';
+        if (!chosen.length) return;
+        button.disabled = true; button.textContent = 'Adding…';
+        let failed = '';
+        for (const file of chosen) {
+          try {
+            const ready = await CentAttach.prepare(file, kind).catch((e) => { failed = e.message; return null; });
+            if (ready) list.push(await API.addAttachment(t.id, ready));
+          } catch (_) { failed = 'CentMemo couldn’t keep that. Try again.'; }
+        }
+        redraw(failed);
+      });
+      return h('div', { class: 'actions' }, button, input, error);
+    }
+    function remover(a, what, error, redraw) {
+      const b = h('button', { type: 'button', class: 'btn btn-small btn-quiet', 'data-remove': a.id }, 'Remove');
+      b.addEventListener('click', async () => {
+        if (!window.confirm('Remove this ' + what + ' from the memo?')) return;
+        b.disabled = true;
+        try { await API.removeAttachment(a); list.splice(list.indexOf(a), 1); redraw(''); }
+        catch (_) { b.disabled = false; say(error, 'CentMemo couldn’t remove that. Try again.'); }
+      });
+      return b;
+    }
+    function drawPhotos(message) {
+      const error = problem(); say(error, message);
+      fill(photos, photosNote(list, (a) => remover(a, 'photo', error, drawPhotos)),
+        adder('Add a photo', 'photo', CentAttach.PHOTO_ACCEPT, error, drawPhotos));
+    }
+    function drawFiles(message) {
+      const error = problem(); say(error, message);
+      fill(files, filesList(list, (a) => remover(a, 'file', error, drawFiles)),
+        adder('Add a file', 'file', CentAttach.FILE_ACCEPT, error, drawFiles));
+    }
+    drawPhotos(''); drawFiles('');
+    return { photos, files };
+  }
+  // Each file opens through a link that lasts an hour.
+  function filesList(list, remove) {
+    const files = list.filter((a) => a.kind === 'file' && a.storage_path);
+    if (!files.length) return '';
+    const rows = files.map((a) => {
+      const name = h('span', { 'data-file': a.storage_path }, a.caption || 'File');
+      return { name, li: h('li', {}, name, remove(a)) };
+    });
     API.copyUrls(files.map((a) => a.storage_path)).then((urls) => {
-      ul.querySelectorAll('[data-file]').forEach((li) => {
-        const url = urls[li.dataset.file];
-        if (url) fill(li, h('a', { href: url, target: '_blank', rel: 'noopener' }, li.textContent));
+      rows.forEach(({ name }) => {
+        const url = urls[name.dataset.file];
+        if (url) fill(name, h('a', { href: url, target: '_blank', rel: 'noopener' }, name.textContent));
       });
     }).catch(() => {});
-    return h('div', {}, h('p', { class: 'field-label' }, 'Files'), ul);
+    return h('div', {}, h('p', { class: 'field-label' }, 'Files'), h('ul', { class: 'files-list', 'data-files': '' }, rows.map((r) => r.li)));
   }
   // W5: drawings made with Apple Pencil (or a finger) on the iPhone and iPad, shown as kept.
   function inkList(list) {
@@ -889,9 +940,9 @@
   // W8 (Decision 069): photos stand in the memo, each in the person's style (Plate,
   // Mounted, Strip) with their words under it. Copies kept in CentMemo show here; the
   // rest live on the iPhone.
-  function photosNote(list) {
-    const photos = (list || []).filter((a) => a.kind === 'photo');
-    if (!photos.length) return null;
+  function photosNote(list, remove) {
+    const photos = list.filter((a) => a.kind === 'photo');
+    if (!photos.length) return '';
     const kept = photos.filter((a) => a.storage_path);
     const onPhone = photos.length - kept.length;
     const box = h('div', { class: 'memo-photos', 'data-photo-copies': '' });
@@ -911,7 +962,7 @@
           pick.addEventListener('change', async () => { try { await API.setPhoto(a.id, { style: pick.value }); a.style = pick.value; draw(urls); } catch (_) { pick.value = a.style || 'plate'; } });
           const words = h('input', { type: 'text', class: 'field-input', maxlength: '500', placeholder: 'Words under it', value: a.caption || '', 'aria-label': 'Words under this photo' });
           words.addEventListener('change', async () => { try { await API.setPhoto(a.id, { caption: words.value.trim() }); a.caption = words.value.trim(); draw(urls); } catch (_) { words.value = a.caption || ''; } });
-          return h('div', { class: 'memo-photo-tool' }, pick, words);
+          return h('div', { class: 'memo-photo-tool' }, pick, remove(a), words);
         }));
         return h('div', {}, fig, tools);
       }));
