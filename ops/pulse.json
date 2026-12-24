@@ -1,0 +1,313 @@
+{
+ "stores": [
+  {
+   "store": "App Store",
+   "platform": "iPhone & iPad",
+   "state": "PREPARE_FOR_SUBMISSION",
+   "version": "1.0",
+   "live": null,
+   "route": "App Store Connect API"
+  }
+ ],
+ "ratings": [],
+ "reviews": [],
+ "mentions": [],
+ "distribution": {},
+ "social": {},
+ "health": {
+  "applePerf": {
+   "metrics": [],
+   "regressions": [],
+   "improving": []
+  },
+  "issues": [],
+  "workflows": [
+   {
+    "severity": "SILENT",
+    "workflow": "Apple build check 0m, no yield line — cannot tell what it did"
+   },
+   {
+    "severity": "SILENT",
+    "workflow": "Design Tokens 1m, no yield line — cannot tell what it did"
+   },
+   {
+    "severity": "SILENT",
+    "workflow": "Press page 0m, no yield line — cannot tell what it did"
+   },
+   {
+    "severity": "SILENT",
+    "workflow": "Secrets check 0m, nothing reported — cannot tell what it did"
+   }
+  ]
+ },
+ "github": {
+  "stars": 0,
+  "forks": 0,
+  "watchers": 0,
+  "openIssues": 1,
+  "views14d": null,
+  "uniques14d": null,
+  "clones14d": null,
+  "url": "https://github.com/bhwilkoff/CentMemo"
+ },
+ "asks": [],
+ "loves": [],
+ "sources": {
+  "apple_stores": {
+   "ok": true,
+   "note": "1 Apple platform(s)",
+   "at": "2026-12-24T21:56:35+00:00"
+  },
+  "apple_reviews": {
+   "ok": true,
+   "note": "0 review(s)",
+   "at": "2026-12-24T21:56:36+00:00"
+  },
+  "apple_rating": {
+   "ok": false,
+   "note": "iTunes lookup returned no result",
+   "at": "2026-12-24T21:56:36+00:00"
+  },
+  "apple_performance": {
+   "ok": true,
+   "note": "Apple has not aggregated enough device data yet",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "apple_downloads": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set ASC_VENDOR_NUMBER (App Store Connect -> Payments and Financial Reports) to read downloads",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_stores": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_reviews": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_vitals": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_crashes": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_users": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_reports": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_daily_exports": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_rating": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "play_acquisition": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set play.package in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "amazon_vitals": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set amazon.package (the Fire TV package; often the same as play.package) in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "amazon_installs": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set amazon.package (the Fire TV package; often the same as play.package) in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "amazon_live": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set amazon.package (the Fire TV package; often the same as play.package) in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "roku_engagement": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set web.ingestOrigin in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "manual_stores": {
+   "ok": true,
+   "note": "0 declared store(s), 0 version(s) read rather than declared",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "social_program": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: no posting ledger at social/posted.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "social_reach": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: no social.profiles and no social credentials",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "social_replies": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: no social.profiles.bluesky and no BLUESKY_HANDLE/BLUESKY_APP_PASSWORD",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "social_liveness": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: no posting ledger at social/posted.json",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "youtube_channel": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: no social.profiles.youtube and no YOUTUBE_* credentials",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "mentions_reddit": {
+   "ok": false,
+   "note": "HTTP Error 404: Not Found",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "mentions_hn": {
+   "ok": true,
+   "note": "0 kept of 2",
+   "at": "2026-12-24T21:56:37+00:00"
+  },
+  "mentions_lemmy": {
+   "ok": true,
+   "note": "0 kept",
+   "at": "2026-12-24T21:56:39+00:00"
+  },
+  "mentions_news": {
+   "ok": true,
+   "note": "0 kept",
+   "at": "2026-12-24T21:56:39+00:00"
+  },
+  "mentions_bluesky": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: no social.profiles.bluesky and no BLUESKY_HANDLE/BLUESKY_APP_PASSWORD",
+   "at": "2026-12-24T21:56:39+00:00"
+  },
+  "mentions_mastodon": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: no social.profiles.mastodon and no MASTODON_INSTANCE/MASTODON_ACCESS_TOKEN",
+   "at": "2026-12-24T21:56:39+00:00"
+  },
+  "github": {
+   "ok": true,
+   "note": "0 star(s), 0 open issue(s), 0 from outside",
+   "at": "2026-12-24T21:56:41+00:00"
+  },
+  "workflows": {
+   "ok": true,
+   "note": "4 finding(s), 0 urgent, across 8 workflow(s)",
+   "at": "2026-12-24T21:56:51+00:00"
+  },
+  "web_usage": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set web.counterOrigin in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:51+00:00"
+  },
+  "counter_tallies": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set web.counterOrigin in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:51+00:00"
+  },
+  "cloud_api_usage": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set cloudUsage.project and cloudUsage.service in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:51+00:00"
+  },
+  "search_console": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set search.site in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:51+00:00"
+  },
+  "search_index": {
+   "ok": false,
+   "off": true,
+   "note": "not configured: set search.site in ops/pulse.config.json",
+   "at": "2026-12-24T21:56:51+00:00"
+  },
+  "distribution": {
+   "ok": true,
+   "note": "none yet",
+   "at": "2026-12-24T21:56:51+00:00"
+  },
+  "asks": {
+   "ok": true,
+   "note": "0 request(s), 0 bit(s) of praise",
+   "at": "2026-12-24T21:56:51+00:00"
+  }
+ },
+ "stale": {},
+ "history": [
+  {
+   "date": "2026-12-24",
+   "appleRating": null,
+   "appleRatings": null,
+   "playRating": null,
+   "playRatings": null,
+   "reviews": 0,
+   "mentions": 0,
+   "posts": null,
+   "likes": null,
+   "followers": null,
+   "stars": 0,
+   "views14d": null,
+   "pagesIndexed": null,
+   "searchClicks28d": null,
+   "urgent": 0
+  }
+ ],
+ "generatedAt": "2026-12-24T21:56:51+00:00",
+ "app": {
+  "name": "CentMemo",
+  "site": "https://centmemo.com",
+  "timezone": "America/Denver",
+  "repo": "bhwilkoff/CentMemo",
+  "repoUrl": "https://github.com/bhwilkoff/CentMemo",
+  "appleAppId": "6837824241",
+  "playPackage": "",
+  "profiles": {},
+  "tallies": []
+ },
+ "repoVersion": "1.0.48",
+ "repoBuild": "49",
+ "_": "Written by tools/pulse_collect.py. `history` is the series and is append-only per day; everything else is the latest reading. A source that could not answer says so in `sources` (`off` = not configured) — never assume a zero."
+}
