@@ -36,7 +36,22 @@ const API = (() => {
 
   /* ---- Auth ---- */
   async function session() { return (await client().auth.getSession()).data.session; }
-  function onAuthChange(fn) { client().auth.onAuthStateChange((_e, s) => fn(s)); }
+  // Who this page last saw signed in (undefined before the first look), and the last
+  // person it showed. `fn` hears startOver when the page may still hold someone else's
+  // screens: the session ended anywhere but here (another tab, the server), or a
+  // different person signed in. What was kept for the earlier person is never used again.
+  let seen, shown = null, leaving = false;
+  function onAuthChange(fn) {
+    client().auth.onAuthStateChange((_e, s) => {
+      const id = s && s.user ? s.user.id : null;
+      const startOver = (!!seen && !id && !leaving) || (!!id && !!shown && id !== shown);
+      if (id !== seen) forget();
+      seen = id;
+      if (id) shown = id;
+      return fn(s, startOver);
+    });
+  }
+  function forget() { names = null; vals = null; places = null; }
   /**
    * Sign in with Apple on the web (Decision 058, amended): Apple's own script
    * opens a popup and returns a signed identity token, which Supabase checks
@@ -107,7 +122,12 @@ const API = (() => {
     must(await client().auth.signInWithIdToken({ provider: 'apple', token: h.get('id_token'), nonce: saved.raw }));
     return saved.back || '';
   }
-  async function signOut() { names = null; vals = null; places = null; await client().auth.signOut({ scope: 'local' }); }  // this browser only; the default ends every device's sign-in
+  // This browser only; the default ends every device's sign-in.
+  async function signOut() {
+    forget();
+    leaving = true;
+    try { await client().auth.signOut({ scope: 'local' }); } finally { leaving = false; }
+  }
   // Item 10: photo copies the person chose to keep; links last an hour.
   async function copyUrls(paths) {
     if (!paths.length) return {};
@@ -149,7 +169,7 @@ const API = (() => {
       try { message = (await error.context.json()).message; } catch (_) {}
       throw new Error(message || 'CentMemo couldn\u2019t delete your account. Try again.');
     }
-    await client().auth.signOut({ scope: 'local' });
+    await signOut();
     return data;
   }
 
@@ -333,10 +353,11 @@ const API = (() => {
   async function shares() { return must(await client().from('shares').select('code, kind, title, created_at').order('created_at', { ascending: false })); }
   // W7: a link's pictures live under its code; they go before the link does.
   const SHARED_PICTURES = SUPABASE_URL + '/storage/v1/object/public/shared/';
+  // A picture that can't be removed keeps its link: off means the pictures are gone too.
   async function dropSharedPictures(codes) {
     for (const code of codes) {
-      const { data } = await client().storage.from('shared').list(code, { limit: 10 });
-      if (data && data.length) await client().storage.from('shared').remove(data.map((f) => code + '/' + f.name));
+      const files = must(await client().storage.from('shared').list(code, { limit: 100 }));
+      if (files.length) must(await client().storage.from('shared').remove(files.map((f) => code + '/' + f.name)));
     }
   }
   // W8: how a photo stands in the memo, and the words under it.
