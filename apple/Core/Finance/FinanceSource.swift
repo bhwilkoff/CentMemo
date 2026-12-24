@@ -84,9 +84,27 @@ enum FinanceSources {
 
     /// Where the next sync starts: the saved token, unless the server holds nothing for it.
     static func startToken(_ key: String) async throws -> Data? {
-        // Once, everything is read again: earlier builds dated evening purchases a day late.
-        guard let token = Shared.financeToken(key), Shared.defaults.bool(forKey: "localDates-" + key) else { return nil }
+        guard let token = Shared.financeToken(key) else { return nil }
         return try await APIClient.shared.hasFinanceAccounts() ? token : nil
+    }
+
+    /// What changed since `token`. Once, everything is read again (`redating`): earlier builds
+    /// dated evening purchases a day late. A reading from the start never says what the bank
+    /// removed, so that still comes from the saved token.
+    static func read(_ source: FinanceSource, since token: Data?, redating: Bool) async throws -> FinanceChanges {
+        let changes = try await source.changes(since: token)
+        guard token != nil, redating else { return changes }
+        var all = try await source.changes(since: nil)
+        all.deletedSourceIDs += changes.deletedSourceIDs
+        return all
+    }
+
+    /// Reads, writes to the server, and only then moves the saved token on.
+    static func sync(_ source: FinanceSource, key: String) async throws -> (result: APIClient.ImportResult, accounts: Int) {
+        let changes = try await read(source, since: startToken(key), redating: !Shared.datedLocally(key))
+        let result = try await APIClient.shared.syncFinance(changes)
+        if let token = changes.newToken { Shared.setFinanceToken(token, key); Shared.setDatedLocally(key) }
+        return (result, changes.accounts.count)
     }
 }
 
@@ -286,9 +304,7 @@ enum FinanceBackgroundSync {
                 disable()
                 return
             }
-            let changes = try await FinanceKitSource().changes(since: FinanceSources.startToken(key))
-            _ = try await APIClient.shared.syncFinance(changes)
-            if let token = changes.newToken { Shared.setFinanceToken(token, key) }
+            _ = try await FinanceSources.sync(FinanceKitSource(), key: key)
         } catch {
             print("FinanceBackgroundSync: \(error)")
         }

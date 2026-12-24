@@ -14,6 +14,22 @@ struct MemoDraft: Codable, Sendable, Equatable {
     }
 }
 
+/// The last send of a memo from this device: until the server is read again, it says more
+/// about what the server holds than the answer the page opened with.
+struct MemoDelivery: Sendable, Equatable {
+    enum State: Sendable { case sending, failed, landed }
+    let id = UUID()
+    let draft: MemoDraft
+    var state = State.sending
+
+    /// Whether the server holds `d`. While a send is on its way, or after one failed, nobody
+    /// knows, so the answer is no and what is written now is sent.
+    static func serverHas(_ d: MemoDraft, read: MemoDraft, last: MemoDelivery?) -> Bool {
+        guard let last else { return d.same(as: read) }
+        return last.state == .landed && d.same(as: last.draft)
+    }
+}
+
 extension APIClient {
     private var outboxName: String? {
         guard let who: String = session?.userID else { return nil }
@@ -29,6 +45,7 @@ extension APIClient {
     private func writeOutbox(_ all: [String: MemoDraft]) {
         guard let name = outboxName, let who = session?.userID, let data = try? JSONEncoder().encode(all) else { return }
         ReadStore.save(data, as: name, durable: true, if: { Self.signedInID.withLock { $0 } == who })
+        Shared.setUnsentIDs(Array(all.keys))
     }
 
     func keep(_ draft: MemoDraft, for transactionID: String) {
@@ -47,7 +64,7 @@ extension APIClient {
 
     /// Signing out or deleting the account: the person chose to leave nothing behind.
     func discardUnsent() {
-        if let name = outboxName { ReadStore.remove(name, durable: true) }
+        if let name = outboxName { ReadStore.remove(name, durable: true); Shared.setUnsentIDs([]) }
     }
 
     /// The server refused this memo itself (bad data, a purchase or theme that is gone):
@@ -71,9 +88,27 @@ extension APIClient {
     /// Sends one memo; it leaves the device's keeping only if nothing newer was written meanwhile.
     func send(_ draft: MemoDraft, for transactionID: String) async throws {
         keep(draft, for: transactionID)
-        try await saveMemo(transactionID: transactionID, body: draft.body, valueIDs: draft.valueIDs)
+        let this = MemoDelivery(draft: draft), before = sending[transactionID]
+        delivered[transactionID] = this
+        // One at a time, in the order they were written, and not stopped by the next keystroke.
+        let turn = Task {
+            _ = await before?.result
+            try await saveMemo(transactionID: transactionID, body: draft.body, valueIDs: draft.valueIDs)
+        }
+        sending[transactionID] = turn
+        let result = await turn.result
+        if delivered[transactionID]?.id == this.id {
+            if case .success = result { delivered[transactionID]?.state = .landed } else { delivered[transactionID]?.state = .failed }
+            sending[transactionID] = nil
+        }
+        try result.get()
         var all = unsent()
         if all[transactionID] == draft { all[transactionID] = nil; writeOutbox(all) }
+    }
+
+    /// A read that began when `last` was the newest send, with none on its way, is the server's word.
+    func trustRead(_ transactionID: String, since last: MemoDelivery?) {
+        if last?.state != .sending, delivered[transactionID] == last { delivered[transactionID] = nil }
     }
 
     /// Whatever was written but not sent, sent now (on opening, and on coming back).

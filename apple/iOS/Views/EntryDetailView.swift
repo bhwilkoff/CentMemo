@@ -410,7 +410,7 @@ struct EntryDetailView: View {
     private func read() async throws {
         // Looked at before the reads go out: a memo kept here and sent meanwhile is newer
         // than an answer the server gave before it arrived.
-        let pending = APIClient.shared.unsent()[entryID]
+        let pending = APIClient.shared.unsent()[entryID], last = APIClient.shared.delivered[entryID]
         async let e = APIClient.shared.transaction(entryID)
         async let v = APIClient.shared.values()
         async let p = APIClient.shared.attachments(for: entryID)
@@ -421,6 +421,7 @@ struct EntryDetailView: View {
         valuesLoaded = true
         photos = attached
         entry = fresh
+        APIClient.shared.trustRead(entryID, since: last)
         if untouched {
             // A memo written here and not yet sent is newer than the server's.
             if let kept = pending {
@@ -436,7 +437,8 @@ struct EntryDetailView: View {
 
     /// The server already holds these words and themes.
     private func isSent(_ d: MemoDraft) -> Bool {
-        d.same(as: MemoDraft(body: entry?.memo?.body ?? "", valueIDs: entry?.memo?.valueIDs ?? []))
+        MemoDelivery.serverHas(d, read: MemoDraft(body: entry?.memo?.body ?? "", valueIDs: entry?.memo?.valueIDs ?? []),
+                               last: APIClient.shared.delivered[entryID])
     }
 
     /// Leaving the page or the app: whatever differs goes now, an empty memo included.
@@ -592,7 +594,8 @@ struct EntryDetailView: View {
             try await APIClient.shared.send(d, for: entryID)
             unsent = nil
             // Share and Make a link read the saved memo, not the one this page opened with.
-            if let fresh = try? await APIClient.shared.transaction(entryID) { entry = fresh }
+            let last = APIClient.shared.delivered[entryID]
+            if let fresh = try? await APIClient.shared.transaction(entryID) { entry = fresh; APIClient.shared.trustRead(entryID, since: last) }
             // The lists follow when a memo appears or goes, its themes change, or the page closes.
             if leaving || wasEmpty != isEmpty || themesChanged { session.didChangeData() }
         } catch {
