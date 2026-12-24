@@ -211,6 +211,17 @@ purchases on every platform that shows them. An account no longer shared is name
 with its own delete; CentMemo never deletes it alone, because the memos go too. Each asks
 first and says the memos go.
 
+## Q. Asking, refusing, and leaving (design audit, 2026-12-24)
+
+**Q1. What can't be undone is asked in the platform's own dialog** (an alert on Apple, a
+`<dialog>` on the web): a title, one sentence, a way back that has focus, and the
+destructive button. No button that only changes its label and waits for a second press.
+The same words on every platform.
+**Q2. A refused change says so where it was made**, in plain words, and the old value
+returns. A page is replaced by an error only when the page itself can't load.
+**Q3. Leaving never waits on the network.** What was written is kept first and sent behind
+the next page.
+
 ## E. The memo editor (W3 and W4, Decision 069, Ben 2026-11-26)
 
 **E1. No Save button.** The memo sends itself after a pause and at once on leaving.

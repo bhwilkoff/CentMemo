@@ -213,6 +213,22 @@ const API = (() => {
     const rows = must(await client().from('transactions').select('txn_date').order('txn_date', { ascending: false }).limit(1));
     return rows.length ? rows[0].txn_date.slice(0, 7) : null;
   }
+  async function firstMonth() {
+    const rows = must(await client().from('transactions').select('txn_date').order('txn_date', { ascending: true }).limit(1));
+    return rows.length ? rows[0].txn_date.slice(0, 7) : null;
+  }
+  // The first and latest months that hold a memo, or null when there is none.
+  async function memoMonths() {
+    const at = async (ascending) => must(await client().from('transactions').select('txn_date, memos!inner(transaction_id)').order('txn_date', { ascending }).limit(1))[0];
+    const [first, last] = await Promise.all([at(true), at(false)]);
+    return first && last ? { first: first.txn_date.slice(0, 7), last: last.txn_date.slice(0, 7) } : null;
+  }
+  // Every memo in date order, a page at a time.
+  async function everyStory(from, size = 50) {
+    const r = await client().from('transactions').select(TXN + ', memos!inner(body, memo_values(value_id, life_values(name)))', { count: 'exact' })
+      .order('txn_date', { ascending: true }).order('id').range(from, from + size - 1);
+    return { rows: must(r), count: r.count || 0 };
+  }
   async function transaction(id) {
     const rows = must(await client().from('transactions')
       .select(TXN + ', accounts(display_name), memos(body, updated_at, memo_values(value_id, life_values(name))), attachments(id, kind, storage_path, caption, style)').eq('id', id).limit(1));
@@ -419,7 +435,7 @@ const API = (() => {
   return {
     walletAccounts, deleteWallet, makeShare, shares, turnOffShare, walletIds, getShare, SHARED_PICTURES, setPhoto, addAttachment, removeAttachment,
     MCP_URL, client, session, onAuthChange, signInWithApple, finishAppleRedirect, signOut, appleCodeForDeletion, deleteAccount,
-    unexamined, suggestions, themeCounts, transactionCount, month, latestMonth, atSetting, transaction, stories,
+    unexamined, suggestions, themeCounts, transactionCount, month, latestMonth, firstMonth, memoMonths, everyStory, atSetting, transaction, stories,
     values, addValue, settingPlaces, copyUrls, setSkipped, renameValue, deleteValue, settingNames, renameSetting, saveMemo, importAppleCard, importExport, GROUNDS, ground, setGround,
   };
 })();

@@ -405,7 +405,7 @@ a.row:hover .row-title { text-decoration: underline; }
 .strip-legend li { display: flex; align-items: center; gap: 6px; }
 .strip-legend i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-3); }
-.filters select { font: inherit; font-size: var(--type-caption-size); padding: var(--space-1) var(--space-2); border-radius: var(--radius-card); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.filters select { min-height: 44px; font: inherit; font-size: var(--type-caption-size); padding: var(--space-1) var(--space-2); border-radius: var(--radius-card); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
 .filter-check { font-size: var(--type-caption-size); color: var(--color-text-muted); display: flex; gap: var(--space-1); align-items: center; }
 .suggestions { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
 /* D7 (Ben, 2026-11-23): an invitation to write, not another row. The question
@@ -448,7 +448,9 @@ a.row:hover .row-title { text-decoration: underline; }
   display: inline-flex; align-items: center; gap: var(--space-1); background: none; border: 0;
   color: var(--color-primary); cursor: pointer; padding: var(--space-2); border-radius: var(--radius-control);
 }
+.icon-btn, .back-btn { min-height: 44px; min-width: 44px; justify-content: center; }
 .icon-btn:hover, .back-btn:hover { background: var(--color-surface); }
+.icon-btn:disabled { opacity: .35; cursor: default; background: none; }
 .back-btn { margin: 0 0 var(--space-2) calc(-1 * var(--space-2)); }
 
 /* ---- Transaction ---- */
@@ -483,7 +485,7 @@ a.row:hover .row-title { text-decoration: underline; }
    their theme's hue with the memo as headline; waiting events are quiet. */
 .thread { position: relative; padding-left: 28px; }
 .thread::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--color-border); }
-.trow { position: relative; display: flex; gap: var(--space-2); align-items: baseline; color: inherit; text-decoration: none; padding: var(--space-2) 0; }
+.trow { min-height: 44px; position: relative; display: flex; gap: var(--space-2); align-items: baseline; color: inherit; text-decoration: none; padding: var(--space-2) 0; }
 .trow-mark { position: absolute; left: -26px; top: calc(var(--space-2) + 6px); width: 10px; height: 10px; border-radius: 50%; background: var(--color-background); border: 2px solid var(--color-border); box-sizing: border-box; }
 .trow.is-written .trow-mark { width: 14px; height: 14px; left: -28px; background: var(--mark); border-color: var(--mark); }
 .trow.is-waiting { font-size: var(--type-caption-size); color: var(--color-text-muted); }
@@ -506,7 +508,7 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 .category-money strong { font-weight: var(--type-body-strong-weight); }
 .skipped { margin-top: var(--space-4); color: var(--color-text-muted); }
 .skipped summary { cursor: pointer; font-size: var(--type-caption-size); padding: var(--space-2) 0; }
-.btn-small { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: var(--type-caption-size); }
+.btn-small { min-height: 44px; min-width: 44px; padding: var(--space-1) var(--space-3); font-size: var(--type-caption-size); }
 .btn-full { width: 100%; }
 .actions { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); flex-wrap: wrap; }
 
@@ -542,7 +544,7 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 .story-head .section-heading { margin: var(--space-4) 0 0; }
 .story { list-style: none; margin-top: var(--space-4); }
 .story-entry { padding: var(--space-4) 0; border-top: 1px solid var(--color-border); }
-.story-meta { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--type-caption-size); color: var(--color-text-muted); text-decoration: none; }
+.story-meta { min-height: 44px; align-items: center; display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--type-caption-size); color: var(--color-text-muted); text-decoration: none; }
 .story-entry .story-meta { margin-top: var(--space-3); }
 .story-text { margin: var(--space-2) 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--type-body-size); line-height: 1.6; }
 
@@ -747,3 +749,23 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 .memo-photo figcaption { margin-top: var(--space-2); font-size: var(--type-caption-size); color: var(--color-text-muted); }
 .memo-photo-tool { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .memo-photo-tool select { font: inherit; }
+
+/* DESIGN M2 and the 44px touch floor: rows, summaries, fields, and lone links. */
+.theme-row, .field-input, .filter-check, .share-opts label, .kind { min-height: 44px; }
+summary { min-height: 44px; align-content: center; }
+.txn-head [data-setting] { display: inline-block; padding: 14px 8px; margin: -14px -8px; }
+.legal a { display: inline-block; padding: 12px 0; }
+
+/* The one question before what can't be undone (DESIGN Q). */
+.ask { margin: auto; width: min(360px, calc(100% - 2 * var(--space-4))); padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); }
+.ask::backdrop { background: rgb(0 0 0 / .45); }
+.ask .section-heading { margin-top: 0; }
+.ask .actions { justify-content: flex-end; }
+h1[tabindex="-1"]:focus { outline: none; }
+.theme-item { flex-wrap: wrap; }
+.row-error { width: 100%; color: var(--color-error); }
+.row-error:empty { margin: 0; }
+.unsent { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-2); font-size: var(--type-caption-size); color: var(--color-text); }
+.unsent:empty { margin: 0; }
+.memo-banner { margin: 0 var(--space-4) var(--space-2); justify-content: flex-start; }
+.memo-banner span { flex: 1; }

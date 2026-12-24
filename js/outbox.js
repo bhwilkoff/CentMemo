@@ -40,11 +40,11 @@
       /** What is written is what the server already has: nothing to send. */
       forget(who, id) { remove(name(who, id)); remove(PREFIX + id); },
       count(who) { return mine(who).length; },
-      /** Sends what it can; `save(id, draft)` throws when it can't. */
-      async sendAll(who, save) {
+      /** Sends what it can; `save(id, draft)` throws when it can't. `skip(id)` leaves one for later. */
+      async sendAll(who, save, skip) {
         for (const k of mine(who)) {
           const d = get(k);
-          if (!d) continue;
+          if (!d || (skip && skip(idOf(who, k)))) continue;
           try { await save(idOf(who, k), d); } catch (err) { if (refused(err)) continue; return; }
           if (raw(k) === JSON.stringify(d)) remove(k);
         }

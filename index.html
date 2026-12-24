@@ -32,7 +32,7 @@
   <link rel="canonical" href="https://centmemo.com/">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/fonts.css?v=20261209a">
-  <link rel="stylesheet" href="css/styles.css?v=20261223c">
+  <link rel="stylesheet" href="css/styles.css?v=20261224a">
   <link rel="stylesheet" href="css/story-page.css?v=20261127a">
   <script>try{var g=localStorage.getItem("cm_ground");if(g)document.documentElement.setAttribute("data-ground",g)}catch(e){}</script>
 </head>
@@ -49,6 +49,9 @@
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M7 7.5A5 5 0 0 0 7 17h10m3.5-1.5A4 4 0 0 0 17.5 10 6 6 0 0 0 10 6.3M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <!-- SIGNED OUT: what CentMemo is, and the way in -->
@@ -73,7 +76,7 @@
       <nav class="tabs tabs-top" aria-label="Main"></nav>
     </header>
 
-    <div id="offline-banner" class="banner banner-warning" hidden role="status">You're offline. Nothing can be saved until you're back.</div>
+    <div id="offline-banner" class="banner banner-warning" hidden role="status">You're offline. Memos you write are kept in this browser and sent when you're back.</div>
 
     <main id="main-content" tabindex="-1">
       <section id="view-unexamined" class="view" aria-labelledby="h-unexamined" hidden>
@@ -130,6 +133,8 @@
       </section>
     </main>
 
+    <div id="memo-banner" class="banner banner-error memo-banner" role="alert" hidden></div>
+
     <nav class="tabs tabs-bottom" aria-label="Main"></nav>
   </div>
 
@@ -140,9 +145,9 @@
   <script src="js/money/memo-text.js?v=20261126a"></script>
   <script src="js/money/share-card.js?v=20261124g"></script>
   <script src="js/money/story-page.js?v=20261127a"></script>
-  <script src="js/outbox.js?v=20261223b"></script>
+  <script src="js/outbox.js?v=20261224a"></script>
   <script src="js/attach.js?v=20261223a"></script>
-  <script src="js/api.js?v=20261223f"></script>
-  <script src="js/app.js?v=20261223f"></script>
+  <script src="js/api.js?v=20261224a"></script>
+  <script src="js/app.js?v=20261224b"></script>
 </body>
 </html>
