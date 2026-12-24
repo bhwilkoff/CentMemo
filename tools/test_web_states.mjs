@@ -712,8 +712,9 @@ console.log('reviewer sign-in (Decision 063): a real authorization, approved by 
   await cdp('Page.navigate', { url: 'about:blank' });
   await cdp('Page.navigate', { url: SITE + 'oauth/consent/?authorization_id=' + authId });
   await waitFor('document.readyState === "complete"');
-  await evaluate('localStorage.clear(); sessionStorage.clear(); location.reload(); true');
-  await waitFor('!document.querySelector("[data-state=signed-out]").hidden');
+  await evaluate('localStorage.clear(); sessionStorage.clear(); window.__old = true; location.reload(); true');
+  // The reloaded page, not the one being replaced: a press on that one is lost with it.
+  await waitFor('!window.__old && document.readyState === "complete" && !document.querySelector("[data-state=signed-out]").hidden');
   // Control: another account is turned back to Apple.
   await evaluate(`document.querySelector("details.reviewer").open = true; document.getElementById("rv-email").value = ${JSON.stringify(users.stranger.email)}; document.getElementById("rv-password").value = "x"; document.querySelector("[data-reviewer] button").click(); true`);
   ok(await waitFor('/Please use Sign in with Apple/.test(document.querySelector("[data-sent]").textContent)'), 'any other email is refused with a pointer to Apple');
