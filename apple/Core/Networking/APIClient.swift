@@ -237,7 +237,7 @@ final class APIClient {
         if path.hasPrefix("rest/v1"), method != "GET", ProcessInfo.processInfo.environment["APP_FAIL_NETWORK"] == "writes" {
             throw URLError(.notConnectedToInternet)
         }
-        if path.hasPrefix("rest/v1") || refreshing, let fail = ProcessInfo.processInfo.environment["APP_FAIL_NETWORK"], fail != "writes" {
+        if path.hasPrefix("rest/v1") || refreshing, let fail = ProcessInfo.processInfo.environment["APP_FAIL_NETWORK"], fail != "writes", fail != "drawings" {
             throw URLError(fail == "offline" ? .notConnectedToInternet : .cannotConnectToHost)
         }
         #endif
@@ -402,6 +402,25 @@ final class APIClient {
         return rows.first?["txn_date"].map { String($0.prefix(7)) }
     }
 
+    func firstMonth() async throws -> String? {
+        let rows: [[String: String]] = try await rest("transactions", [.init(name: "select", value: "txn_date"),
+                                                                      .init(name: "order", value: "txn_date.asc"),
+                                                                      .init(name: "limit", value: "1")])
+        return rows.first?["txn_date"].map { String($0.prefix(7)) }
+    }
+
+    /// The first and latest months that hold a memo, or nil when none does.
+    func memoMonths() async throws -> (first: String, last: String)? {
+        struct Row: Decodable { let txn_date: String }
+        func end(_ order: String) async throws -> String? {
+            let rows: [Row] = try await rest("transactions", [.init(name: "select", value: "txn_date,memos!inner(transaction_id)"),
+                                                              .init(name: "order", value: "txn_date.\(order)"), .init(name: "limit", value: "1")])
+            return rows.first.map { String($0.txn_date.prefix(7)) }
+        }
+        guard let first = try await end("asc"), let last = try await end("desc") else { return nil }
+        return (first, last)
+    }
+
     func month(_ ym: String) async throws -> [LedgerEntry] {
         try await named { try await rest("transactions", [.init(name: "select", value: Self.txnColumns + ",memos(body,memo_values(value_id,life_values(name)))"),
                                         .init(name: "txn_date", value: "gte.\(ym)-01"),
@@ -429,12 +448,22 @@ final class APIClient {
         return try await named { rows }.first
     }
 
-    enum StoryScope: Hashable { case month(String), value(String) }
+    enum StoryScope: Hashable { case every, month(String), value(String) }
+    /// Every memo comes this many at a time.
+    static let storyPage = 100
 
-    func stories(_ scope: StoryScope) async throws -> [LedgerEntry] {
+    /// `limit` and `offset` page through `.every`; a month or a theme comes whole.
+    func stories(_ scope: StoryScope, offset: Int = 0, limit: Int = APIClient.storyPage) async throws -> [LedgerEntry] {
         var q: [URLQueryItem] = [.init(name: "select", value: Self.txnColumns + ",memos!inner(body,memo_values(value_id,life_values(name)))"),
-                                 .init(name: "order", value: "txn_date.asc"), .init(name: "limit", value: "1000")]
+                                 .init(name: "order", value: "txn_date.asc,id.asc")]
+        if case .every = scope {
+            q += [.init(name: "offset", value: String(offset)), .init(name: "limit", value: String(limit))]
+        } else {
+            q.append(.init(name: "limit", value: "1000"))
+        }
         switch scope {
+        case .every:
+            break
         case .month(let ym):
             q += [.init(name: "txn_date", value: "gte.\(ym)-01"), .init(name: "txn_date", value: "lte.\(LedgerDate.lastDay(ym))")]
         case .value(let valueID):
@@ -764,6 +793,12 @@ final class APIClient {
         if upsert { req.setValue("true", forHTTPHeaderField: "x-upsert") }
         if let cache { req.setValue(cache, forHTTPHeaderField: "cache-control") }
         req.httpBody = body
+        #if DEBUG
+        // DEBUG door APP_FAIL_NETWORK=drawings: a drawing's strokes can't be read (InkUITests).
+        if method == "GET", path.hasSuffix(".drawing"), ProcessInfo.processInfo.environment["APP_FAIL_NETWORK"] == "drawings" {
+            throw URLError(.notConnectedToInternet)
+        }
+        #endif
         let (data, response) = try await web.data(for: req)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else { throw APIError.server(Self.message(from: data, code: code)) }

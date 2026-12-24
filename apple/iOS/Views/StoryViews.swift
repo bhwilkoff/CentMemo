@@ -17,6 +17,9 @@ struct ThemeShareItem: Identifiable { let name: String; var id: String { name } 
     var showsItsOwn: Bool { scope != nil && loaded == scope }
     var loading = true
     var error: String?
+    /// Every memo: whether another page is waiting.
+    var hasMore = false
+    var loadingMore = false
 
     var themeID: String? { if case .value(let id) = scope { id } else { nil } }
     var themeName: String? { themeID.flatMap { id in values.first { $0.id == id }?.name } }
@@ -25,7 +28,11 @@ struct ThemeShareItem: Identifiable { let name: String; var id: String { name } 
     var title: String {
         if let themeName { return themeName }
         if case .month(let m) = scope { return LedgerDate.monthName(m) }
-        return "Story"
+        return scope == .every ? "Every memo" : "Story"
+    }
+    /// How many memos, once every one of them is here.
+    var countLine: String? {
+        entries.isEmpty || hasMore ? nil : "\(entries.count) \(entries.count == 1 ? "memo" : "memos")"
     }
     func addStarter(_ s: Themes.Starter, _ session: SessionStore) async {
         do {
@@ -35,7 +42,7 @@ struct ThemeShareItem: Identifiable { let name: String; var id: String { name } 
             Haptic.success()
         } catch { self.error = session.handle(error) }
     }
-    func everyMemo() { scope = .month(months.first ?? LedgerDate.thisMonth) }
+    func everyMemo() { scope = .every }
 
     func load(_ session: SessionStore) async {
         loading = true
@@ -51,16 +58,52 @@ struct ThemeShareItem: Identifiable { let name: String; var id: String { name } 
         async let newest = APIClient.shared.latestMonth()
         async let themes = APIClient.shared.values()
         async let counted = try? APIClient.shared.themeCounts()
+        async let memoSpan = try? APIClient.shared.memoMonths()
         let latest = try await newest ?? LedgerDate.thisMonth
-        months = (0..<24).map { LedgerDate.step(latest, by: -$0) }
+        // Every month from the first memo to the latest one, so none is out of reach.
+        var listed: [String] = []
+        if let span = await memoSpan {
+            var m = span.last
+            while m >= span.first { listed.append(m); m = LedgerDate.step(m, by: -1) }
+        }
         values = try await themes
         counts = await counted ?? [:]
         if scope == nil { scope = .month(latest) }
+        if case .month(let m) = scope, !listed.contains(m) { listed = (listed + [m]).sorted(by: >) }
+        months = listed
         let asked = scope!
-        let found = try await APIClient.shared.stories(asked)
+        // A reload keeps as many pages as the person had opened.
+        let limit = max(APIClient.storyPage, loaded == asked ? entries.count : 0)
+        let found = try await APIClient.shared.stories(asked, limit: limit)
         guard asked == scope else { return }
         entries = found
+        hasMore = asked == .every && found.count == limit
         loaded = asked
+    }
+
+    func loadMore(_ session: SessionStore) async {
+        guard scope == .every, showsItsOwn, !loadingMore else { return }
+        loadingMore = true
+        defer { loadingMore = false }
+        do {
+            let next = try await APIClient.shared.stories(.every, offset: entries.count)
+            guard scope == .every else { return }
+            entries += next
+            hasMore = next.count == APIClient.storyPage
+        } catch { self.error = session.handle(error) }
+    }
+}
+
+/// The next page of Every memo.
+struct MoreMemos: View {
+    let model: StoryModel
+    @Environment(SessionStore.self) private var session
+    var body: some View {
+        if model.scope == .every && model.showsItsOwn && model.hasMore {
+            Button(model.loadingMore ? "Loading…" : "Show more") { Task { await model.loadMore(session) } }
+                .disabled(model.loadingMore)
+                .accessibilityIdentifier("story-more")
+        }
     }
 }
 
@@ -91,6 +134,7 @@ struct StoryView: View {
                             .listRowBackground(RoundedRectangle(cornerRadius: Radius.card).fill(Color.brandSurface).padding(.vertical, 4).padding(.horizontal, PaneEdges.box))
                             .listRowInsets(EdgeInsets(top: Spacing.s3, leading: PaneEdges.box * 2, bottom: Spacing.s3, trailing: PaneEdges.box * 2))
                     }
+                    MoreMemos(model: model).onGround().columnRowInsets()
                 }
                 .listStyle(.plain)
             }
@@ -172,6 +216,7 @@ struct StoryShelf: View {
         Section {
             if model.themeID == nil {
                 Picker("Month", selection: Binding(get: { model.scope ?? .month(LedgerDate.thisMonth) }, set: { model.scope = $0 })) {
+                    Text("Every memo").tag(APIClient.StoryScope.every)
                     ForEach(model.months, id: \.self) { Text(LedgerDate.monthName($0)).tag(APIClient.StoryScope.month($0)) }
                 }
                 .columnRowInsets()
@@ -180,8 +225,8 @@ struct StoryShelf: View {
                     .accessibilityIdentifier("every-memo")
                     .columnRowInsets()
             }
-            if !model.entries.isEmpty {
-                Text("\(model.entries.count) \(model.entries.count == 1 ? "memo" : "memos")")
+            if let count = model.countLine {
+                Text(count)
                     .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                     .columnRowInsets()
             }
@@ -232,6 +277,7 @@ struct StoryReading: View {
                 ForEach(model.entries) { e in
                     EntryLink(id: e.id) { page(e) }.buttonStyle(.plain)
                 }
+                MoreMemos(model: model)
             }
             .frame(maxWidth: Room.measure, alignment: .leading)
             .padding(.horizontal, PaneEdges.pane)

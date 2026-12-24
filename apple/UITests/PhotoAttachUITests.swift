@@ -58,6 +58,13 @@ final class PhotoAttachUITests: DeviceTestCase {
         let remove = app.buttons["Remove from this memo"]
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "context menu offers removal")
         remove.tap()
+        let keepIt = app.alerts.buttons["Keep it"]
+        XCTAssertTrue(keepIt.waitForExistence(timeout: 5), "removing asks first")
+        keepIt.tap()
+        XCTAssertTrue(tile.exists, "Keep it keeps the photo")
+        tile.press(forDuration: 1.2)
+        remove.tap()
+        app.alerts.buttons["Remove"].tap()
         XCTAssertTrue(tile.waitForNonExistence(timeout: 10), "the attachment is gone")
     }
 }
