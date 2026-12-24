@@ -259,10 +259,7 @@ struct EntryDetailView: View {
                        caption: { a in captionText = a.caption ?? ""; captioning = a },
                        more: { a in AnyView(Group {
                            if let path = a.storagePath {
-                               // A photo added on centmemo.com is only its copy: "Remove from this memo" is the way.
-                               if a.deviceRef != nil {
-                                   Button("Remove the copy in CentMemo", systemImage: "minus.circle") { Task { await dropCopy(a, path) } }
-                               }
+                               Button("Remove the copy in CentMemo", systemImage: "minus.circle") { Task { await dropCopy(a, path) } }
                            } else {
                                Button("Keep a copy in CentMemo", systemImage: "square.and.arrow.up") { Task { await keepCopy(a) } }
                            }

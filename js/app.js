@@ -77,7 +77,8 @@
     const d = new Date(Date.UTC(y, m - 1 + n, 1));
     return d.toISOString().slice(0, 7);
   }
-  const thisMonth = () => new Date().toISOString().slice(0, 7);
+  // The person's own month, not UTC's: a December 31 evening in Denver is still December.
+  const thisMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   // D8: a Setting's key is its cleaned name; the person's rename, when there is one, is what shows.
   let NAMES = {};
   const placeKey = (t) => CentMoney.cleanMerchant(t.merchant || t.description) || 'Unknown';
@@ -151,16 +152,12 @@
   }
 
   /* ---- Rows ---- */
-  function txnRow(t, opts) {
-    const memo = t.memos && (Array.isArray(t.memos) ? t.memos[0] : t.memos);
-    // DESIGN C3.1: in the Ledger, a purchase still waiting for a memo is highlighted.
-    const waiting = opts && opts.memo && !memo && t.amount_minor < 0 && t.status !== 'rejected';
-    return h('a', { class: 'row' + (waiting ? ' is-unexamined' : ''), href: '#/t/' + t.id },
+  function txnRow(t) {
+    return h('a', { class: 'row', href: '#/t/' + t.id },
       tile(t),
       h('span', { class: 'row-main' },
         h('span', { class: 'row-title' }, merchantOf(t)),
-        h('span', { class: 'row-sub' }, [rowDate(t.txn_date), catOf(t), t.status === 'pending' ? 'Pending' : null].filter(Boolean).join(' · ')),
-        opts && opts.memo && memo ? h('span', { class: 'row-memo' }, CentMemoText.plain(memo.body)) : null),
+        h('span', { class: 'row-sub' }, [rowDate(t.txn_date), catOf(t), t.status === 'pending' ? 'Pending' : null].filter(Boolean).join(' · '))),
       h('span', { class: 'row-amount' + (t.amount_minor > 0 ? ' is-credit' : '') }, money(t.amount_minor, t.currency)));
   }
 
@@ -230,7 +227,7 @@
       if (!rows.length) {
         const any = await API.transactionCount();
         return any
-          ? empty(body, 'Every purchase has a memo.')
+          ? empty(body, 'Nothing is waiting for a memo.')
           : empty(body, 'Nothing in your Narrative yet.', h('a', { class: 'btn btn-primary', href: '#/import' }, 'Import a CSV'));
       }
       // D7: one invitation at a time, "Another" for the next of up to three; no
@@ -329,10 +326,19 @@
 
   function narrativeFilters(rows) {
     const thread = h('div', { class: 'thread' });
-    const draw = () => fill(thread, ...narrativeFilter(rows).map(threadRow));
+    const draw = () => {
+      const shown = narrativeFilter(rows);
+      const narrowed = filter.theme || filter.show !== 'all' || filter.category;
+      fill(thread, shown.length || !narrowed ? shown.map(threadRow) : h('div', { class: 'state state-empty' },
+        h('p', {}, 'Nothing matches this filter.'),
+        h('button', { type: 'button', class: 'btn btn-small', onclick: () => {
+          filter.show = 'all'; filter.theme = ''; filter.category = ''; show.value = 'all'; theme.value = ''; draw();
+        } }, 'Show all')));
+    };
     const show = h('select', { id: 'filter-show', 'aria-label': 'Show' },
       ['all', 'written', 'unwritten'].map((v) => h('option', { value: v, selected: filter.show === v }, v[0].toUpperCase() + v.slice(1))));
-    const names = [...new Set(rows.flatMap(themesOf))].sort();
+    // A theme still chosen stays listed, so the menu never reads "Every theme" while it filters.
+    const names = [...new Set(rows.flatMap(themesOf).concat(filter.theme || []))].sort();
     const theme = h('select', { id: 'filter-theme', 'aria-label': 'Theme' },
       h('option', { value: '' }, 'Every theme'), names.map((n) => h('option', { value: n, selected: filter.theme === n }, n)));
     const quiet = rows.filter((t) => !t.skipped_at && isQuietDetail(t)).length;
@@ -356,7 +362,7 @@
       return h('a', { class: 'trow is-waiting', href: '#/t/' + t.id },
         h('span', { class: 'trow-mark', 'aria-hidden': 'true' }),
         h('span', { class: 'trow-meta' }, meta),
-        h('span', { class: 'row-amount' + (t.amount_minor > 0 ? ' is-credit' : '') }, money(t.amount_minor, t.currency)));
+        h('span', { class: 'row-amount' + (t.amount_minor > 0 ? ' is-credit' : CentMoney.isSpending(t) ? ' is-unexamined' : '') }, money(t.amount_minor, t.currency)));
     }
     const theme = ((memo.memo_values || [])[0] || {}).life_values;
     const hue = theme ? themeHue(theme.name) : 'var(--color-primary)';
@@ -382,14 +388,15 @@
       const rows = await API.month(ym);
       if (!rows.length) return empty(body, 'Nothing recorded in ' + monthName(ym) + '.');
       const live = rows.filter((t) => t.status !== 'rejected');
-      const spent = live.filter((t) => t.amount_minor < 0).reduce((a, t) => a - t.amount_minor, 0);
-      const received = live.filter((t) => t.amount_minor > 0).reduce((a, t) => a + t.amount_minor, 0);
+      const sum = (keep) => CentMoney.byCurrency(live.filter(keep)).map((c) => money(Math.abs(c.minor), c.currency));
+      const spent = sum((t) => t.amount_minor < 0), received = sum((t) => t.amount_minor > 0);
+      const amounts = (list) => h('dd', {}, list.length ? list.map((x) => h('span', { class: 'total' }, x)) : money(0));
       const written = rows.filter((t) => t.memos && (Array.isArray(t.memos) ? t.memos.length : t.memos)).length;
       const story = narrativeFilters(rows);
       fill(body, split([
         h('dl', { class: 'totals' },
-          h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, money(spent))),
-          h('div', {}, h('dt', {}, 'Paid or credited'), h('dd', {}, money(received))),
+          h('div', {}, h('dt', {}, 'Spent'), amounts(spent)),
+          h('div', {}, h('dt', {}, 'Paid or credited'), amounts(received)),
           h('div', {}, h('dt', {}, 'Memos'), h('dd', {}, written + ' of ' + rows.length))),
         monthStrip(rows),
         categoryBox(ym, rows, story.draw),
@@ -408,34 +415,26 @@
 
   /* ---- W3 (Decision 069): a memo saves itself. What the person wrote is kept in this
      browser until the server has it, so a closed tab or a lost connection loses nothing. */
-  const UNSENT = 'centmemo-unsent-';
+  // Reading localStorage throws where the browser blocks storage; the app still opens there.
+  const outbox = CentOutbox.create((() => { try { return window.localStorage; } catch (_) { return null; } })());
   let leaveMemo = null;
-  const keepUnsent = (id, d) => { try { localStorage.setItem(UNSENT + id, JSON.stringify(d)); } catch (_) {} };
-  const readUnsent = (id) => { try { return JSON.parse(localStorage.getItem(UNSENT + id)); } catch (_) { return null; } };
-  const dropUnsent = (id, d) => {
-    try { if (localStorage.getItem(UNSENT + id) === JSON.stringify(d)) localStorage.removeItem(UNSENT + id); } catch (_) {}
+  const whoAmI = async () => { const s = await API.session(); return s && s.user ? s.user.id : null; };
+  const sendUnsent = async () => {
+    const who = await whoAmI();
+    if (who) await outbox.sendAll(who, (id, d) => API.saveMemo(id, d.body, d.ids));
   };
-  async function sendUnsent() {
-    let keys = [];
-    try { keys = Object.keys(localStorage).filter((k) => k.startsWith(UNSENT)); } catch (_) { return; }
-    for (const k of keys) {
-      const id = k.slice(UNSENT.length), d = readUnsent(id);
-      if (!d) continue;
-      try { await API.saveMemo(id, d.body, d.ids); dropUnsent(id, d); } catch (_) { return; }
-    }
-  }
 
   /* ---- One transaction: the memo is written here ---- */
   async function txnView(id) {
     const body = showView('txn', null);
     loading(body);
     try {
-      const [t, vals] = await Promise.all([API.transaction(id), API.values()]);
+      const [t, vals, who] = await Promise.all([API.transaction(id), API.values(), whoAmI()]);
       if (!t) return empty(body, 'This event isn\'t in your CentMemo.');
       const memo = t.memos && (Array.isArray(t.memos) ? t.memos[0] : t.memos);
       const chosen = new Set(memo ? (memo.memo_values || []).map((v) => v.value_id) : []);
       const area = h('textarea', { id: 'memo-body', class: 'field-input memo-input', rows: '6', maxlength: '10000' });
-      const kept = readUnsent(id);
+      const kept = outbox.read(who, id);
       area.value = kept ? kept.body : memo ? memo.body : '';
       if (kept) { chosen.clear(); kept.ids.forEach((v) => chosen.add(v)); }
       area.placeholder = 'What do you want to remember?';
@@ -539,19 +538,20 @@
       // No Save button: a pause in the writing sends it; leaving the page or the tab sends
       // it at once. An empty memo is removed only on leaving, so clearing the words to
       // start again never drops the themes on the way. Only a failure speaks.
-      let sent = { body: memo ? memo.body.trim() : '', ids: [...(memo ? (memo.memo_values || []).map((v) => v.value_id) : [])].sort() };
+      const first = { body: memo ? memo.body.trim() : '', ids: [...(memo ? (memo.memo_values || []).map((v) => v.value_id) : [])].sort() };
       const now = () => ({ body: area.value, ids: [...chosen].sort() });
       const same = (a, b) => a.body.trim() === b.body.trim() && a.ids.join() === b.ids.join();
+      const server = CentOutbox.onServer(first, same);
       let timer = null;
       async function send(leaving) {
         clearTimeout(timer);
         const d = now();
-        if (same(d, sent) || (!leaving && !d.body.trim())) return;
-        keepUnsent(id, d);
+        if (server.has(d)) return outbox.forget(who, id);
+        if (!leaving && !d.body.trim()) return;
+        outbox.keep(who, id, d);
         try {
-          await API.saveMemo(t.id, d.body, d.ids);
-          sent = { body: d.body.trim(), ids: d.ids };
-          dropUnsent(id, d);
+          await server.put(d, () => API.saveMemo(t.id, d.body, d.ids));
+          outbox.sent(who, id, d);
           status.textContent = '';
           if (leaving) return;
           // Share and Make a link read the saved memo, not the one this page opened with.
@@ -561,7 +561,9 @@
       }
       function soon() {
         clearTimeout(timer);
-        if (area.value.trim()) keepUnsent(id, now());
+        // Taken back to what the server has: the abandoned draft must not be sent later.
+        if (server.has(now())) outbox.forget(who, id);
+        else outbox.keep(who, id, now());
         timer = setTimeout(() => send(false), 1200);
       }
       area.addEventListener('input', soon);
@@ -1112,6 +1114,23 @@
       const copy = h('button', { class: 'btn btn-small' }, 'Copy');
       copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(API.MCP_URL); copy.textContent = 'Copied'; } catch (_) { copy.textContent = 'Select and copy'; } });
 
+      // Unsent memos are sent first; any that can't be are discarded only when the person says so.
+      const signOutBtn = h('button', { type: 'button', class: 'btn' }, 'Sign out');
+      signOutBtn.addEventListener('click', async () => {
+        signOutBtn.disabled = true;
+        const who = await whoAmI();
+        if (signOutBtn.dataset.confirm !== '1') {
+          await sendUnsent().catch(() => {});
+          const left = outbox.count(who);
+          if (left) {
+            signOutBtn.disabled = false; signOutBtn.dataset.confirm = '1'; signOutBtn.textContent = 'Sign out and discard';
+            delNote.textContent = (left === 1 ? '1 memo isn\u2019t' : left + ' memos aren\u2019t') + ' sent yet. Signing out discards ' + (left === 1 ? 'it.' : 'them.');
+            return;
+          }
+        }
+        outbox.clear(who);
+        await API.signOut(); showAuth();
+      });
       const del = h('button', { class: 'btn btn-danger' }, 'Delete account');
       const delNote = h('p', { class: 'caption', role: 'status' });
       del.addEventListener('click', async () => {
@@ -1122,7 +1141,9 @@
         }
         del.disabled = true; delNote.textContent = 'Deleting…';
         try {
-          const done = await API.deleteAccount(await API.appleCodeForDeletion());
+          const code = await API.appleCodeForDeletion(), who = await whoAmI();
+          const done = await API.deleteAccount(code);
+          outbox.clear(who);
           location.hash = '';
           showAuth(done && done.revoked === false && done.reason !== 'not_apple'
             ? 'Your account and everything in it is deleted. Apple still lists CentMemo under Sign in with Apple in your Apple Account settings; you can remove it there.'
@@ -1151,7 +1172,7 @@
         h('div', { class: 'inline-form' }, h('code', { class: 'code-line' }, API.MCP_URL), copy),
         h('h2', { class: 'section-heading' }, 'Account'),
         h('p', {}, session && session.user ? session.user.email : ''),
-        h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: async () => { await API.signOut(); showAuth(); } }, 'Sign out'), del),
+        h('div', { class: 'actions' }, signOutBtn, del),
         delNote,
         h('p', { class: 'caption' }, h('a', { href: 'privacy/' }, 'Privacy'), ' · ', h('a', { href: 'terms/' }, 'Terms'))]));
     } catch (err) { failed(body, err, settingsView); }

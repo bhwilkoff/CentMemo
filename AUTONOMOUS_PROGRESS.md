@@ -2795,7 +2795,7 @@ Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the ow
 - **Verified:** `tests/apple_revoke.test.mjs` (16, stand-in Apple and Supabase, a real ES256 signature); Swift Core tests incl. AccountDeletionTests; iOS and Mac builds; US English, version, and secrets checks.
 - **Not verified:** nothing deployed; Apple's real token and revoke endpoints never called; no deletion pressed on a device or the web. Needs the three Apple secrets in Supabase (whether a Sign in with Apple key exists is not known here) and the deploy in Decision 075.
 
-## 2026-12-23: photos and files added on the web (backlog item 10's web half), v1.0.48 (49)
+## 2026-12-23: photos and files added on the web (backlog item 10's web half)
 - **Found:** centmemo.com showed what the iPhone had attached but could not add anything, so a person who imports and writes on the web could not put a picture or a receipt beside a memo.
 - **Done:** "Add a photo" and "Add a file" on the purchase page, each with Remove (`js/attach.js`, `API.addAttachment`). No server change: the private bucket and its owner-only policies already allow it. iOS and Mac: a photo with no library original no longer offers "Remove the copy", which would have left an empty row. Privacy page: one sentence.
 - **Verified:** `tests/attach.test.mjs` (each seen red); `test_web_states` in headless Chrome at 375px against the live backend with the test owner (all pass, frame read).

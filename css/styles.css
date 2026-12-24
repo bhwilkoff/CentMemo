@@ -464,7 +464,7 @@ a.row:hover .row-title { text-decoration: underline; }
 /* ---- Fields and buttons ---- */
 .field-label { display: block; font-size: var(--type-caption-size); font-weight: var(--type-body-strong-weight); color: var(--color-text-muted); margin: var(--space-4) 0 var(--space-2); }
 .field-input {
-  width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border);
+  width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-text-muted);
   border-radius: var(--radius-control); background: var(--color-background); font-size: 1rem;
 }
 .field-inline { flex: 1; min-width: 0; }
@@ -506,7 +506,6 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 .category-money strong { font-weight: var(--type-body-strong-weight); }
 .skipped { margin-top: var(--space-4); color: var(--color-text-muted); }
 .skipped summary { cursor: pointer; font-size: var(--type-caption-size); padding: var(--space-2) 0; }
-.skipped .row { opacity: .65; }
 .btn-small { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: var(--type-caption-size); }
 .btn-full { width: 100%; }
 .actions { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); flex-wrap: wrap; }
@@ -514,10 +513,10 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chip {
   border: 1px solid var(--color-border); background: var(--color-background); border-radius: 999px;
-  padding: var(--space-1) var(--space-3); font-size: var(--type-caption-size); cursor: pointer;
+  padding: var(--space-1) var(--space-3); min-height: 44px; font-size: var(--type-caption-size); cursor: pointer;
 }
 .chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
-.chips-static .chip { cursor: default; background: var(--color-surface); }
+.chips-static .chip { cursor: default; min-height: 0; background: var(--color-surface); }
 
 .code-line { font-family: var(--font-mono); font-size: var(--type-caption-size); background: var(--color-surface); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); overflow-wrap: anywhere; flex: 1; min-width: 0; }
 
@@ -565,10 +564,10 @@ html[data-ground="apricot"]   { --color-yours: #FEA669; }
 html[data-ground="citron"]    { --color-yours: #C7C43F; }
 html[data-ground="pistachio"] { --color-yours: #B4C875; }
 
-/* C3.1 What still needs you: the Unexamined count sits on the person's color;
-   in the Ledger a purchase without a memo carries a highlighter stroke. */
-.yours-count { background: var(--color-yours); color: var(--color-on-yours); border-radius: 999px; padding: 0 .4em; }
-.row.is-unexamined .row-amount {
+.total { display: block; }
+
+/* C3.1 What still needs you: a purchase without a memo carries a highlighter stroke. */
+.trow.is-waiting .row-amount.is-unexamined {
   background: linear-gradient(transparent 12%, var(--color-yours) 12%, var(--color-yours) 88%, transparent 88%);
   color: var(--color-on-yours); padding: 0 .3em; border-radius: 3px;
 }
@@ -598,12 +597,6 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
   opacity: .55;
 }
 .list { border-top: 0; }
-.pencil-circle { position: relative; display: inline-block; padding: 0 .35em; }
-.pencil-circle::before {
-  content: ""; position: absolute; inset: -.18em -.12em -.12em -.12em; background: var(--color-primary);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M58 4 C 26 2, 4 14, 5 31 C 6 49, 34 57, 58 55 C 84 53, 97 42, 95 27 C 93 12, 72 3, 44 6' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M58 4 C 26 2, 4 14, 5 31 C 6 49, 34 57, 58 55 C 84 53, 97 42, 95 27 C 93 12, 72 3, 44 6' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-}
 
 /* ---- Ground picker (Settings) ---- */
 .grounds { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -709,7 +702,7 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 .share-opts label:has(input:checked) { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
 .share-opts input { accent-color: var(--color-primary); margin: 0; }
 .share-words { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.9; }
-.share-words button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: 0 2px; cursor: pointer; }
+.share-words button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: .5em 2px; min-width: 24px; cursor: pointer; }
 .share-words button[aria-pressed="true"] { border-color: var(--color-primary); }
 @media (min-width: 900px) { .share-studio { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-8); } .view:has(.split-desk) .share-panel { max-width: 1052px; margin-left: auto; margin-right: auto; } }
 .share-memo { padding: var(--space-2) 0; border-top: 1px solid var(--color-border); }
@@ -724,7 +717,7 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 
 /* W4: the memo's format bar and its styles drawn on the Story (Decision 069). */
 .format-bar { display: flex; gap: var(--space-1); margin-bottom: var(--space-1); }
-.fmt { min-width: 2.5rem; min-height: 2.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: transparent; color: var(--color-primary); font: inherit; cursor: pointer; }
+.fmt { min-width: 44px; min-height: 44px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: transparent; color: var(--color-primary); font: inherit; cursor: pointer; }
 .fmt:hover, .fmt:focus-visible { border-color: var(--color-primary); }
 .fmt-b { font-weight: 700; } .fmt-i { font-style: italic; font-family: var(--font-display); } .fmt-s { text-decoration: line-through; }
 .memo-text { white-space: normal; }

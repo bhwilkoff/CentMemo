@@ -86,6 +86,22 @@ export async function endAppleLink({ code, client, appleSub, config, fetch: f, n
   return r.ok ? { revoked: true } : { revoked: false, reason: 'revoke_' + r.status };
 }
 
+// Storage files are not removed by the database's cascade. They go here, with the service
+// role, and only after the account is gone: a refused deletion keeps every file.
+async function emptyFolder(f, base, key, bucket, folder) {
+  const headers = { authorization: 'Bearer ' + key, apikey: key, 'content-type': 'application/json' };
+  // 1,000 names a page; each pass removes what it listed, so the next starts over.
+  for (let pass = 0; pass < 100; pass++) {
+    const l = await f(base + '/storage/v1/object/list/' + bucket, { method: 'POST', headers, body: JSON.stringify({ prefix: folder, limit: 1000 }) });
+    if (!l.ok) return false;
+    const names = (await l.json()).map((o) => folder + '/' + o.name);
+    if (!names.length) return true;
+    const d = await f(base + '/storage/v1/object/' + bucket, { method: 'DELETE', headers, body: JSON.stringify({ prefixes: names }) });
+    if (!d.ok) return false;
+  }
+  return false;
+}
+
 /** POST { code?, client: 'app' | 'web' } with the person's own session. */
 export async function handleDelete(req, { env, fetch: f = fetch, now } = {}) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -96,6 +112,8 @@ export async function handleDelete(req, { env, fetch: f = fetch, now } = {}) {
   // A connector's session (it carries a client_id) never deletes, and never reaches Apple.
   if (jwtClaims(jwt).client_id) return reply(403, { message: 'Deleting an account is done by the person, in CentMemo.' });
   const apikey = env.SUPABASE_ANON_KEY;
+  // Without it the files would be left behind with no owner to delete them.
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return reply(500, { message: 'CentMemo couldn’t delete your account. Try again.' });
   const ur = await f(env.SUPABASE_URL + '/auth/v1/user', { headers: { authorization: auth, apikey } });
   if (!ur.ok) return reply(401, { message: 'Sign in to delete your account.' });
   const user = await ur.json();
@@ -115,12 +133,25 @@ export async function handleDelete(req, { env, fetch: f = fetch, now } = {}) {
     }
     if (!apple.revoked) console.log('delete-account: Apple link not ended:', apple.reason);
   }
+  // The links' codes name their public pictures, and go with the account: read them first.
+  const sr = await f(env.SUPABASE_URL + '/rest/v1/shares?select=code', { headers: { authorization: auth, apikey } });
+  if (!sr.ok) return reply(500, { message: 'CentMemo couldn’t delete your account. Try again.' });
+  const codes = (await sr.json()).map((s) => s.code);
   const d = await f(env.SUPABASE_URL + '/rest/v1/rpc/delete_my_account', {
     method: 'POST', headers: { authorization: auth, apikey, 'content-type': 'application/json' }, body: '{}',
   });
   if (!d.ok) {
     const e = await d.json().catch(() => ({}));
     return reply(d.status === 401 ? 401 : 403, { message: e.message || 'CentMemo couldn’t delete this account. Try again.' });
+  }
+  const folders = [['attachments', user.id], ...codes.map((c) => ['shared', c])];
+  for (const [bucket, folder] of folders) {
+    // The account is gone, so nobody can ask again: a passing storage error gets two more tries.
+    let done = false;
+    for (let i = 0; i < 3 && !done; i++) {
+      done = await emptyFolder(f, env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, bucket, folder).catch(() => false);
+    }
+    if (!done) console.error('delete-account: files left behind in', bucket, folder);
   }
   return reply(200, apple.revoked ? { deleted: true, revoked: true } : { deleted: true, revoked: false, reason: apple.reason });
 }

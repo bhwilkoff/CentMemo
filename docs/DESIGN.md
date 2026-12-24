@@ -36,14 +36,13 @@ need it, never to a whole screen.
 
 **C3. The bold color itself (aqua by default) and each theme's color mark
 meaning:**
-1. **What still needs you.** On the Unexamined screen, where every row is
-   waiting, only the count sits on the person's color (one mark, not fifteen).
-   In the Ledger, where examined and waiting purchases mix, a purchase
+1. **What still needs you.** The Unexamined screen shows no count and no
+   mark: every row there is waiting. In the Narrative, where examined and waiting purchases mix, a purchase
    without a memo carries a stroke of the color behind its amount, like a
    highlighter; writing the memo removes it. When everything is examined, the
    color is gone from the screen: the reward is a calm page, not a badge.
    On the light page the color is soft (about 1.8:1), so it is never the only
-   signal: the waiting row also has no memo line, and the count is ink text.
+   signal: the waiting row also has no memo line.
 2. **What you value.** Each theme carries its own color (D14). On a memo and
    in the Story a theme chip shows it as a mark: a dot beside the name, and a
    stroke of the color when the theme is on. The words stay ink. (Was: chips
@@ -82,9 +81,12 @@ not typeset.
 
 ## M. Marks
 
-**M1. Drawn marks are few and mean something:** a circle around the
-Unexamined count; a faint wavy rule between rows (web) or the system divider
+**M1. Drawn marks are few and mean something:** a faint wavy rule between rows (web) or the system divider
 (iOS). No doodles for decoration.
+
+**M2. Legible and touchable on the web.** A field's outline is muted ink, not the
+hairline. A row that is still a link is never faded. A chip or format button
+is at least 44px tall to the touch.
 
 ## D. Density
 
