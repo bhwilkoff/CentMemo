@@ -1,0 +1,41 @@
+{
+ "_": "CentMemo's Pulse reading (docs/PRODUCT-PULSE.md in the template). Credentials never go in this file.",
+ "product": {
+  "name": "CentMemo",
+  "site": "https://centmemo.com",
+  "timezone": "America/Denver",
+  "repo": "bhwilkoff/CentMemo",
+  "ownerLogins": [
+   "bhwilkoff"
+  ],
+  "deployWorkflow": ""
+ },
+ "apple": {
+  "appStoreId": "6837824241",
+  "platforms": [
+   "IOS"
+  ]
+ },
+ "play": {
+  "package": "",
+  "stackMarker": ""
+ },
+ "mentions": {
+  "strict": [
+   "centmemo.com",
+   "centmemo"
+  ],
+  "loose": "cent memo",
+  "corroborate": [
+   "app store",
+   "iphone",
+   "budget",
+   "spending"
+  ],
+  "query": "centmemo"
+ },
+ "search": {
+  "site": "",
+  "pagePattern": ""
+ }
+}
