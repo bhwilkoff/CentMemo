@@ -3,8 +3,8 @@ name: Workflow health
 # The audit lives in the template: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-workflow-health.yml
 # (docs/maintaining/REUSABLE-WORKFLOWS.md in the template).
 on:
-  # schedule:
-    # - cron: '13 7 * * *'      # daily, off the hour so it does not pile onto :00
+  schedule:
+    - cron: '13 7 * * *'      # daily, off the hour so it does not pile onto :00
   workflow_dispatch:
     inputs:
       lookback_hours:
