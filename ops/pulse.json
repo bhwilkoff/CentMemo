@@ -38,7 +38,168 @@
     "severity": "SILENT",
     "workflow": "Secrets check 0m, nothing reported — cannot tell what it did"
    }
-  ]
+  ],
+  "appleDownloads": {
+   "daily": [
+    {
+     "date": "2026-11-24",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-11-25",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-11-26",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-11-27",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-11-28",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-11-29",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-11-30",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-01",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-02",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-03",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-04",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-05",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-06",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-07",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-08",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-09",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-10",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-11",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-12",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-13",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-14",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-15",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-16",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-17",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-18",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-19",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-20",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-21",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-22",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-23",
+     "units": 0,
+     "byDevice": {}
+    }
+   ],
+   "total14d": 0,
+   "total28d": 0,
+   "byDevice": {},
+   "byCountry": {},
+   "byVersion": {},
+   "perDevice": {},
+   "skippedProductTypes": {}
+  }
  },
  "github": {
   "stars": 0,
@@ -74,10 +235,9 @@
    "at": "2026-12-24T21:56:37+00:00"
   },
   "apple_downloads": {
-   "ok": false,
-   "off": true,
-   "note": "not configured: set ASC_VENDOR_NUMBER (App Store Connect -> Payments and Financial Reports) to read downloads",
-   "at": "2026-12-24T21:56:37+00:00"
+   "ok": true,
+   "note": "0 first-time download(s) over 30 day(s), 0 device type(s)",
+   "at": "2026-12-25T14:11:00+00:00"
   },
   "play_stores": {
    "ok": false,
@@ -113,25 +273,25 @@
    "ok": false,
    "off": true,
    "note": "not configured: set play.package in ops/pulse.config.json",
-   "at": "2026-12-24T21:56:37+00:00"
+   "at": "2026-12-25T14:11:00+00:00"
   },
   "play_daily_exports": {
    "ok": false,
    "off": true,
    "note": "not configured: set play.package in ops/pulse.config.json",
-   "at": "2026-12-24T21:56:37+00:00"
+   "at": "2026-12-25T14:11:00+00:00"
   },
   "play_rating": {
    "ok": false,
    "off": true,
    "note": "not configured: set play.package in ops/pulse.config.json",
-   "at": "2026-12-24T21:56:37+00:00"
+   "at": "2026-12-25T14:11:00+00:00"
   },
   "play_acquisition": {
    "ok": false,
    "off": true,
    "note": "not configured: set play.package in ops/pulse.config.json",
-   "at": "2026-12-24T21:56:37+00:00"
+   "at": "2026-12-25T14:11:00+00:00"
   },
   "amazon_vitals": {
    "ok": false,
@@ -293,9 +453,26 @@
    "pagesIndexed": null,
    "searchClicks28d": null,
    "urgent": 0
+  },
+  {
+   "date": "2026-12-25",
+   "appleRating": null,
+   "appleRatings": null,
+   "playRating": null,
+   "playRatings": null,
+   "reviews": 0,
+   "mentions": 0,
+   "posts": null,
+   "likes": null,
+   "followers": null,
+   "stars": 0,
+   "views14d": null,
+   "pagesIndexed": null,
+   "searchClicks28d": null,
+   "urgent": 0
   }
  ],
- "generatedAt": "2026-12-24T21:56:51+00:00",
+ "generatedAt": "2026-12-25T14:11:00+00:00",
  "app": {
   "name": "CentMemo",
   "site": "https://centmemo.com",
