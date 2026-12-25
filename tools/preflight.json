@@ -3,7 +3,7 @@
     {
       "name": "No secrets",
       "workflow": "secrets-check.yml",
-      "run": "python3 tools/test_no_secrets.py"
+      "run": "python3 tools/test_no_secrets.py && python3 tools/test_secrets_sh.py"
     },
     {
       "name": "Press page",
