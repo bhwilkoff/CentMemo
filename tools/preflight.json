@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "name": "No secrets",
+      "workflow": "secrets-check.yml",
+      "run": "python3 tools/test_no_secrets.py"
+    },
+    {
+      "name": "Press page",
+      "workflow": "press.yml",
+      "run": "python3 tools/test_press_page.py"
+    },
+    {
+      "name": "Money, connector, privacy, and account deletion",
+      "workflow": "checks.yml",
+      "needs": [
+        "node"
+      ],
+      "run": "node --test tests/*.test.mjs"
+    },
+    {
+      "name": "Tokens, colors, words, version, and identity",
+      "workflow": "checks.yml",
+      "needs": [
+        "node"
+      ],
+      "run": "node tools/test_design_tokens.mjs && node tools/test_grounds.mjs && for t in us_english asc_build_exists version_contract agent_files app_identity; do python3 tools/test_$t.py || exit 1; done"
+    },
+    {
+      "name": "Design tokens",
+      "workflow": "design-tokens.yml",
+      "needs": [
+        "node"
+      ],
+      "run": "node tools/test_design_tokens.mjs"
+    },
+    {
+      "name": "Android compiles and passes its tests",
+      "workflow": "android-build.yml",
+      "needs": [
+        "java",
+        "android-sdk"
+      ],
+      "heavy": true,
+      "minutes": 30,
+      "run": "python3 tools/test_version_contract.py && python3 tools/set_app_identity.py --check && cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest --no-daemon --max-workers=3 --quiet"
+    },
+    {
+      "name": "iPhone and Mac compile, and Swift tests pass",
+      "workflow": "apple-check.yml",
+      "needs": [
+        "mac",
+        "xcodebuild",
+        "xcodegen"
+      ],
+      "heavy": true,
+      "minutes": 40,
+      "run": "d=$(mktemp -d) && trap 'rm -rf $d' EXIT && xcodegen generate --quiet && xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS -derivedDataPath $d/mac CODE_SIGNING_ALLOWED=NO -quiet && xcodebuild build -project CentMemo.xcodeproj -scheme CentMemo -destination generic/platform=macOS -derivedDataPath $d/mac CODE_SIGNING_ALLOWED=NO -quiet && xcodebuild build-for-testing -project CentMemo.xcodeproj -scheme CentMemoUITests -destination generic/platform=iOS -derivedDataPath $d/ios CODE_SIGNING_ALLOWED=NO -quiet && python3 tools/test_ios_libraries.py $d/ios"
+    }
+  ],
+  "github_only": {}
+}
