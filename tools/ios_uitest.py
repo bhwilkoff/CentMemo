@@ -170,7 +170,9 @@ def main():
 
 
 def xcodebuild(action, udid, a, log, extra):
-    cmd = ["xcodebuild", action, "-project", str(REPO / "CentMemo.xcodeproj"),
+    # A build takes this Mac's one build slot and is sized by it.
+    how = [sys.executable, str(REPO / "tools/devlease.py"), "build", "--"] if action == "build-for-testing" else []
+    cmd = [*how, "xcodebuild", action, "-project", str(REPO / "CentMemo.xcodeproj"),
            "-scheme", SCHEME, "-destination", f"id={udid}", "-derivedDataPath", str(DERIVED),
            # The Mac is shared with other sessions; a full-width build starved it (2026-11-27).
            "-jobs", os.environ.get("XCODE_JOBS", "2"),

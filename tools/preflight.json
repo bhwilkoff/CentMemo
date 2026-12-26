@@ -55,7 +55,7 @@
       ],
       "heavy": true,
       "minutes": 40,
-      "run": "d=$(mktemp -d) && trap 'rm -rf $d' EXIT && xcodegen generate --quiet && xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS -derivedDataPath $d/mac CODE_SIGNING_ALLOWED=NO -quiet && xcodebuild build -project CentMemo.xcodeproj -scheme CentMemo -destination generic/platform=macOS -derivedDataPath $d/mac CODE_SIGNING_ALLOWED=NO -quiet && xcodebuild build-for-testing -project CentMemo.xcodeproj -scheme CentMemoUITests -destination generic/platform=iOS -derivedDataPath $d/ios CODE_SIGNING_ALLOWED=NO -quiet && python3 tools/test_ios_libraries.py $d/ios"
+      "run": "d=$(mktemp -d) && trap 'rm -rf $d' EXIT && xcodegen generate --quiet && xcodebuild test ${MAC_BUILD_JOBS:+-jobs $MAC_BUILD_JOBS} -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS -derivedDataPath $d/mac CODE_SIGNING_ALLOWED=NO -quiet && xcodebuild build ${MAC_BUILD_JOBS:+-jobs $MAC_BUILD_JOBS} -project CentMemo.xcodeproj -scheme CentMemo -destination generic/platform=macOS -derivedDataPath $d/mac CODE_SIGNING_ALLOWED=NO -quiet && xcodebuild build-for-testing ${MAC_BUILD_JOBS:+-jobs $MAC_BUILD_JOBS} -project CentMemo.xcodeproj -scheme CentMemoUITests -destination generic/platform=iOS -derivedDataPath $d/ios CODE_SIGNING_ALLOWED=NO -quiet && python3 tools/test_ios_libraries.py $d/ios"
     }
   ],
   "github_only": {}
