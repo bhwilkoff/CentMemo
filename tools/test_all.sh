@@ -31,13 +31,13 @@ else
   echo "SKIP the 6 deployed suites: ~/.centmemo/test-users.json missing"
 fi
 run "Xcode project generates" xcodegen generate -q
-run "Swift Core tests (macOS)" xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests \
-  -destination platform=macOS CODE_SIGNING_ALLOWED=NO -jobs 2 -quiet
-run "iOS app builds" xcodebuild build -project CentMemo.xcodeproj -scheme CentMemoUITests \
-  -destination 'generic/platform=iOS' -derivedDataPath build/dd-check CODE_SIGNING_ALLOWED=NO -jobs 2 -quiet
+run "Swift Core tests (macOS)" python3 tools/devlease.py build -- xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests \
+  -destination platform=macOS CODE_SIGNING_ALLOWED=NO -quiet
+run "iOS app builds" python3 tools/devlease.py build -- xcodebuild build -project CentMemo.xcodeproj -scheme CentMemoUITests \
+  -destination 'generic/platform=iOS' -derivedDataPath build/dd-check CODE_SIGNING_ALLOWED=NO -quiet
 run "the iPhone app can start on iOS 18" python3 tools/test_ios_libraries.py build/dd-check
-run "Mac app builds" xcodebuild build -project CentMemo.xcodeproj -scheme CentMemo \
-  -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO -jobs 2 -quiet
+run "Mac app builds" python3 tools/devlease.py build -- xcodebuild build -project CentMemo.xcodeproj -scheme CentMemo \
+  -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO -quiet
 if [ $fail -ne 0 ]; then echo "SOME CHECKS FAILED"
 elif [ $skipped -ne 0 ]; then echo "PASS with $skipped skipped"
 else echo "ALL PASS"; fi
