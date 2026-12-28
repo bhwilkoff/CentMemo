@@ -107,7 +107,7 @@ jobs:
     # One after another, the tap tests took 48 minutes on an iPhone. In shares, about 25.
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 3
       matrix:
         name: [iPhone, iPad]
         part: ['1/2', '2/2', looks]

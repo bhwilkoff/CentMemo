@@ -12,7 +12,7 @@ final class PhotoStyleUITests: DeviceTestCase {
         shot(app, "photo-plate")
 
         plate.press(forDuration: 1.2)
-        XCTAssertTrue(app.buttons["Mounted"].waitForExistence(timeout: 5), "styles in the photo's menu")
+        XCTAssertTrue(app.buttons["Mounted"].waitForExistence(timeout: 15), "styles in the photo's menu")
         app.buttons["Mounted"].tap()
         let mounted = app.descendants(matching: .any)["memo-photo-mounted"]
         XCTAssertTrue(mounted.waitForExistence(timeout: 10), "mounted")

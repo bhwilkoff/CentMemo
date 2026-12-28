@@ -49,14 +49,16 @@ struct UnexaminedView: View {
                                 // the card as well"). An overlay, not a child, so it never opens the event.
                                 .overlay(alignment: .topTrailing) {
                                     if picked.count > 1 {
-                                        Button("Another suggestion", systemImage: "arrow.clockwise") {
+                                        Button {
                                             shown += 1
                                             Haptic.selection()
+                                        } label: {
+                                            Image(systemName: "arrow.clockwise")
+                                                .frame(width: 44, height: 44).contentShape(Rectangle())
                                         }
-                                        .labelStyle(.iconOnly)
                                         .buttonStyle(.borderless)
                                         .font(TypeRamp.bodyStrong).foregroundStyle(Color.brandPrimary)
-                                        .frame(width: 44, height: 44)
+                                        .accessibilityLabel("Another suggestion")
                                         .padding(.top, Spacing.s1).padding(.trailing, Spacing.s1)
                                         .accessibilityIdentifier("suggestion-another")
                                     }

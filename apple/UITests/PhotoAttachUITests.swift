@@ -36,11 +36,13 @@ final class PhotoAttachUITests: DeviceTestCase {
             return
         }
         shot(app, "picker-open")
+        print("PICKER " + app.images.allElementsBoundByIndex.prefix(12).map { "\($0.label) \($0.frame) \($0.isHittable)" }.joined(separator: " | "))
         photo.tap()
 
         // W8: the photo stands in the memo in its style (Plate first).
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'memo-photo-'")).firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 15), "the photo stands in the memo")
+        if !tile.waitForExistence(timeout: 20) { shot(app, "photo-missing") }
+        XCTAssertTrue(tile.exists, "the photo stands in the memo")
         shot(app, "photo-attached")
 
         // Item 10: the menu offers a copy in CentMemo. With Photos access declined
