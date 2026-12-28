@@ -65,7 +65,7 @@ final class InkUITests: DeviceTestCase {
             editor.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: left.count + 2))
         }
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        sleep(4)
+        for _ in 0..<20 where Self.status(of: code) == 200 { sleep(1) }
         XCTAssertNotEqual(Self.status(of: code), 200, "removing the memo took the link's picture away")
 
         app.terminate()

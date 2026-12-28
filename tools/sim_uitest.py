@@ -10,6 +10,7 @@ are only seen on one. It runs in cloud CI only (docs/AGENT-RULES.md).
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -52,10 +53,22 @@ def main():
     ap.add_argument("--device", required=True)
     ap.add_argument("--only", action="append", default=[])
     ap.add_argument("--skip", action="append", default=[])
+    ap.add_argument("--part", help="2/3 = the second of three shares of the test classes, the largest dealt out first")
+    ap.add_argument("--again", help="run only the tests this file names (an earlier run's failed.txt)")
     ap.add_argument("--look", choices=["light", "dark", "big"], default="light")
     ap.add_argument("--no-build", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    if a.again:
+        a.only = Path(a.again).read_text().split()
+        print("[sim] once more, on their own with fresh data: " + ", ".join(a.only))
+    if a.part:
+        k, n = map(int, a.part.split("/"))
+        shares = [[0, []] for _ in range(n)]
+        for size, name in sorted(((f.read_text().count("func test"), f.stem) for f in (REPO / "apple/UITests").glob("*UITests.swift")), key=lambda x: (-x[0], x[1])):
+            least = min(shares, key=lambda x: x[0]); least[0] += size; least[1].append(name)
+        a.only = shares[k - 1][1]
+        print(f"[sim] part {a.part}: {shares[k - 1][0]} tests in " + ", ".join(a.only))
     if not os.environ.get("GITHUB_ACTIONS"):
         raise SystemExit("REFUSED: simulators run in cloud CI only (docs/AGENT-RULES.md)")
     out = Path(a.out).resolve()
@@ -84,10 +97,15 @@ def main():
     env.update({"TEST_RUNNER_" + k: v for k, v in given.items()})
     bundle = out / "result.xcresult"
     run = next((DERIVED / "Build/Products").glob("*.xctestrun"))
-    cmd = ["xcodebuild", "test-without-building", "-xctestrun", str(run), "-destination", f"id={udid}", "-resultBundlePath", str(bundle), "-parallel-testing-enabled", "NO"]
+    cmd = ["xcodebuild", "test-without-building", "-xctestrun", str(run), "-destination", f"id={udid}", "-resultBundlePath", str(bundle), "-parallel-testing-enabled", "NO",
+           "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "600", "-maximum-test-execution-time-allowance", "600"]
     cmd += [f"-only-testing:CentMemoUITests/{t}" for t in a.only] + [f"-skip-testing:CentMemoUITests/{t}" for t in a.skip]
-    with (out / "test.log").open("w") as fh:
-        subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, env=env, cwd=REPO)
+    # Each result as it comes: a run that is stopped has still said how far it got.
+    with (out / "test.log").open("w") as fh, subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, cwd=REPO) as p:
+        for ln in p.stdout:
+            fh.write(ln)
+            if ln.startswith("Test Case ") and "started" not in ln:
+                print(ln.strip(), flush=True)
     log = (out / "test.log").read_text(errors="replace")
     tests = []
     r = sh("xcrun", "xcresulttool", "get", "test-results", "tests", "--path", str(bundle), check=False)
@@ -100,6 +118,7 @@ def main():
         if ln.startswith("A11Y ") or ": error: -[" in ln:
             print(ln[-420:])
     bad = [n for n, res in tests if res == "Failed"]
+    (out / "failed.txt").write_text("\n".join(dict.fromkeys("/".join(m) for m in re.findall(r"^Test Case '-\[CentMemoUITests\.(\w+) (\w+)\]' failed", log, re.M))))
     subprocess.run(["xcrun", "simctl", "delete", udid], capture_output=True)
     print(f"[sim] {len(tests)} tests, {len(bad)} failed, {sum(res == 'Skipped' for _, res in tests)} skipped")
     if not tests:

@@ -90,7 +90,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ matrix.name }}
+          pattern: ${{ matrix.name }}-*
+          merge-multiple: true
           path: build/seen
       - run: tools/local_stack/pictures.sh build/seen "${{ matrix.name }}"
 
@@ -100,13 +101,16 @@ jobs:
 
   screens:
     needs: runner
-    name: ${{ matrix.name }}
+    name: ${{ matrix.name }} ${{ matrix.part }}
     runs-on: ${{ needs.runner.outputs.label }}
-    timeout-minutes: 75
+    timeout-minutes: 60
+    # One after another, the tap tests took 48 minutes on an iPhone. In shares, about 25.
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
+        name: [iPhone, iPad]
+        part: ['1/2', '2/2', looks]
         include:
           - name: iPhone
             device: iPhone 17 Pro Max
@@ -130,7 +134,7 @@ jobs:
           echo "PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
           xcodegen generate
       - name: The app's own Swift tests
-        if: ${{ matrix.name == 'iPhone' }}
+        if: ${{ matrix.name == 'iPhone' && matrix.part == 'looks' }}
         timeout-minutes: 15
         run: |
           mkdir -p build/sim/swift
@@ -142,27 +146,36 @@ jobs:
         if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           mkdir -p build
-          nohup node tools/local_stack/native.mjs > build/native.log 2>&1 &
+          nohup node tools/local_stack/native.mjs > build/native.log 2>&1 & echo $! > build/native.pid
           for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
           tail -5 build/native.log; [ -f build/local-native/env ]
       - name: Every tap test, in a simulator
-        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
+        if: ${{ matrix.part != 'looks' && !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
-          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --out build/sim/all
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --part "${{ matrix.part }}" --out build/sim/all && exit 0
+          [ -s build/sim/all/failed.txt ] || exit 1
+          # One failure leaves its purchase half written, and the tests after it trip on that. So what
+          # failed runs once more, with a new server. The log says both results; two failures is red.
+          kill "$(cat build/native.pid)"; sleep 3; rm -f build/local-native/env
+          nohup node tools/local_stack/native.mjs > build/native.log 2>&1 & echo $! > build/native.pid
+          for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
+          . build/local-native/env
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --no-build --again build/sim/all/failed.txt --out build/sim/again
       - name: The simulator's screens in the dark, and at the largest text
-        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
+        if: ${{ matrix.part == 'looks' && !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
-          rc=0
+          rc=0 built=
           for look in dark big; do
-            python3 tools/sim_uitest.py --device "${{ matrix.device }}" --no-build --look "$look" --only ScreensUITests --out "build/sim/$look" || rc=1
+            python3 tools/sim_uitest.py --device "${{ matrix.device }}" $built --look "$look" --only ScreensUITests --out "build/sim/$look" || rc=1
+            built=--no-build
           done
           exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.name }}
+          name: ${{ matrix.name }}-${{ strategy.job-index }}
           path: |
             build/sim/*/shots/*.png
             build/sim/*/shots/*.txt
