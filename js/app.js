@@ -1217,22 +1217,25 @@
   function importView() {
     // An earlier result or preview is not this visit's.
     fill(showView('import', 'import'));
+    paths(true);
   }
+  // How to get a file matters until there is one.
+  function paths(shown) { document.querySelector('[data-export-paths]').hidden = !shown; }
   $('import-file').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     const body = $('view-import').querySelector('[data-body]');
     if (!file) return;
-    loading(body);
+    loading(body); paths(false);
     let opened;
     try {
       const text = M.fileText(await file.arrayBuffer());
       // Cleared once read, so choosing the same file again is a new choice.
       e.target.value = '';
       opened = await M.openFile(text);
-      if (opened.kind === 'bank' && !opened.first) return empty(body, 'That file has no purchases in it.');
+      if (opened.kind === 'bank' && !opened.first) { paths(true); return empty(body, 'That file has no purchases in it.'); }
       if (Object.keys(opened.ask).length) return checkFile(body, opened, file.name);
       await previewImport(body, opened.kind, await opened.rows({}), file.name);
-    } catch (err) { e.target.value = ''; return failed(body, err); }
+    } catch (err) { e.target.value = ''; paths(true); return failed(body, err); }
   });
 
   // Decision 078: what a bank's file leaves open is asked beside its own purchases, before
@@ -1438,7 +1441,7 @@
   // Decision 077: Claude reads what came from Apple Wallet only while this is on. Nothing
   // from Wallet, or the choice withdrawn for everyone, nothing shown.
   function claudeWalletBox() {
-    const box = h('div', { id: 'claude-wallet' });
+    const box = h('div', { id: 'claude-wallet', class: 'choice' });
     (async () => {
       const [choice, held] = await Promise.all([API.claudeWallet(), API.walletAccounts()]);
       if (!choice.offered || !held.length) return;

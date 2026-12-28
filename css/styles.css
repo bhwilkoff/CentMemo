@@ -535,6 +535,8 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
   border: 1.5px dashed var(--color-border); border-radius: var(--radius-card); cursor: pointer;
   color: var(--color-primary); font-weight: var(--type-body-strong-weight); position: relative;
 }
+.file-drop span { padding: 0 var(--space-4); }
+.choice { margin-top: var(--space-4); }
 .file-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .file-drop:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 

@@ -730,6 +730,7 @@ console.log('import (stranger, through the real file input)');
     ok(await waitFor('/Check this file/.test(document.querySelector("#view-import [data-body]").innerText)'), 'a bank\'s file is checked with the person first');
     ok(await evaluate('![...document.querySelectorAll("#view-import [data-body] button")].some((b) => /^Import/.test(b.textContent))'), 'and nothing can be imported until the questions are answered');
     ok(await evaluate('[...document.querySelectorAll("#bank-order option")].map((o) => o.textContent).join("|") === "Choose|Nov 3, 2026|Mar 11, 2026"'), 'the date that reads two ways is shown both ways');
+    ok(await evaluate('document.getElementById("bank-currency").getBoundingClientRect().bottom < innerHeight'), 'every question is on the first screen');
     await shot('import-check-open');
     const set = (id, v, type) => evaluate(`(() => { const e = document.getElementById("${id}"); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("${type}")); return true; })()`);
     await set('bank-account', 'Everyday', 'input'); await set('bank-order', 'dmy', 'change'); await set('bank-currency', 'AUD', 'change');
