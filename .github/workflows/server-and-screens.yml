@@ -113,6 +113,10 @@ jobs:
           - name: iPad
             device: iPad Pro 13-inch (M5)
     steps:
+      # Read by the Mac runner too: it refuses a job that names a simulator. This stops one it missed.
+      - name: Only GitHub's Macs run a simulator
+        if: ${{ runner.environment != 'github-hosted' }}
+        run: exit 1
       - uses: actions/checkout@v5
       - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
       # sim_uitest.py loads frame_blind.py, which without its library restarts itself without end.
@@ -125,18 +129,29 @@ jobs:
           for t in xcodegen postgresql@17 postgrest; do brew list "$t" >/dev/null 2>&1 || brew install "$t"; done
           echo "PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
           xcodegen generate
+      - name: The app's own Swift tests
+        if: ${{ matrix.name == 'iPhone' }}
+        timeout-minutes: 15
+        run: |
+          mkdir -p build/sim/swift
+          xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS \
+            -derivedDataPath "$RUNNER_TEMP/dd-mac" CODE_SIGNING_ALLOWED=NO > build/sim/swift/test.log 2>&1 || rc=$?
+          grep -E "error:|✘|Test run|TEST (SUCCEEDED|FAILED)" build/sim/swift/test.log | tail -40
+          exit ${rc:-0}
       - name: Start the server
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           mkdir -p build
           nohup node tools/local_stack/native.mjs > build/native.log 2>&1 &
           for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
           tail -5 build/native.log; [ -f build/local-native/env ]
-      - name: Every tap test
+      - name: Every tap test, in a simulator
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
           python3 tools/sim_uitest.py --device "${{ matrix.device }}" --out build/sim/all
-      - name: The screens in the dark, and at the largest text
-        if: ${{ !cancelled() }}
+      - name: The simulator's screens in the dark, and at the largest text
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
           rc=0
