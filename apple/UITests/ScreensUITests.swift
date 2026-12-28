@@ -22,7 +22,7 @@ final class ScreensUITests: DeviceTestCase {
         app.terminate()
     }
 
-    private static let picks = "Biggest this month|First time here|Your busiest day|A year ago you wrote"
+    private static let picks = "A big one still waiting|First time here|A busy day|A year ago you wrote"
 
     func testUnexamined() throws { try screen("unexamined", ["APP_START_TAB": "unexamined"], Self.picks) }
     func testNarrative() throws { try screen("narrative", ["APP_START_TAB": "ledger"], "Spent|Paid or credited") }

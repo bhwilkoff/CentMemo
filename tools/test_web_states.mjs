@@ -159,7 +159,7 @@ await openAs('owner', '#/unexamined');
 ok(await waitFor('document.querySelectorAll(".row").length > 0'), 'owner sees rows on Unexamined');
 ok(!(await evaluate('!!document.querySelector(".state-empty")')), 'and no empty state');
 ok(await waitFor('document.querySelectorAll("#view-unexamined .suggestion").length > 0'), 'Unexamined suggests moments worth a memo (D7)');
-ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-reason")].every(r => /First time here|Biggest this month|Your busiest day|A year ago you wrote/.test(r.textContent))'), 'each suggestion says why it was picked');
+ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-reason")].every(r => /First time here|A big one still waiting|A busy day|A year ago you wrote/.test(r.textContent))'), 'each suggestion says why it was picked');
 ok(await evaluate('document.querySelectorAll("#view-unexamined .suggestion").length === 1'), 'one invitation at a time, not a list of cards (Ben, 2026-11-23)');
 ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-act")].every(a => /Write a memo|Read it again/.test(a.textContent))'), 'the card ends on the act of writing');
 if (await evaluate('!!document.querySelector("#view-unexamined [data-another]")')) {
@@ -671,7 +671,7 @@ console.log('import (stranger, through the real file input)');
     // A failed import keeps the preview and offers the same press again.
     await intercept(({ request, pass, fail }) => (request.method === 'GET' ? pass() : fail()));
     await clickImport();
-    ok(await waitFor('document.querySelector("#view-import .actions button")?.textContent === "Try again" && !document.querySelector("#view-import .actions button").disabled') && await evaluate('!!document.querySelector("#view-import .totals") && document.querySelectorAll("#view-import [data-body] button").length === 1 && document.getElementById("import-file").files.length === 0 && /couldn.t reach its server/.test(document.querySelector("#view-import [role=status]").textContent)'), 'a failed import keeps the totals and one Try again, and the file input is clear');
+    ok(await waitFor('document.querySelector("#view-import .actions button")?.textContent === "Try again" && !document.querySelector("#view-import .actions button").disabled') && await evaluate('!!document.querySelector("#view-import .totals") && document.querySelectorAll("#view-import [data-body] button").length === 1 && document.getElementById("import-file").files.length === 0 && /couldn.t reach its server/.test(document.querySelector("#view-import .banner-error:not([hidden])")?.textContent || "")'), 'a failed import keeps the totals and one Try again, and the file input is clear');
     await shot('import-failed');
     sent.length = 0;
     await evaluate('document.querySelector("#view-import .actions button").click(); true');
@@ -728,13 +728,13 @@ console.log('import (stranger, through the real file input)');
       await cdp('DOM.setFileInputFiles', { nodeId: q.result.nodeId, files: [path.join(ROOT, 'tests/fixtures/bank-sample.csv')] });
     }
     ok(await waitFor('/Check this file/.test(document.querySelector("#view-import [data-body]").innerText)'), 'a bank\'s file is checked with the person first');
-    ok(await evaluate('![...document.querySelectorAll("#view-import [data-body] button")].some((b) => /^Import/.test(b.textContent))'), 'and nothing can be imported until the questions are answered');
+    ok(await evaluate('[...document.querySelectorAll("#view-import [data-body] button")].every((b) => b.disabled && b.textContent === "Import 2 purchases") && /SURF SHOP/.test(document.querySelector("#view-import [data-body]").innerText)'), 'beside its own lines, and nothing can be imported until the questions are answered');
     ok(await evaluate('[...document.querySelectorAll("#bank-order option")].map((o) => o.textContent).join("|") === "Choose|Nov 3, 2026|Mar 11, 2026"'), 'the date that reads two ways is shown both ways');
     ok(await evaluate('document.getElementById("bank-currency").getBoundingClientRect().bottom < innerHeight'), 'every question is on the first screen');
     await shot('import-check-open');
     const set = (id, v, type) => evaluate(`(() => { const e = document.getElementById("${id}"); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("${type}")); return true; })()`);
     await set('bank-account', 'Everyday', 'input'); await set('bank-order', 'dmy', 'change'); await set('bank-currency', 'AUD', 'change');
-    ok(await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => b.textContent === "Import 2 purchases")`), 'answered, it shows the file\'s own purchases and Import 2 purchases');
+    ok(await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => b.textContent === "Import 2 purchases" && !b.disabled)`), 'answered, it shows the file\'s own purchases and Import 2 purchases');
     ok(await evaluate('/SURF SHOP|Surf Shop/.test(document.querySelector("#view-import [data-body]").innerText) && /AUD 18\\.50/.test(document.querySelector("#view-import [data-body]").innerText)'), 'in the currency chosen');
     await shot('import-check');
     ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'the check step never scrolls sideways');

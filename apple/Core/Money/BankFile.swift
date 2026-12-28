@@ -199,6 +199,8 @@ struct OpenedFile: Sendable {
     let askPlainIsSpent: Bool?
     var asksAccount: Bool { if case .bank = kind { true } else { false } }
     var first: BankFile.Record? { bank?.records.first }
+    /// The file's own lines, as it writes them.
+    var records: [BankFile.Record] { bank?.records ?? [] }
 
     init(_ text: String) throws {
         self.text = text

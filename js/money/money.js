@@ -359,7 +359,7 @@
     const kind = detectExport(text);
     if (kind === 'paypal' && !payPalOrder(text)) {
       const { i, col } = headerIndex(parseCsv(text), ['Date', 'Gross', 'Transaction ID']);
-      return { kind, ask: { order: cell(parseCsv(text)[i + 1], col, 'Date') }, rows: async (a) => parsePayPalCsv(text, a.order) };
+      return { kind, ask: { order: cell(parseCsv(text)[i + 1], col, 'Date') }, records: parseCsv(text).slice(i + 1).map((r) => ({ name: cell(r, col, 'Name'), date: cell(r, col, 'Date') })), rows: async (a) => parsePayPalCsv(text, a.order) };
     }
     if (kind) { const { rows } = await parseAnyExport(text); return { kind, ask: {}, rows: async () => rows }; }
     const file = readBankFile(text);
@@ -367,7 +367,7 @@
     if (!file.order) ask.order = (file.records[0] || {}).date;
     if (!file.currency) ask.currency = true;
     if (file.spending != null) ask.spending = file.spending;
-    return { kind: 'bank', ask, first: file.records[0], rows: async (a) => bankRows(file, { order: file.order, currency: file.currency, spending: file.spending, ...a }) };
+    return { kind: 'bank', ask, first: file.records[0], records: file.records, rows: async (a) => bankRows(file, { order: file.order, currency: file.currency, spending: file.spending, ...a }) };
   }
 
   // Text from a file's bytes: UTF-8, UTF-16 with its mark, or the older encoding many banks still use.

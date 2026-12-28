@@ -263,7 +263,7 @@
   // The words for each rule; human-written, Ben approves them (as SuggestionWords).
   // The question fits the purchase's moment first (Ben, 2026-11-23: State Farm
   // Insurance asked "What was the day about?"), then the rule's own question.
-  const REASONS = { first_visit: 'First time here', biggest_month: 'Biggest this month', busy_day: 'Your busiest day this month', year_ago: 'A year ago you wrote' };
+  const REASONS = { first_visit: 'First time here', biggest_month: 'A big one still waiting', busy_day: 'A busy day', year_ago: 'A year ago you wrote' };
   const PROMPTS = { first_visit: 'What brought you here?', biggest_month: 'What was it for?', busy_day: 'What was the day about?' };
   const MOMENTS = { meal: 'What was the occasion?', groceries: 'What were you making?', trip: 'Where were you headed?',
     ride: 'Where were you going?', fuel: 'Where was the drive taking you?', car: 'What did the car need?', outing: 'What did you see?',
@@ -619,7 +619,7 @@
           await API.setSkipped(t.id, skip);
           t.skipped_at = skip ? new Date().toISOString() : null;
           skipBtn.textContent = skip ? 'Bring back' : 'Skip';
-        } catch (err) { memoProblem(unreachable(err) || (skip ? 'CentMemo couldn\u2019t skip that. Try again.' : 'CentMemo couldn\u2019t bring that back. Try again.')); }
+        } catch (err) { memoProblem((skip ? 'CentMemo couldn\u2019t skip that. ' : 'CentMemo couldn\u2019t bring that back. ') + (unreachable(err) || 'Try again.')); }
         skipBtn.disabled = false;
       });
       const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Themes' });
@@ -1130,6 +1130,8 @@
   async function storyView(scope) {
     const body = showView('story', 'story');
     const controls = STORY_CONTROLS, select = controls.querySelector('select');
+    // Nothing to choose from until the months are known.
+    if (!select.options.length) controls.remove();
     loading(body);
     try {
       const vals = await API.values();
@@ -1270,10 +1272,14 @@
       field('bank-spending', (first.name || 'The first amount') + ' is', select('bank-spending', [['spent', 'Money I spent'], ['got', 'Money I got']], (ask.spending === 1) === up ? 'spent' : 'got',
         (v) => { answers.spending = (v === 'spent') === up ? 1 : -1; }));
     }
+    // The file's own first lines, as it writes them, until the answers say how to read them.
+    const waiting = h('div', {}, h('ul', { class: 'list' }, (opened.records || []).slice(0, 5).map((r) => h('li', { class: 'row row-static' },
+      h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, r.name || 'No name'), h('span', { class: 'row-sub' }, r.date))))),
+    h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', disabled: true }, 'Import ' + opened.records.length + (opened.records.length === 1 ? ' purchase' : ' purchases'))));
     let turn = 0;
     async function show() {
       const mine = ++turn;
-      if ((ask.account && !(answers.account || '').trim()) || (ask.order && !answers.order) || (ask.currency && !answers.currency)) return fill(preview);
+      if ((ask.account && !(answers.account || '').trim()) || (ask.order && !answers.order) || (ask.currency && !answers.currency)) return fill(preview, waiting);
       try {
         const rows = await opened.rows({ ...answers });
         if (mine !== turn) return;
@@ -1284,6 +1290,7 @@
       } catch (err) { if (mine === turn) fill(preview, h('p', { class: 'row-error', role: 'alert' }, err.message)); }
     }
     fill(body, h('h2', { class: 'section-heading' }, 'Check this file'), h('div', {}, fields), preview);
+    show();
   }
 
   async function previewImport(body, kind, rows, filename, bank, sample, whole) {
@@ -1293,15 +1300,15 @@
     // The same line the apps show: nothing yet matches an export's purchases to Wallet's.
     const twice = kind === 'applecard' && (await API.walletAccounts().catch(() => [])).length > 0;
     const go = h('button', { class: 'btn btn-primary' }, 'Import ' + rows.length + (rows.length === 1 ? ' purchase' : ' purchases'));
-    const status = h('p', { class: 'caption', role: 'status' });
+    const status = h('p', { class: 'caption', role: 'status' }), problem = h('div', { class: 'banner banner-error', role: 'alert', hidden: true });
     go.addEventListener('click', async () => {
-      go.disabled = true; status.textContent = 'Importing…';
+      go.disabled = true; problem.hidden = true; status.textContent = 'Importing…';
       try {
         const r = await API.importExport(kind, rows, filename, bank);
         fill(whole || body, h('div', { class: 'state' },
           h('p', {}, r.inserted + ' new' + (r.skipped ? ', ' + r.skipped + ' already in CentMemo.' : '.')),
           h('a', { class: 'btn btn-primary', href: '#/unexamined' }, 'Start writing')));
-      } catch (err) { go.disabled = false; go.textContent = 'Try again'; status.textContent = unreachable(err) || 'CentMemo couldn\u2019t import that. Try again.'; }
+      } catch (err) { go.disabled = false; go.textContent = 'Try again'; status.textContent = ''; problem.textContent = unreachable(err) || 'CentMemo couldn\u2019t import that. Try again.'; problem.hidden = false; }
     });
     fill(body, sample || null,
       h('dl', { class: 'totals' },
@@ -1310,7 +1317,7 @@
         h('div', {}, h('dt', {}, 'To'), h('dd', {}, niceDate(dates[dates.length - 1]))),
         h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, spent))),
       twice ? h('p', { class: 'caption' }, 'A purchase in both Apple Wallet and an Apple Card export shows twice.') : null,
-      h('div', { class: 'actions' }, go, status));
+      problem, h('div', { class: 'actions' }, go, status));
   }
 
   /* ---- Ground ---- */
@@ -1427,7 +1434,7 @@
         linksBox(),
         walletBox(),
         h('h2', { class: 'section-heading' }, 'Connect Claude'),
-        h('p', {}, 'Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
+        h('p', {}, 'Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
         h('div', { class: 'inline-form' }, h('code', { class: 'code-line' }, API.MCP_URL), copy),
         claudeWalletBox(),
         h('h2', { class: 'section-heading' }, 'Account'),

@@ -39,7 +39,7 @@ final class WalletSyncUITests: DeviceTestCase {
         let choice = app.switches["claude-wallet"]
         XCTAssertTrue(reach(app, choice), "the choice is offered")
         XCTAssertEqual(choice.value as? String, "0", "off until the person turns it on")
-        XCTAssertTrue(reach(app, text(app, matching: "what it reads is sent to Anthropic"), swipes: 3), "and says where it goes")
+        XCTAssertTrue(reach(app, text(app, matching: "For Claude, that is Anthropic"), swipes: 3), "and says where it goes")
         shot(app, "claude-wallet-off")
         choice.switches.firstMatch.exists ? choice.switches.firstMatch.tap() : choice.tap()
         sleep(3)

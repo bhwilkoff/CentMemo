@@ -65,6 +65,16 @@ struct ImportCheckView: View {
                         .accessibilityIdentifier("import-spending")
                     }
                 }
+                if !ready, !file.records.isEmpty {
+                    Section("\(file.records.count) in this file") {
+                        ForEach(Array(file.records.prefix(5).enumerated()), id: \.offset) { _, r in
+                            VStack(alignment: .leading) {
+                                Text(r.name.isEmpty ? "No name" : r.name).lineLimit(1)
+                                Text(r.date).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                            }
+                        }
+                    }
+                }
                 if ready {
                     switch read {
                     case .success(let rows):

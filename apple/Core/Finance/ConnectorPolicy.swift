@@ -21,12 +21,12 @@ enum ConnectorPolicy {
     }
 
     /// Beside the switch itself, word for word what centmemo.com says.
-    static let walletChoice = "Off until you turn it on. Claude can then read your Apple Wallet accounts and purchases and the memos you wrote on them, and what it reads is sent to Anthropic. It can never change them. When you turn this off, Claude can’t read them again."
+    static let walletChoice = "Off until you turn it on. Claude, and any other assistant you connect, can then read your Apple Wallet accounts and purchases, and your memos and themes on them. It can never change them. What it reads is sent to the company that runs it. For Claude, that is Anthropic. When you turn this off, it can’t read them again. What it already read stays in your conversations with it."
 
     /// Under Connect Claude, on every Apple device.
     static var claudeReads: String {
         sharesWallet
-            ? "Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on."
-            : "Claude can read the purchases you imported and your memos on them, but can never change them. It never sees purchases from Apple Wallet."
+            ? "Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on."
+            : "Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It never sees purchases from Apple Wallet."
     }
 }

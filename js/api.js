@@ -264,7 +264,7 @@ const API = (() => {
   }
 
   // Whether the person lets Claude read what came from Apple Wallet (Decision 077).
-  const WALLET_CHOICE = 'Off until you turn it on. Claude can then read your Apple Wallet accounts and purchases and the memos you wrote on them, and what it reads is sent to Anthropic. It can never change them. When you turn this off, Claude can\u2019t read them again.';
+  const WALLET_CHOICE = 'Off until you turn it on. Claude, and any other assistant you connect, can then read your Apple Wallet accounts and purchases, and your memos and themes on them. It can never change them. What it reads is sent to the company that runs it. For Claude, that is Anthropic. When you turn this off, it can\u2019t read them again. What it already read stays in your conversations with it.';
   async function claudeWallet() { return must(await client().rpc('claude_wallet'))[0] || { offered: false, allowed: false }; }
   async function setClaudeWallet(on) { must(await client().rpc('set_claude_wallet', { p_on: on })); }
 
