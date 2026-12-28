@@ -63,10 +63,11 @@ def main():
     if not a.no_build:
         build(out / "build.log")
     runtimes = json.loads(sh("xcrun", "simctl", "list", "runtimes", "-j"))["runtimes"]
-    ios = sorted((r for r in runtimes if r["isAvailable"] and r["platform"] == "iOS"), key=lambda r: [int(x) for x in r["version"].split(".")])[-1]
-    kind = next((d["identifier"] for d in ios["supportedDeviceTypes"] if d["name"] == a.device), None)
+    found = sorted((r for r in runtimes if r["isAvailable"] and r["platform"] == "iOS"), key=lambda r: [int(x) for x in r["version"].split(".")])
+    # The newest that has the device: GitHub's iOS 27.2 has the iPhone Duo alone.
+    ios, kind = next(((r, d["identifier"]) for r in reversed(found) for d in r["supportedDeviceTypes"] if d["name"] == a.device), (None, None))
     if not kind:
-        raise SystemExit(f"no {a.device} here; {ios['name']} has: " + ", ".join(d["name"] for d in ios["supportedDeviceTypes"]))
+        raise SystemExit(f"no {a.device} here; " + "; ".join(f"{r['name']}: " + ", ".join(d["name"] for d in r["supportedDeviceTypes"]) for r in found))
     udid = sh("xcrun", "simctl", "create", f"centmemo {a.device} {a.look}", kind, ios["identifier"]).strip()
     print(f"[sim] {a.device}, {ios['name']}, {a.look}")
     sh("defaults", "write", "com.apple.iphonesimulator", "ConnectHardwareKeyboard", "-bool", "false")
