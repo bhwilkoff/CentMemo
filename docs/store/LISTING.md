@@ -1,13 +1,14 @@
-# CentMemo App Store listing: DRAFT for Ben
+# CentMemo App Store listing
 
-Not published. AGENTS.md: "No AI-written lists or copy in the product." The
-description below is built from Ben's own sentences (docs/WHAT-CENTMEMO-IS.md,
-2026-11-21), marked "Ben" where verbatim; the rest is plain fact. Edit freely,
-then say "publish the listing" and the loop puts it in App Store Connect.
+For 1.0. Ben, 2026-12-28: "You are taking the screenshots and writing the descriptions,
+right? Make sure you use my ben.md voice document to craft any copy you submit." Written
+from BEN.md (github.com/bhwilkoff/LearningIsChange), with his own sentences from
+docs/WHAT-CENTMEMO-IS.md as the spine, marked "Ben". `tools/asc_listing.py` puts it in
+App Store Connect. Every claim has to match the build being submitted.
 
-Already set in App Store Connect (facts): support https://centmemo.com/support/,
-marketing https://centmemo.com/, privacy https://centmemo.com/privacy/, age
-rating 4+, category Finance.
+Facts already set there: support https://centmemo.com/support/, marketing
+https://centmemo.com/, privacy https://centmemo.com/privacy/, age rating 4+, category
+Finance.
 
 ## Subtitle (30 characters max)
 
@@ -15,47 +16,68 @@ Every cent tells a story            <- Ben ("every cent tells a story")
 
 ## Promotional text (170 max)
 
-Write the memo for each purchase on your card, and see what your money says
-you value.
+There are far too many charges on my card that go unexamined. So, I made a place to
+write the memo for each one, and to read my money back as a story.
 
 ## Description
 
-Each purchase made on your card was done with intention. It is a marker
-of something that happened in your life, and it is a story worth telling if it
-helps you deepen your understanding of what you value and what you are
-"investing" in: experiences with your kids, great meals you have had.   <- Ben, adapted from "Each purchase... (experiences with your kids, great meals that you have had, etc.)"
+There are far too many charges on my card that go unexamined.            <- Ben
 
-There are far too many charges on a card that go unexamined.            <- Ben ("There are far too many charges on my card that go unexamined.")
+And yet, each purchase was done with intention. It is a marker of something that
+happened in your life, and it is a story worth telling if it helps you deepen your
+understanding of what you value and what you are "investing" in: experiences with your
+kids, great meals that you have had.            <- Ben ("Each purchase made on the apple card was done with intention. ...")
 
-CentMemo shows you the purchases you have not written about yet. For each one,
-write the memo: what it was, and what it meant. Name your own themes and tag
-memos with them, then read your month, or a theme, as a story.
+Every cent tells a story.            <- Ben
 
-- Anywhere, import a CSV with dates and amounts from your bank, or an export
-  from Apple Card, Venmo, PayPal, or Cash App. CentMemo asks about anything the
-  file leaves out.
-- On iPhone, connect Apple Wallet to bring in Apple Card, Apple Cash, and
-  Savings transactions. Apple offers those accounts in the United States.
-- Write on your iPhone, your iPad, or at centmemo.com; your memos follow you.
-- Add a photo, a file, or a drawing to a memo. A photo stays in your library
-  unless you choose to keep a private copy.
-- Share a memo as a picture or a link you can turn off. It never shows an
-  amount.
-- Optional: let your own Claude read your purchases and memos, to help you
-  understand your money. Claude can read but never change anything, and reads
-  Apple Wallet purchases only if you turn that on. You can turn it off again
-  at any time.
-- No ads, no selling of data, no scores. Delete your account and everything in
-  it at any time.
+I want a better way to tell the story of my finances, to myself and to others. So,
+CentMemo shows you a purchase you have not written about yet, and you write the memo.
+What was it? What did it mean? That is the whole practice.            <- Ben, the first sentence
+
+WHAT YOU CAN DO
+
+- Bring in your purchases, wherever you live. Import a CSV from your bank, or an export
+  from Apple Card, Venmo, PayPal, or Cash App. If the file leaves something out,
+  CentMemo asks you instead of guessing.
+- Connect Apple Wallet on your iPhone for Apple Card, Apple Cash, and Savings, where
+  Apple offers them.
+- Name your own themes, because what you value is yours to name. Then read a month, or a
+  theme, as one story.
+- Add a photo, a file, or a drawing to a memo. A photo stays in your library unless you
+  choose to keep a copy in CentMemo.
+- Share a memo as a picture or a link. It never shows the amount, and you can turn a
+  link off.
+- Write on your iPhone, your iPad, or at centmemo.com. Your memos follow you.
+
+WHAT IT WILL NOT DO
+
+It will not score you. It will not set you a budget. It will not show you an ad, and it
+will not sell what you wrote. You can delete your account and everything in it at any
+time.
+
+IF YOU USE CLAUDE
+
+You can let your own Claude read your purchases and memos, and help you to understand
+your money. But, it can only read. It can never write or change anything, because the
+story is yours to tell. It reads Apple Wallet purchases only if you turn that on, and
+you can turn it off again. What it reads is sent to Anthropic, the company that makes
+Claude.
+
+What do your last ten purchases say that you value?
 
 ## Keywords (100 characters, comma separated)
 
-memo,spending,journal,card,budget,values,reflection,money story,ledger,purchases,bank,csv
+memo,spending,journal,card,diary,values,reflection,money story,ledger,purchases,bank,csv
 
 ## Screenshots
 
-The set placed 2026-11-22 shows the design from before December and has no iPad
-frames. The new set comes from `tools/sim_uitest.py` (ScreensUITests: the real app
-with the synthetic owner's demo data), at 1320x2868 for iPhone and 2064x2752 for
-iPad 13-inch, in this order: Unexamined, a purchase with its memo and themes,
-Story, Narrative, Settings with Connect Claude.
+The real app, never a mockup, with made-up data only: `tools/sim_uitest.py` on GitHub's
+Macs, 1320x2868 for iPhone and 2064x2752 for iPad 13-inch, put in
+`branding/store-screenshots/` by `tools/local_stack/pictures.sh`. No captions. In order:
+
+1. Unexamined: a purchase waiting for its memo
+2. That purchase with its memo and themes
+3. Story: the memos read together
+4. Narrative: the month
+5. A bank's CSV being checked, since import is the way in for most of the world
+6. Settings, where Claude is connected

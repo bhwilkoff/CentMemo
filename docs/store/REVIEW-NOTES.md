@@ -17,7 +17,7 @@ Claude connector (optional, set up at https://centmemo.com/connect/): a person m
 For your review, Apple Wallet data in that connector (FinanceKit APIs Addendum 3.2): a person can also choose to let their own Claude read their Apple Wallet purchases. We asked how 3.2 applies to this in case 103023652799 and were told that feedback comes through App Review, so please look at it here.
 - Consent: it is a separate switch, off by default, in Settings under Connect Claude ("Let Claude read Apple Wallet purchases"), and an unticked box on the page where a person allows Claude. Connecting Claude or Apple Wallet never turns it on. The words beside it say what is read and that it is sent to Anthropic, the company that makes Claude. The notice shown before Wallet access is asked mentions it too.
 - What is shared: the Wallet accounts' names, the transactions, and the memos the person wrote on them, only when that person's Claude asks. Not shared: balances and credit limits, which CentMemo never reads, and photos, files, drawings, and places. Claude can never change anything.
-- Turning it off: the same switch. The database refuses the next request. Deleting the Wallet data, or ending Wallet access, turns it off too.
+- Turning it off: the same switch. The database refuses the next request. Deleting the Wallet data, which also happens when Wallet access ends, turns it off too.
 - It is never used for advertising, marketing, credit decisions, or training by CentMemo, and it is never sold.
 - We can turn this off for everyone from our server at once, with no new version. If it is not permitted, please tell us and we will do that.
 

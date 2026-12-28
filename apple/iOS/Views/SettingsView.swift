@@ -513,11 +513,11 @@ struct ImportButton: View {
     ,,,,,,,,,,,,,,,,,,,,,"In case of errors or questions about your
     electronic transfers, contact us."
     """#
-    /// A bank outside the US: dates that read both ways, and no currency.
+    /// A bank's file with dates that read both ways, and no currency.
     static let bankSample = """
     Date,Amount,Description
-    03/11/2026,-18.50,SURF SHOP TORQUAY
-    04/11/2026,-6.00,FERRY SYDNEY
+    03/11/2026,-18.50,SURF SHOP
+    04/11/2026,-6.00,FERRY
     """
     static let sample = """
     Transaction Date,Clearing Date,Description,Merchant,Category,Type,Amount (USD),Purchased By
