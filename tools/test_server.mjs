@@ -7,8 +7,9 @@ import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-const DEPLOYED = 'https://qucsmmazfalbyduxlavl.supabase.co';
-const DEPLOYED_KEY = 'sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT';
+// The web app names the deployed project and its publishable key; nothing else here repeats them.
+const site = readFileSync(new URL('../js/api.js', import.meta.url), 'utf8');
+const DEPLOYED = site.match(/https:\/\/[a-z0-9]+\.supabase\.co/)[0], DEPLOYED_KEY = site.match(/sb_publishable_[^']+/)[0];
 export const PROJECT = process.env.CENTMEMO_SERVER || DEPLOYED;
 export const KEY = process.env.CENTMEMO_KEY || DEPLOYED_KEY;
 export const LOCAL = PROJECT !== DEPLOYED;
