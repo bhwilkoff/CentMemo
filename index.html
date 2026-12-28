@@ -115,10 +115,11 @@
       <section id="view-import" class="view" aria-labelledby="h-import" hidden>
         <h1 id="h-import" class="view-heading">Import</h1>
         <label class="file-drop" for="import-file">
-          <input type="file" id="import-file" accept=".csv,text/csv">
-          <span>Choose a CSV from Apple Card, Venmo, PayPal, or Cash App</span>
+          <input type="file" id="import-file" accept=".csv,.tsv,.txt,text/csv">
+          <span>Choose a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App</span>
         </label>
         <div class="export-paths" data-export-paths>
+          <details><summary>Your bank</summary><p>On your bank's website, open the account and look for Export or Download, then choose CSV. CentMemo asks about anything the file leaves out.</p></details>
           <details><summary>Apple Card</summary><p>In Wallet, open Apple Card, then Card Balance, then Export Transactions (CSV). Or export from card.apple.com.</p></details>
           <details><summary>Venmo</summary><p>In Venmo, tap Me, then the gear, then Statements. Pick a month and download it, once for each month you want.</p></details>
           <details><summary>PayPal</summary><p>On paypal.com (the app can't export): open Activity, tap the download icon, choose Custom, pick up to 12 months and CSV. Big reports can take a while; PayPal emails you.</p></details>
@@ -140,14 +141,14 @@
 
   <script src="js/vendor/supabase-2.117.2.js"></script>
   <script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
-  <script src="js/money/money.js?v=20261223a"></script>
+  <script src="js/money/money.js?v=20261228a"></script>
   <script src="js/money/themes.js?v=20261123n"></script>
   <script src="js/money/memo-text.js?v=20261126a"></script>
   <script src="js/money/share-card.js?v=20261124g"></script>
   <script src="js/money/story-page.js?v=20261127a"></script>
   <script src="js/outbox.js?v=20261224a"></script>
   <script src="js/attach.js?v=20261223a"></script>
-  <script src="js/api.js?v=20261224a"></script>
-  <script src="js/app.js?v=20261224b"></script>
+  <script src="js/api.js?v=20261228a"></script>
+  <script src="js/app.js?v=20261228a"></script>
 </body>
 </html>

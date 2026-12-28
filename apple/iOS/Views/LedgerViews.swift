@@ -5,9 +5,9 @@ import SwiftUI
 struct UnexaminedView: View {
     private let wallet = FinanceSources.current
     #if os(macOS)
-    private static let emptyWords = "Connect Apple Wallet in CentMemo on your iPhone, or import an export from Apple Card, Venmo, PayPal, or Cash App here."
+    private static let emptyWords = "Connect Apple Wallet in CentMemo on your iPhone, or import a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App here."
     #else
-    private static let emptyWords = "Import an export from Apple Card, Venmo, PayPal, or Cash App to start writing."
+    private static let emptyWords = "Import a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App to start writing."
     #endif
     @Environment(SessionStore.self) private var session
     @State private var entries: [LedgerEntry] = []
@@ -136,6 +136,8 @@ struct LedgerView: View {
     /// The first and latest months with purchases: where the arrows stop.
     @State private var first: String?
     @State private var latest: String?
+    /// Nothing has ever been brought in, as the server said: the way in is offered here too.
+    @State private var none = false
     /// The month on screen, and whether the person chose it.
     @State private var loaded: String?
     @State private var stepped = false
@@ -177,6 +179,8 @@ struct LedgerView: View {
                     if let latest, latest != month, !loading {
                         Button("Go to \(LedgerDate.monthName(latest))") { go(to: latest) }
                             .buttonStyle(.bordered).onGround().listRowSeparator(.hidden)
+                    } else if none {
+                        ImportButton().onGround().listRowSeparator(.hidden)
                     }
                 } else {
                     if filter.apply(entries).isEmpty && (filter.show != .all || filter.theme != nil || filter.category != nil) {
@@ -375,6 +379,7 @@ struct LedgerView: View {
             first = await oldest
             let recent = try await newest
             latest = recent
+            none = recent == nil && rows.isEmpty
             if let recent, recent != asked, !stepped { month = recent; return }
         } catch { if !Task.isCancelled { self.error = session.handle(error) } }
         loading = false

@@ -11,7 +11,7 @@ final class WalletSyncUITests: DeviceTestCase {
         let button = app.buttons["wallet-sync"]
         XCTAssertTrue(text(app, matching: "^(Color|Bring in purchases)$").waitForExistence(timeout: 25))
         XCTAssertTrue(reach(app, button), "Connect Apple Wallet")
-        XCTAssertTrue(reach(app, text(app, matching: "Claude never sees them"), swipes: 2), "disclosure shown before access is asked")
+        XCTAssertTrue(reach(app, text(app, matching: "Claude can read them only if you turn that on"), swipes: 2), "disclosure shown before access is asked")
         button.tap()
         let result = app.staticTexts["wallet-result"]
         XCTAssertTrue(result.waitForExistence(timeout: 20))
@@ -21,6 +21,40 @@ final class WalletSyncUITests: DeviceTestCase {
         sleep(3)
         XCTAssertTrue(result.label.hasPrefix("4 new or changed events"), "upsert, not duplicate: \(result.label)")
         XCTAssertTrue(removeSampleAccount(), "sample account removed")
+    }
+
+    /// Decision 077: Claude reads Wallet only while the person's own switch is on. It starts
+    /// off, stays as they set it, and goes with the Wallet data.
+    func testClaudeWalletChoice() {
+        addTeardownBlock { @MainActor in _ = self.removeSampleAccount() }
+        let env = ["APP_START_TAB": "settings", "APP_SAMPLE_FINANCE": "1"]
+        var app = launch(env.merging(["APP_START_PANE": "moneyIn"]) { $1 })
+        XCTAssertTrue(text(app, matching: "^(Color|Bring in purchases)$").waitForExistence(timeout: 25))
+        XCTAssertTrue(reach(app, app.buttons["wallet-sync"]))
+        app.buttons["wallet-sync"].tap()
+        XCTAssertTrue(app.staticTexts["wallet-result"].waitForExistence(timeout: 20))
+        app.terminate()
+
+        app = launch(env.merging(["APP_START_PANE": "claude"]) { $1 })
+        let choice = app.switches["claude-wallet"]
+        XCTAssertTrue(reach(app, choice), "the choice is offered")
+        XCTAssertEqual(choice.value as? String, "0", "off until the person turns it on")
+        XCTAssertTrue(reach(app, text(app, matching: "what it reads is sent to Anthropic"), swipes: 3), "and says where it goes")
+        shot(app, "claude-wallet-off")
+        choice.switches.firstMatch.exists ? choice.switches.firstMatch.tap() : choice.tap()
+        sleep(3)
+        XCTAssertEqual(choice.value as? String, "1")
+        shot(app, "claude-wallet-on")
+        app.terminate()
+
+        app = launch(env.merging(["APP_START_PANE": "claude"]) { $1 })
+        let again = app.switches["claude-wallet"]
+        XCTAssertTrue(reach(app, again))
+        sleep(2)
+        XCTAssertEqual(again.value as? String, "1", "it stays on")
+        again.switches.firstMatch.exists ? again.switches.firstMatch.tap() : again.tap()
+        sleep(3)
+        XCTAssertEqual(again.value as? String, "0", "and turns off")
     }
 
     /// DESIGN K2: an account no longer shared is named with its own delete, then

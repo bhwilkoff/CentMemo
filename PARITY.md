@@ -122,6 +122,7 @@ When shipping any user-facing feature:
 | Place of a Setting (D15) | ✅ | ✅ | ✅ | iOS 26: guessed from the statement (street, city, ZIP) with an on-device Apple Maps search, confirmed once per Setting (`setting_places`), small map that opens Maps; SettingUITests on the iPhone 12. Web: the confirmed place on the Setting and event pages, linked to Apple Maps (test_web_states). iOS event page: the map under the memo. No location permission. |
 | Starter themes and theme colors (D14) | ✅ | ✅ | ✅ | Ben's 13 (tests/fixtures/starter-themes.json), in Settings, and in place on the memo and the Story when the person has no themes (W1, Ben 2026-11-26); theme chips wear their own color as a mark (W2); each theme its own color by one rule (js/money/themes.js = Themes.swift, golden on both). A new theme stores its color at creation (nextColor), so nothing already shown shifts. Web: test_web_states. iOS: ThemesStarterUITests on the iPhone 12. Duo (Ben's data) when it is back. |
 | The chosen color sets the whole look (Decision 074) | ✅ | 🚧 | 🚧 | One recipe (tools/colorsearch/themes.mjs) gives each color its pencil, ink, page, surfaces and lines; test_grounds holds contrast and web = Apple. Web: seen in all six looks, light and dark, at 375px. iOS and Mac: built, ChosenLook + root `.id(ground)`; not yet seen on a device |
+| Import any bank's CSV, asking what the file leaves out | ✅ | ✅ | 🚧 | Decision 078. Same reader and fixture on both (bank-files.json); test_web_states, ImportUITests.testBankFileAsksFirst. The Mac shares the iPhone's view, not yet seen |
 | Story links (N4, DESIGN S7, Decision 067) | ✅ | ✅ | ✅ | Make, list and turn off on web, iPhone, iPad and Mac; a link always opens the web page at /s/ |
 | Pencil choices on share cards (DESIGN S8) | ✅ | ✅ | ✅ | Underline, two lines, circle, highlight |
 | Share a whole theme (N4, DESIGN S6) | ✅ | ✅ | 🚧 | Cover, Pages, Lines; any memo left out; the same papers, shapes and underlines; never an amount |
@@ -149,7 +150,7 @@ When shipping any user-facing feature:
 | Feature | Server | Notes |
 |---|---|---|
 | Read-only MCP, OAuth 2.1, six tools | ✅ | tools/test_connector.mjs end to end; agent writes refused in SQL |
-| Wallet (FinanceKit) rows never shared | ✅ | FinanceKit Addendum 3.2; `SHARE_FINANCEKIT = false` |
+| Wallet (FinanceKit) rows only by the person's own choice | ✅ | Decision 077: off by default, refused in SQL, one switch for everyone; the choice is in Settings on iPhone, iPad, Mac and web, and on the consent page. test_connector, test_web_states, WalletSyncUITests. App Review is asked about Addendum 3.2; no answer yet |
 | Public docs | ✅ | centmemo.com/connect/ |
 | Live in Claude Duet (chat and scheduled task) | 🚧 | Waits on Ben adding the connector |
 

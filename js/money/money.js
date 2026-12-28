@@ -23,11 +23,14 @@
     const whole = Math.floor(abs / 100).toLocaleString('en-US');
     const cents = String(abs % 100).padStart(2, '0');
     const symbol = (currency || 'USD') === 'USD' ? '$' : (currency + ' ');
-    return sign + symbol + whole + '.' + cents;
+    // Every amount is kept in hundredths; a currency with no cents is shown without them.
+    return sign + symbol + whole + (NO_CENTS.has(currency) && cents === '00' ? '' : '.' + cents);
   }
+  const NO_CENTS = new Set(['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'PYG', 'UGX', 'RWF', 'XAF', 'XOF', 'XPF']);
 
   // RFC 4180 CSV: quoted fields, doubled quotes, CRLF or LF.
-  function parseCsv(text) {
+  function parseCsv(text, delimiter) {
+    const comma = delimiter || ',';
     const rows = [];
     let row = [], field = '', i = 0, quoted = false;
     const s = String(text).replace(/^\ufeff/, '');
@@ -39,7 +42,7 @@
         field += c; i++; continue;
       }
       if (c === '"') { quoted = true; i++; continue; }
-      if (c === ',') { row.push(field); field = ''; i++; continue; }
+      if (c === comma) { row.push(field); field = ''; i++; continue; }
       if (c === '\r') { i++; continue; }
       if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
       field += c; i++;
@@ -155,9 +158,18 @@
     return out;
   }
 
-  function parsePayPalCsv(text) {
+  // PayPal writes dates and amounts the way the account's own country does. The order is read
+  // from the file; one with only dollars in it is a US report when its dates don't say.
+  function payPalOrder(text) {
     const rows = parseCsv(text);
     const { i, col } = headerIndex(rows, ['Date', 'Gross', 'Transaction ID']);
+    const body = rows.slice(i + 1).filter((r) => cell(r, col, 'Transaction ID'));
+    return dateOrder(body.map((r) => cell(r, col, 'Date'))) || (body.every((r) => (cell(r, col, 'Currency') || 'USD') === 'USD') ? 'mdy' : null);
+  }
+  function parsePayPalCsv(text, order) {
+    const rows = parseCsv(text);
+    const { i, col } = headerIndex(rows, ['Date', 'Gross', 'Transaction ID']);
+    const by = order || payPalOrder(text) || 'mdy';
     const out = [];
     for (const r of rows.slice(i + 1)) {
       const id = cell(r, col, 'Transaction ID');
@@ -165,8 +177,8 @@
       const status = cell(r, col, 'Status');
       out.push({
         source: 'csv', source_id: 'paypal:' + id,
-        txn_date: isoDate(cell(r, col, 'Date')), posted_date: null,
-        amount_minor: looseMinor(cell(r, col, 'Gross')), currency: cell(r, col, 'Currency') || 'USD',
+        txn_date: bankDate(cell(r, col, 'Date'), by), posted_date: null,
+        amount_minor: bankAmount(cell(r, col, 'Gross')), currency: cell(r, col, 'Currency') || 'USD',
         description: (cell(r, col, 'Note') || cell(r, col, 'Subject') || cell(r, col, 'Item Title')).slice(0, 500),
         merchant: cell(r, col, 'Name').slice(0, 200),
         category: '', txn_type: cell(r, col, 'Type').slice(0, 40),
@@ -217,7 +229,153 @@
     if (kind === 'venmo') return { kind, rows: parseVenmoCsv(text) };
     if (kind === 'paypal') return { kind, rows: parsePayPalCsv(text) };
     if (kind === 'cashapp') return { kind, rows: parseCashAppCsv(text) };
-    throw new Error('This file is not an Apple Card, Venmo, PayPal, or Cash App export.');
+    throw new Error(NOT_A_FILE);
+  }
+
+  // Any bank's file (Decision 078). One algorithm with apple/Core/Money/BankFile.swift;
+  // goldens: tests/fixtures/bank-files.json, read by both suites. What the file does not
+  // settle (which number is the day, the currency, which sign is spending) is asked of the
+  // person before anything is kept, never guessed in silence.
+  const BANK = {
+    date: ['transaction date', 'date', 'trans date', 'date of transaction', 'booking date', 'date completed', 'completed date', 'posting date', 'posted date', 'started date', 'value date',
+      'buchungstag', 'buchungsdatum', 'buchung', 'datum', 'transaktionsdatum', 'transactiedatum', 'boekdatum', 'fecha', 'fecha operacion', 'fecha de operacion', 'fecha de la operacion', 'date operation', 'date de l operation', 'date de comptabilisation', 'date comptable',
+      'data', 'data operazione', 'data contabile', 'data movimento', 'data mov', 'bokforingsdag', 'bokforingsdatum', 'bokforingsdato', 'dato'],
+    amount: ['amount', 'transaction amount', 'value', 'gross', 'betrag', 'umsatz', 'brutto', 'montant', 'brut', 'importe', 'importo', 'valor', 'bedrag', 'belopp', 'belop', 'beloeb', 'cad', 'suma'],
+    out: ['debit', 'debit amount', 'money out', 'paid out', 'withdrawal', 'withdrawals', 'withdrawal amount', 'withdrawal amt', 'soll', 'cargo', 'cargos', 'debito', 'addebiti', 'uscite', 'dare'],
+    in: ['credit', 'credit amount', 'money in', 'paid in', 'deposit', 'deposits', 'deposit amount', 'deposit amt', 'haben', 'abono', 'abonos', 'credito', 'accrediti', 'entrate', 'avere'],
+    side: ['af bij', 'debit credit', 'credit debit', 'dr cr', 'cr dr', 'direction'],
+    name: ['merchant', 'merchant name', 'payee', 'counter party', 'counterparty', 'beguenstigter zahlungspflichtiger', 'begunstigter zahlungspflichtiger', 'auftraggeber empfanger', 'zahlungsempfanger', 'empfanger', 'naam omschrijving', 'name', 'description', 'transaction description', 'description 1', 'details', 'transaction details', 'narrative', 'narration', 'particulars', 'text', 'tekst',
+      'libelle', 'libelle operation', 'concepto', 'descripcion', 'descrizione', 'causale', 'descricao', 'omschrijving', 'beskrivning', 'verwendungszweck', 'buchungstext', 'mededelingen', 'description 2', 'memo', 'reference', 'remarks', 'notes'],
+    currency: ['currency', 'ccy', 'wahrung', 'waehrung', 'devise', 'divisa', 'moneda', 'valuta', 'munt', 'moeda'],
+    category: ['category', 'kategorie', 'categorie', 'categoria'],
+  };
+  const SYMBOL = { '\u00A3': 'GBP', '\u20AC': 'EUR', '\u20B9': 'INR', '\u20A9': 'KRW', '\u20AA': 'ILS', '\u20BA': 'TRY', '\u20B1': 'PHP' };
+  const THREE_DECIMALS = new Set(['BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND']);
+  const NOT_A_FILE = 'CentMemo couldn\u2019t find a date and an amount in this file. It reads CSV files from a bank, Apple Card, Venmo, PayPal, or Cash App.';
+  const headerWords = (h) => String(h).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+  // "-1.234,56", "1,234.56-", "(12.00)", "\u00A35", "4 200 kr", "12.34 CR" -> hundredths. The last
+  // separator is the decimal one when one or two digits follow it.
+  function bankAmount(text) {
+    let s = String(text).trim();
+    const word = (/\b(cr|dr)\b\.?$/i.exec(s) || [])[1];
+    s = s.replace(/\u2212/g, '-');
+    const neg = /^\(.*\)$/.test(s) || /^[^\d]*-/.test(s) || /-$/.test(s) || /^dr$/i.test(word || '');
+    const d = s.replace(/[^\d.,]/g, '').replace(/[.,]+$/, '');
+    const m = /^(.*?)(?:([.,])(\d{1,2}))?$/.exec(d);
+    const whole = m[1].replace(/[.,]/g, '');
+    if (!/\d/.test(d) || (m[2] && m[1].includes(m[2])) || (m[1] && !/^\d{1,3}(?:([.,])\d{3})?(?:\1\d{3})*$|^\d+$|^\d{1,2}(?:,\d{2})*,\d{3}$/.test(m[1]))) throw new Error('Not an amount: ' + text);
+    const minor = Number(whole || 0) * 100 + Number((m[3] || '').padEnd(2, '0'));
+    if (!Number.isSafeInteger(minor)) throw new Error('Amount too large: ' + text);
+    return neg ? -minor : minor;
+  }
+
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  // Parts of a date: { y, m, d } when the text settles it, { a, b, y } when only an order can.
+  function dateParts(text) {
+    const s = String(text).trim();
+    const year = (y) => y.length === 2 ? 2000 + Number(y) : Number(y);
+    let m;
+    if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/.exec(s)) || (m = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+    if ((m = /^(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})(?!\d)/.exec(s))) return { y: year(m[3]), m: Number(m[2]), d: Number(m[1]) };
+    if ((m = /^(\d{1,2})[-\/ ](\d{1,2})[-\/ ](\d{4}|\d{2})(?!\d)/.exec(s))) return { a: Number(m[1]), b: Number(m[2]), y: year(m[3]) };
+    if ((m = /^(\d{1,2})[- ]([a-z]{3})[a-z]*\.?,?[- ](\d{4}|\d{2})(?!\d)/i.exec(s)) && MONTHS.includes(m[2].toLowerCase())) return { y: year(m[3]), m: MONTHS.indexOf(m[2].toLowerCase()) + 1, d: Number(m[1]) };
+    if ((m = /^([a-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})(?!\d)/i.exec(s)) && MONTHS.includes(m[1].toLowerCase())) return { y: Number(m[3]), m: MONTHS.indexOf(m[1].toLowerCase()) + 1, d: Number(m[2]) };
+    return null;
+  }
+  // 'dmy', 'mdy', or null when every date could be read both ways ('dmy' too when none needs an order).
+  function dateOrder(texts) {
+    const p = texts.map(dateParts).filter((x) => x && x.a);
+    if (!p.length || p.some((x) => x.a > 12)) return 'dmy';
+    return p.some((x) => x.b > 12) ? 'mdy' : null;
+  }
+  function bankDate(text, order) {
+    const p = dateParts(text);
+    const y = p && p.y, m = p && (p.a ? (order === 'mdy' ? p.a : p.b) : p.m), d = p && (p.a ? (order === 'mdy' ? p.b : p.a) : p.d);
+    const t = p && new Date(Date.UTC(y, m - 1, d));
+    if (!p || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) throw new Error('Not a date: ' + text);
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+
+  // The file, read as far as the file settles it: { records, order, currency, spending }.
+  // spending: -1 when a minus sign is money spent, 1 when a plain number is, null when it says so itself.
+  function readBankFile(text) {
+    const tries = [',', ';', '\t'].map((delimiter) => {
+      const rows = parseCsv(text, delimiter);
+      const at = rows.slice(0, 40).findIndex((r) => { const w = r.map(headerWords); return BANK.date.some((t) => w.includes(t)) && (BANK.amount.some((t) => w.includes(t)) || BANK.out.some((t) => w.includes(t))); });
+      return { rows, at };
+    });
+    const { rows, at } = tries.find((t) => t.at >= 0) || {};
+    if (!rows) throw new Error(NOT_A_FILE);
+    const head = rows[at], words = head.map(headerWords);
+    const col = (k) => { const t = BANK[k].find((x) => words.includes(x)); return t ? words.indexOf(t) : -1; };
+    const c = { date: col('date'), amount: col('amount'), out: col('out'), in: col('in'), side: col('side'), currency: col('currency'), category: col('category') };
+    const names = BANK.name.filter((t) => words.includes(t)).map((t) => words.indexOf(t));
+    const split = c.out >= 0 && (c.in >= 0 || c.amount < 0);
+    const cell = (r, i) => (i >= 0 ? String(r[i] || '').trim() : '');
+    const codeIn = (t) => { const m = /\b([A-Z]{3})\b/.exec(t); return m && m[1] !== 'AMT' ? m[1] : (Object.entries(SYMBOL).find(([k]) => t.includes(k)) || [])[1] || null; };
+    const records = [];
+    let shown = null;
+    for (const r of rows.slice(at + 1)) {
+      const date = cell(r, c.date), raw = split ? [cell(r, c.out), cell(r, c.in)] : [cell(r, c.amount)];
+      if (!/\d/.test(date) || !raw.some((x) => /\d/.test(x))) continue;
+      let amount;
+      if (split) amount = Math.abs(/\d/.test(raw[1]) ? bankAmount(raw[1]) : 0) - Math.abs(/\d/.test(raw[0]) ? bankAmount(raw[0]) : 0);
+      else amount = bankAmount(raw[0]);
+      if (!split && c.side >= 0) amount = Math.abs(amount) * (/^(debit|dr|d|af|out|soll|s)$/i.test(cell(r, c.side)) ? -1 : 1);
+      if (!amount) continue;
+      const code = cell(r, c.currency);
+      shown = shown || codeIn(raw.join(' '));
+      const words2 = names.map((i) => cell(r, i)).filter(Boolean);
+      records.push({ date, amount, currency: /^[A-Z]{3}$/.test(code) ? code : null, name: words2[0] || '', note: [...new Set(words2)].join(' '), category: cell(r, c.category) });
+    }
+    const own = codeIn(cell(head, split ? c.out : c.amount)) || shown;
+    const less = records.filter((r) => r.amount < 0).length;
+    return { records, order: dateOrder(records.map((r) => r.date)), currency: records.length && records.every((r) => r.currency) ? 'each' : own,
+      spending: split || c.side >= 0 ? null : (less * 2 >= records.length ? -1 : 1) };
+  }
+
+  // A bank file's rows once the person has answered: { account, order, currency, spending }.
+  async function bankRows(file, answers) {
+    const seen = new Map(), out = [], account = String(answers.account).trim();
+    for (const r of file.records) {
+      const currency = r.currency || answers.currency;
+      if (THREE_DECIMALS.has(currency)) throw new Error('CentMemo can\u2019t keep ' + currency + ' amounts yet.');
+      const row = { source: 'csv', source_id: '', txn_date: bankDate(r.date, answers.order), posted_date: null, amount_minor: answers.spending === 1 ? -r.amount : r.amount, currency,
+        description: r.note.slice(0, 500), merchant: r.name.slice(0, 200), category: r.category.slice(0, 80), txn_type: '', status: 'booked' };
+      const key = [account.toLowerCase(), row.txn_date, String(row.amount_minor), currency, r.note].join('|');
+      const n = seen.get(key) || 0;
+      seen.set(key, n + 1);
+      row.source_id = 'bank:' + (await sha256Hex(key)).slice(0, 32) + ':' + n;
+      out.push(row);
+    }
+    return out;
+  }
+  const bankAccountId = async (name) => 'bank:' + (await sha256Hex(String(name).trim().toLowerCase())).slice(0, 32);
+
+  // Any file a person brings: { kind, ask, rows(answers) }. ask holds only what the file left
+  // open: order (which number is the day), currency, and spending (which sign is money spent).
+  async function openFile(text) {
+    const kind = detectExport(text);
+    if (kind === 'paypal' && !payPalOrder(text)) {
+      const { i, col } = headerIndex(parseCsv(text), ['Date', 'Gross', 'Transaction ID']);
+      return { kind, ask: { order: cell(parseCsv(text)[i + 1], col, 'Date') }, rows: async (a) => parsePayPalCsv(text, a.order) };
+    }
+    if (kind) { const { rows } = await parseAnyExport(text); return { kind, ask: {}, rows: async () => rows }; }
+    const file = readBankFile(text);
+    const ask = { account: true };
+    if (!file.order) ask.order = (file.records[0] || {}).date;
+    if (!file.currency) ask.currency = true;
+    if (file.spending != null) ask.spending = file.spending;
+    return { kind: 'bank', ask, first: file.records[0], rows: async (a) => bankRows(file, { order: file.order, currency: file.currency, spending: file.spending, ...a }) };
+  }
+
+  // Text from a file's bytes: UTF-8, UTF-16 with its mark, or the older encoding many banks still use.
+  function fileText(buffer) {
+    const b = new Uint8Array(buffer);
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+    if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (_) { return new TextDecoder('windows-1252').decode(b); }
   }
 
   // Store names (D8): the bank's descriptor cleaned for people, conservatively.
@@ -290,7 +448,8 @@
   }
 
   const api = { categoryName, isSpending, byCategory, byTheme, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
-    looseMinor, parseVenmoCsv, parsePayPalCsv, parseCashAppCsv, detectExport, parseAnyExport };
+    looseMinor, parseVenmoCsv, parsePayPalCsv, parseCashAppCsv, detectExport, parseAnyExport,
+    bankAmount, dateOrder, bankDate, readBankFile, bankRows, bankAccountId, openFile, fileText };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.CentMoney = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

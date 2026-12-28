@@ -35,7 +35,7 @@
     <table class="doc-table">
       <thead><tr><th>Tool</th><th>What it returns</th></tr></thead>
       <tbody>
-        <tr><td>List accounts</td><td>The accounts you imported, with kind and currency.</td></tr>
+        <tr><td>List accounts</td><td>The accounts you imported, and your Apple Wallet accounts if you allow them, with kind and currency.</td></tr>
         <tr><td>Get balances</td><td>Nothing today: CentMemo does not hold balances.</td></tr>
         <tr><td>Search transactions</td><td>Transactions by date, merchant, category, value, amount, or whether they have a memo, with your memo and values.</td></tr>
         <tr><td>Spending summary</td><td>Totals by month, by category, or by the values you named.</td></tr>
@@ -43,7 +43,7 @@
         <tr><td>Get memos</td><td>The stories you wrote, in date order, optionally for one value.</td></tr>
       </tbody>
     </table>
-    <p><strong>Purchases synced from Apple Wallet are never shared with Claude.</strong> Apple's terms for Wallet data do not allow it. Claude reads only Apple Card exports you imported and what you wrote.</p>
+    <p><strong>Claude reads purchases from Apple Wallet only if you turn that on.</strong> You can do that on the page where you allow Claude, or later in CentMemo's Settings, under Connect Claude. It covers your Apple Wallet accounts, your purchases, and the memos you wrote on them. Turn it off in the same place, and Claude can't read them again. What it already read stays in your Claude conversations until you delete them there. Claude is never given your photos, files, drawings, or places.</p>
 
     <h2>Try asking</h2>
     <ul>

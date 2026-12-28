@@ -1,0 +1,52 @@
+{
+  "note": "Made-up bank exports (Decision 078). Read by tests/bank_files.test.mjs and apple/Tests/BankFileTests.swift: both must read each file the same way.",
+  "amounts": [
+    ["-23.99", -2399], ["1,234.50", 123450], ["-1.234,56", -123456], ["12,5", 1250], ["1,234", 123400], ["1.234", 123400], ["1 234,50", 123450], ["1'234.50", 123450],
+    ["(12.00)", -1200], ["12.34-", -1234], ["£5", 500], ["-€7,10", -710], ["\u22123.20", -320], ["12.34 CR", 1234], ["12.34 DR", -1234], ["4 200 kr", 420000], ["1,23,456.78", 12345678], [".50", 50], ["+40.00", 4000]
+  ],
+  "notAmounts": ["", "abc", "12.345.6", "1.2.3"],
+  "dates": [
+    ["2026-11-03", null, "2026-11-03"], ["20261103", null, "2026-11-03"], ["03/11/2026", "dmy", "2026-11-03"], ["03/11/2026", "mdy", "2026-03-11"], ["3.11.2026", null, "2026-11-03"], ["03-11-26", "dmy", "2026-11-03"],
+    ["3 Nov 2026", null, "2026-11-03"], ["03-Nov-26", null, "2026-11-03"], ["Nov 3, 2026", null, "2026-11-03"], ["2026-11-03 18:33:12", null, "2026-11-03"], ["03/11/2026 09:15", "dmy", "2026-11-03"]
+  ],
+  "notDates": [["31/02/2026", "dmy"], ["13/13/2026", "dmy"], ["soon", "dmy"]],
+  "files": [
+    { "name": "UK, day first, paid out and paid in",
+      "text": "\"Date\",\"Transaction type\",\"Description\",\"Paid out\",\"Paid in\",\"Balance\"\n\"03 Nov 2026\",\"Visa purchase\",\"CORNER BAKERY BRISTOL\",\"\u00a34.20\",\"\",\"\u00a3995.80\"\n\"05 Nov 2026\",\"Bank credit\",\"SAMPLE EMPLOYER\",\"\",\"\u00a31,250.00\",\"\u00a32,245.80\"\n",
+      "ask": ["account"], "answers": { "account": "Current account" },
+      "rows": [["2026-11-03", -420, "GBP", "CORNER BAKERY BRISTOL"], ["2026-11-05", 125000, "GBP", "SAMPLE EMPLOYER"]] },
+    { "name": "Germany, semicolons, commas for cents, words before the header",
+      "text": "\"Kontonummer:\";\"SAMPLE\"\n\"Zeitraum:\";\"01.11.2026 - 30.11.2026\"\n\n\"Buchungstag\";\"Wertstellung\";\"Beg\u00fcnstigter/Zahlungspflichtiger\";\"Verwendungszweck\";\"Betrag (EUR)\"\n\"03.11.26\";\"03.11.26\";\"B\u00e4ckerei Beispiel\";\"Kartenzahlung\";\"-1.234,56\"\n\"04.11.26\";\"04.11.26\";\"Muster GmbH\";\"Gehalt\";\"2.500,00\"\n",
+      "ask": ["account", "spending"], "answers": { "account": "Girokonto" },
+      "rows": [["2026-11-03", -123456, "EUR", "B\u00e4ckerei Beispiel"], ["2026-11-04", 250000, "EUR", "Muster GmbH"]] },
+    { "name": "Australia, dates that could be read both ways, no currency",
+      "text": "Date,Amount,Description\n03/11/2026,-18.50,SURF SHOP TORQUAY\n04/11/2026,-6.00,FERRY SYDNEY\n",
+      "ask": ["account", "currency", "order", "spending"], "answers": { "account": "Everyday", "currency": "AUD", "order": "dmy" },
+      "rows": [["2026-11-03", -1850, "AUD", "SURF SHOP TORQUAY"], ["2026-11-04", -600, "AUD", "FERRY SYDNEY"]] },
+    { "name": "A card that writes purchases without a minus sign",
+      "text": "Date,Description,Amount\n14/11/2026,BOOKSHOP LEEDS,12.99\n15/11/2026,PAYMENT RECEIVED,-50.00\n16/11/2026,CINEMA LEEDS,9.50\n",
+      "ask": ["account", "currency", "spending"], "answers": { "account": "Card", "currency": "GBP" },
+      "rows": [["2026-11-14", -1299, "GBP", "BOOKSHOP LEEDS"], ["2026-11-15", 5000, "GBP", "PAYMENT RECEIVED"], ["2026-11-16", -950, "GBP", "CINEMA LEEDS"]] },
+    { "name": "Netherlands, a column that says which way it went",
+      "text": "\"Datum\";\"Naam / Omschrijving\";\"Rekening\";\"Af Bij\";\"Bedrag (EUR)\"\n\"20261103\";\"Kaaswinkel Voorbeeld\";\"SAMPLE\";\"Af\";\"7,95\"\n\"20261104\";\"Voorbeeld BV\";\"SAMPLE\";\"Bij\";\"100,00\"\n",
+      "ask": ["account"], "answers": { "account": "Betaalrekening" },
+      "rows": [["2026-11-03", -795, "EUR", "Kaaswinkel Voorbeeld"], ["2026-11-04", 10000, "EUR", "Voorbeeld BV"]] },
+    { "name": "Several currencies in one file, one of them without cents, and the same purchase twice",
+      "text": "Type,Started Date,Description,Amount,Currency\nCARD_PAYMENT,2026-11-03 10:00:00,Sample Ramen,-1200,JPY\nCARD_PAYMENT,2026-11-03 10:00:00,Sample Ramen,-1200,JPY\nCARD_PAYMENT,2026-11-04 08:00:00,Metro Paris,-2.15,EUR\n",
+      "ask": ["account", "spending"], "answers": { "account": "Travel" },
+      "rows": [["2026-11-03", -120000, "JPY", "Sample Ramen"], ["2026-11-03", -120000, "JPY", "Sample Ramen"], ["2026-11-04", -215, "EUR", "Metro Paris"]] },
+    { "name": "PayPal in the UK, where the dates don't say",
+      "text": "\"Date\",\"Time\",\"TimeZone\",\"Name\",\"Type\",\"Status\",\"Currency\",\"Gross\",\"Fee\",\"Net\",\"Transaction ID\",\"Balance Impact\"\n\"03/11/2026\",\"10:15:00\",\"GMT\",\"Riverside Bookshop\",\"Express Checkout Payment\",\"Completed\",\"GBP\",\"-23.99\",\"0.00\",\"-23.99\",\"8AB12345CD678901E\",\"Debit\"\n",
+      "ask": ["order"], "answers": { "order": "dmy" },
+      "rows": [["2026-11-03", -2399, "GBP", "Riverside Bookshop"]] },
+    { "name": "PayPal in Germany, amounts with a comma and a date past the 12th",
+      "text": "\"Date\",\"Time\",\"TimeZone\",\"Name\",\"Type\",\"Status\",\"Currency\",\"Gross\",\"Fee\",\"Net\",\"Transaction ID\",\"Balance Impact\"\n\"23/11/2026\",\"10:15:00\",\"CET\",\"Beispiel Buch\",\"Express Checkout Payment\",\"Completed\",\"EUR\",\"-1.023,90\",\"0,00\",\"-1.023,90\",\"8AB12345CD678902E\",\"Debit\"\n",
+      "ask": [], "answers": {},
+      "rows": [["2026-11-23", -102390, "EUR", "Beispiel Buch"]] }
+  ],
+  "firstSourceIDs": ["bank:1b2511f5101cda4a6ab6d69d42efc4f4:0","bank:8cdfc6c3f7ac41619613baa1d72ff045:0","bank:bba00cab72d69299d532c343e697276c:0","bank:f627f4f498aa30eb2e269f5b96722b86:0","bank:ce91cd0ffd12e19435e1338540454f17:0","bank:c544597b72ed54f824a21c1611179ab8:0","paypal:8AB12345CD678901E","paypal:8AB12345CD678902E"],
+  "refused": [
+    "Name,Colour\nSample,Blue\n",
+    "%PDF-1.7 not a table"
+  ]
+}

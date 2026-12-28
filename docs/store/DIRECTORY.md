@@ -28,7 +28,7 @@ acknowledgments, pasting the reviewer password into Additional notes
   happened in your life. CentMemo is where you write the memo for each one;
   this connector lets your own Claude read those memos and your imported
   purchases, so it can help you understand your money. It can read, never
-  change, and it never sees Apple Wallet data.   <- adapted from Ben's
+  change, and it reads Apple Wallet purchases only if you turn that on.   <- adapted from Ben's
   "It is a marker of something that happened in your life" and "it can help
   you to understand and do things about your money, but the story is being
   told and captured in CentMemo"
@@ -52,8 +52,10 @@ acknowledgments, pasting the reviewer password into Additional notes
 ## 5. Data handling
 - Reads: accounts, balances, transactions from imported Apple Card exports,
   memos, and values, as the signed-in person under row-level security.
-- Never: Apple Wallet (FinanceKit) data (Addendum 3.2; SHARE_FINANCEKIT =
-  false); writes of any kind (refused in SQL for agent tokens).
+- Apple Wallet (FinanceKit) data: only if the person turns that on, a separate
+  choice from connecting, off by default (Decision 077).
+- Never: writes of any kind (refused in SQL for agent tokens); photos, files,
+  drawings, places.
 - CentMemo receives no conversation data: Claude calls the tools; CentMemo
   stores nothing from the call.
 - Retention: data lives in the person's CentMemo account until they delete it

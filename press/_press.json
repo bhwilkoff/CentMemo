@@ -52,24 +52,24 @@
     {
       "heading": "Bring in purchases",
       "items": [
-        "Import a CSV export from Apple Card, Venmo, PayPal, or Cash App."
+        "Import a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App."
       ],
       "source": {
         "file": "index.html",
-        "says": "Choose a CSV from Apple Card, Venmo, PayPal, or Cash App"
+        "says": "Choose a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App"
       }
     },
     {
       "heading": "Your data",
       "items": [
         "Deleting your account removes every transaction, memo, value, and photo reference at once.",
-        "You can let your own Claude read your memos. It can never change anything, and never sees Apple Wallet purchases."
+        "You can let your own Claude read your memos. It can never change anything, and reads Apple Wallet purchases only if you turn that on."
       ],
       "source": {
         "file": "support/index.html",
         "says": [
           "Delete account. It removes every transaction, memo, value, and photo reference at once",
-          "Claude can read but never change anything, and never sees Apple Wallet purchases"
+          "Claude can read but never change anything, and reads Apple Wallet purchases only if you turn that on"
         ]
       }
     }

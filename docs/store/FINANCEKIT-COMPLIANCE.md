@@ -18,7 +18,7 @@ FinanceKit, WWDC24); developer.apple.com/financekit; the FinanceKit APIs Addendu
 | Extension and app in one App Group | Both entitlements files |
 | `isDataAvailable` before any other call | `FinanceKitSource` |
 | History tokens saved, an invalid token restarts, deletions applied | `FinanceSource.swift`, `APIClient.syncFinance` |
-| No third party without Apple's permission (3.2) | SQL policies and `SHARE_FINANCEKIT = false`; `tools/test_connector.mjs` |
+| No third party without the person's own choice (3.2, open with App Review) | Off until the person turns it on, SQL policies per person, one switch for everyone (Decision 077); `tools/test_connector.mjs` |
 | Encrypted in transit and at rest (3.7) | HTTPS; Supabase |
 | New-device sign-in with two factors (3.7) | Sign in with Apple, and since 2026-12-09 no other session opens an Apple person's data; that this satisfies 3.7 is our reading |
 | Use on the web (3.4) and a hosted server (3.2, Developer Agreement 2.9) | `docs/SECURITY-PROGRAM.md`, with the quotes |
@@ -33,7 +33,8 @@ FinanceKit, WWDC24); developer.apple.com/financekit; the FinanceKit APIs Addendu
 - The privacy page said balances come from FinanceKit (they are never read) and did not
   say what turning access off does (3.6).
 - Settings (apps and web) and the consent page implied Claude reads everything. They now
-  say it never sees Apple Wallet. `tests/connector_policy.test.mjs` holds the pages.
+  say it reads Apple Wallet only if the person turns that on (since 2026-12-28, Decision
+  077). `tests/connector_policy.test.mjs` holds the pages.
 - Restricted Wallet data (`FinanceError.dataRestricted`) is said in plain words.
 
 - Spending by category, each beside the month before, on web, iPhone and Mac (2.1;

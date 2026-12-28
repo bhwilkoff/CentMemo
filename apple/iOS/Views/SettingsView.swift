@@ -16,6 +16,7 @@ struct SettingsView: View {
     @State private var removing: LifeValue?
     @State private var walletAccounts: [WalletAccount] = []
     @State private var unshared: Set<String> = []
+    @State private var claudeWallet = APIClient.ClaudeWallet()
     @State private var walletRemoval: WalletRemoval?
     private let finance = FinanceSources.current
     @FocusState private var naming: String?
@@ -242,6 +243,14 @@ struct SettingsView: View {
             } footer: {
                 Text("\(ConnectorPolicy.claudeReads) In Claude, open Settings, then Connectors, then Add custom connector.")
             }
+            if ConnectorPolicy.sharesWallet, claudeWallet.offered, finance.unavailableReason == nil || !walletAccounts.isEmpty {
+                Section {
+                    Toggle("Let Claude read Apple Wallet purchases", isOn: Binding(get: { claudeWallet.allowed }, set: { on in Task { await letClaude(on) } }))
+                        .accessibilityIdentifier("claude-wallet")
+                } footer: {
+                    Text(ConnectorPolicy.walletChoice)
+                }
+            }
         case .account:
             Section("Account") {
                 if let email = session.email { LabeledContent("Signed in as", value: email) }
@@ -266,10 +275,17 @@ struct SettingsView: View {
         } catch { failed(.themes, error) }
     }
     private func loadWallet() async {
+        claudeWallet = (try? await APIClient.shared.claudeWallet()) ?? claudeWallet
         cardImported = (try? await APIClient.shared.hasImportedAppleCard()) ?? cardImported
         guard let held = try? await APIClient.shared.walletAccounts() else { return }
         unshared = held.isEmpty ? [] : await finance.unshared(since: Shared.financeToken(FinanceSources.tokenKey(session.email)))
         walletAccounts = held
+    }
+    private func letClaude(_ on: Bool) async {
+        let before = claudeWallet.allowed
+        claudeWallet.allowed = on
+        do { try await APIClient.shared.setClaudeWallet(on); if errorAt == .claude { error = nil } }
+        catch { claudeWallet.allowed = before; failed(.claude, error) }
     }
     private func removeWallet(_ r: WalletRemoval) async {
         do {
@@ -420,6 +436,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 struct ExportPath {
     let name: String, steps: String
     static let all = [
+        ExportPath(name: "Your bank", steps: "On your bank's website, open the account and look for Export or Download, then choose CSV. CentMemo asks about anything the file leaves out."),
         ExportPath(name: "Apple Card", steps: "In Wallet, open Apple Card, then Card Balance, then Export Transactions (CSV). Or export from card.apple.com."),
         ExportPath(name: "Venmo", steps: "In Venmo, tap Me, then the gear, then Statements. Pick a month and download it, once for each month you want."),
         ExportPath(name: "PayPal", steps: "On paypal.com (the app can't export): open Activity, tap the download icon, choose Custom, pick up to 12 months and CSV. Big reports can take a while; PayPal emails you."),
@@ -427,8 +444,7 @@ struct ExportPath {
     ]
 }
 
-/// Picks an Apple Card CSV export with the system file importer and imports
-/// it through the same idempotent path as the web (Decision 057).
+/// Picks a CSV export with the system file importer and imports it through the same idempotent path as the web (Decision 057).
 @Observable
 final class ImportStatus {
     static let shared = ImportStatus()
@@ -446,14 +462,18 @@ struct ImportButton: View {
         nonmutating set { status.text = newValue }
     }
     @State private var working = false
+    @State private var checking: PendingImport?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
             Button(working ? "Importing…" : "Import a CSV") { picking = true }.disabled(working)
             if let result { Text(result).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).accessibilityIdentifier("import-result") }
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .plainText]) { picked in
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText]) { picked in
             Task { await importFile(picked) }
+        }
+        .sheet(item: $checking) { p in
+            ImportCheckView(p) { answers, rows in Task { await keep(p.file, rows, answers, filename: p.filename) } }
         }
         #if DEBUG
         // DEBUG door APP_IMPORT_SAMPLE=1: the same import, fed a three-row Apple Card
@@ -471,7 +491,7 @@ struct ImportButton: View {
                         try? await Task.sleep(for: .seconds(0.5))
                     }
                     guard session.isSignedIn, session.email?.lowercased() == who else { return }
-                    await importText(door == "venmo" ? Self.venmoSample : Self.sample, filename: "sample.csv")
+                    await importText(door == "venmo" ? Self.venmoSample : door == "bank" ? Self.bankSample : Self.sample, filename: "sample.csv")
                 }
             }
         }
@@ -493,6 +513,12 @@ struct ImportButton: View {
     ,,,,,,,,,,,,,,,,,,,,,"In case of errors or questions about your
     electronic transfers, contact us."
     """#
+    /// A bank outside the US: dates that read both ways, and no currency.
+    static let bankSample = """
+    Date,Amount,Description
+    03/11/2026,-18.50,SURF SHOP TORQUAY
+    04/11/2026,-6.00,FERRY SYDNEY
+    """
     static let sample = """
     Transaction Date,Clearing Date,Description,Merchant,Category,Type,Amount (USD),Purchased By
     11/18/2026,11/19/2026,"BLUE PAN PIZZA 3930 W 38TH AVE DENVER 80212 CO USA",Blue Pan Pizza,Restaurants,Purchase,64.37,Sample Person
@@ -506,7 +532,7 @@ struct ImportButton: View {
             let url = try picked.get()
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            await importText(try String(contentsOf: url, encoding: .utf8), filename: url.lastPathComponent)
+            await importText(BankFile.text(try Data(contentsOf: url)), filename: url.lastPathComponent)
         } catch {
             result = session.handle(error)
             Haptic.error()
@@ -514,17 +540,35 @@ struct ImportButton: View {
     }
 
     private func importText(_ text: String, filename: String) async {
+        do {
+            let file = try OpenedFile(text)
+            if file.asksAccount || file.askOrder != nil {
+                if file.asksAccount, file.first == nil { result = "No purchases found in this file."; Haptic.error(); return }
+                checking = PendingImport(file: file, filename: filename)
+            } else {
+                await keep(file, try file.rows(.init()), .init(), filename: filename)
+            }
+        } catch {
+            result = session.handle(error)
+            Haptic.error()
+        }
+    }
+
+    private func keep(_ file: OpenedFile, _ rows: [ImportRow], _ answers: BankFile.Answers, filename: String) async {
         working = true
         defer { working = false }
+        let account: ImportAccount = switch file.kind {
+        case .known(let kind): ImportAccount(kind)
+        case .bank: ImportAccount(bank: answers.account, rows: rows, card: answers.plainIsSpent == true)
+        }
+        guard !rows.isEmpty else {
+            result = "No purchases found in this \(account.displayName) file."
+            Haptic.error()
+            return
+        }
         do {
-            let (kind, rows) = try Money.parseAnyExport(text)
-            guard !rows.isEmpty else {
-                result = "No purchases found in this \(kind.displayName) file."
-                Haptic.error()
-                return
-            }
-            let r = try await APIClient.shared.importExport(kind, rows, filename: filename)
-            result = "\(kind.displayName): \(r.inserted) new" + (r.skipped > 0 ? ", \(r.skipped) already in CentMemo." : ".")
+            let r = try await APIClient.shared.importExport(account, rows, filename: filename)
+            result = "\(account.displayName): \(r.inserted) new" + (r.skipped > 0 ? ", \(r.skipped) already in CentMemo." : ".")
             session.didChangeData()
             Haptic.success()
         } catch {

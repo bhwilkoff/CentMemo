@@ -37,17 +37,31 @@
     });
   });
 
+  // Decision 077: offered to someone who has brought in Apple Wallet, unticked unless they
+  // turned it on before.
+  var wallet = $('#consent-wallet'), offered = false;
+  function askAboutWallet() {
+    return Promise.all([API.claudeWallet(), API.walletAccounts()]).then(function (r) {
+      offered = r[0].offered && r[1].length > 0;
+      wallet.checked = offered && r[0].allowed;
+      $('[data-wallet]').hidden = !offered;
+    }).catch(function () { offered = false; });
+  }
+
   function answer(approve) {
     root.querySelectorAll('[data-approve], [data-deny]').forEach(function (b) { b.disabled = true; });
-    var call = approve ? db.auth.oauth.approveAuthorization(id) : db.auth.oauth.denyAuthorization(id);
-    call.then(function (r) {
+    // The choice about Apple Wallet is kept first, so Claude never starts with more than was ticked.
+    var kept = approve && offered ? API.setClaudeWallet(wallet.checked) : Promise.resolve();
+    kept.then(function () {
+      return approve ? db.auth.oauth.approveAuthorization(id) : db.auth.oauth.denyAuthorization(id);
+    }).then(function (r) {
       if (r.error) return fail('Your answer could not be sent: ' + r.error.message);
       $('[data-done-text]').textContent = approve
         ? 'Connected. You can close this page.'
         : 'Not connected. Nothing was shared, and you can close this page.';
       show('done');
       if (r.data && r.data.redirect_url) location.href = r.data.redirect_url;
-    });
+    }).catch(function (e) { fail('Your answer could not be sent: ' + ((e && e.message) || 'no details') + '.'); });
   }
   $('[data-approve]').addEventListener('click', function () { answer(true); });
   $('[data-deny]').addEventListener('click', function () { answer(false); });
@@ -72,7 +86,7 @@
       $('[data-client-name]').textContent = d.client && d.client.name ? d.client.name : 'An AI agent';
       $('[data-who]').textContent = (d.user && d.user.email) || session.user.email || 'you';
       $('[data-redirect]').textContent = host(d.redirect_uri);
-      show('ask');
+      return askAboutWallet().then(function () { show('ask'); });
     });
   }).catch(function (err) { fail('Something went wrong: ' + (err && err.message ? err.message : 'no details') + '.'); });
   }

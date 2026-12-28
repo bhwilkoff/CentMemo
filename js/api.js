@@ -263,6 +263,11 @@ const API = (() => {
     must(await client().from('profiles').upsert({ ground: id }, { onConflict: 'user_id' }));
   }
 
+  // Whether the person lets Claude read what came from Apple Wallet (Decision 077).
+  const WALLET_CHOICE = 'Off until you turn it on. Claude can then read your Apple Wallet accounts and purchases and the memos you wrote on them, and what it reads is sent to Anthropic. It can never change them. When you turn this off, Claude can\u2019t read them again.';
+  async function claudeWallet() { return must(await client().rpc('claude_wallet'))[0] || { offered: false, allowed: false }; }
+  async function setClaudeWallet(on) { must(await client().rpc('set_claude_wallet', { p_on: on })); }
+
   /* ---- Values the person names ---- */
   // D14: cached with each theme's color (CentThemes.assignColors); any change clears it.
   let vals = null;
@@ -340,10 +345,11 @@ const API = (() => {
     paypal: { source_id: 'paypal', kind: 'asset', display_name: 'PayPal', institution: 'PayPal' },
     cashapp: { source_id: 'cashapp', kind: 'asset', display_name: 'Cash App', institution: 'Block' },
   };
-  async function importAppleCard(rows, filename) { return importExport('applecard', rows, filename); }
-  async function importExport(kind, rows, filename) {
+  // A bank's file goes into the account the person named (Decision 078).
+  async function importExport(kind, rows, filename, bank) {
+    const into = bank ? { source_id: await CentMoney.bankAccountId(bank.name), kind: bank.card ? 'liability' : 'asset', display_name: bank.name.trim().slice(0, 120), currency: rows[0].currency } : EXPORT_ACCOUNTS[kind];
     const account = must(await client().from('accounts').upsert(
-      { source: 'csv', ...EXPORT_ACCOUNTS[kind] },
+      { source: 'csv', ...into },
       { onConflict: 'user_id,source,source_id' }).select('id').single());
     const batch = must(await client().from('import_batches').insert(
       { source: 'csv', filename: String(filename || '').slice(0, 255), row_count: rows.length }).select('id').single());
@@ -436,6 +442,6 @@ const API = (() => {
     walletAccounts, deleteWallet, makeShare, shares, turnOffShare, walletIds, getShare, SHARED_PICTURES, setPhoto, addAttachment, removeAttachment,
     MCP_URL, client, session, onAuthChange, signInWithApple, finishAppleRedirect, signOut, appleCodeForDeletion, deleteAccount,
     unexamined, suggestions, themeCounts, transactionCount, month, latestMonth, firstMonth, memoMonths, everyStory, atSetting, transaction, stories,
-    values, addValue, settingPlaces, copyUrls, setSkipped, renameValue, deleteValue, settingNames, renameSetting, saveMemo, importAppleCard, importExport, GROUNDS, ground, setGround,
+    values, addValue, settingPlaces, copyUrls, setSkipped, renameValue, deleteValue, settingNames, renameSetting, saveMemo, WALLET_CHOICE, claudeWallet, setClaudeWallet, importExport, GROUNDS, ground, setGround,
   };
 })();

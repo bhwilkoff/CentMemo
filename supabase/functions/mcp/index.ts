@@ -74,18 +74,16 @@ function txnLine(t: any, withMemo = true, names: Record<string, string> = {}): s
   return line;
 }
 
-// FinanceKit APIs Addendum 3.2: FinanceKit Account Data may not reach a
-// third party (Anthropic, for a person's Claude) without Apple's written
-// permission, and consent does not override that. Until Apple permits it,
-// every read below goes through these helpers, which drop FinanceKit rows.
-// tests/connector_guard.test.mjs fails if a query bypasses them.
-const SHARE_FINANCEKIT = false;
-// deno-lint-ignore no-explicit-any
-function guarded(q: any, column = 'source') { return SHARE_FINANCEKIT ? q : q.neq(column, 'financekit'); }
+// Apple Wallet (Decision 077; FinanceKit APIs Addendum 3.2). A person's own Claude reads
+// what came from Wallet only when all three agree: this switch, the database's
+// (private.wallet_sharing_open), and the person, who turns it on in CentMemo. The database
+// enforces the last two on the token itself; here every read goes through guarded(), which
+// drops FinanceKit rows otherwise. tests/connector_guard.test.mjs fails if a query bypasses it.
+const SHARE_FINANCEKIT = true;
 
 // Said wherever nothing is found, so a person whose purchases all come from Apple Wallet
 // hears why Claude has none, and never that there are none.
-const NOT_SHARED = SHARE_FINANCEKIT ? '' : ' Purchases from Apple Wallet stay in CentMemo and are not shared with Claude, so this covers only imported exports.';
+const NOT_SHARED_TEXT = ' Claude is not given purchases from Apple Wallet unless the person turns that on in CentMemo, in Settings under Connect Claude, so this covers only imported files.';
 
 const TXN_COLUMNS = 'id, txn_date, amount_minor, currency, merchant, description, category, txn_type, status, memos(body, memo_values(life_values(name)))';
 
@@ -104,6 +102,12 @@ Deno.serve(
     [withOAuthProtectedResource({ resourceServer }), withSupabase({ auth: 'user' })],
     // deno-lint-ignore no-explicit-any
     async (req: Request, { supabase }: any) => {
+      // Asked on every request, so turning it off ends it at the next question. No answer is a no.
+      const choice = SHARE_FINANCEKIT ? await supabase.rpc('claude_wallet') : { data: null };
+      const shares = SHARE_FINANCEKIT && choice.data?.[0]?.allowed === true;
+      const NOT_SHARED = shares ? '' : NOT_SHARED_TEXT;
+      // deno-lint-ignore no-explicit-any
+      const guarded = (q: any, column = 'source') => shares ? q : q.neq(column, 'financekit');
       const txns = (cols: string) => guarded(supabase.from('transactions').select(cols));
       async function idsForValue(name: string): Promise<string[]> {
         const r = await supabase.from('memo_values').select('transaction_id, life_values!inner(name)').ilike('life_values.name', name);
@@ -118,17 +122,17 @@ Deno.serve(
         .then((r: any) => Object.fromEntries((r.data || []).map((x: any) => [x.setting, x.name])));
 
       const handler = createMcpHandler(() => {
-        const server = new McpServer({ name: 'centmemo', version: '0.1.2' });
+        const server = new McpServer({ name: 'centmemo', version: '0.2.0' });
 
         server.registerTool('list_accounts', {
           title: 'List accounts',
-          description: 'The financial accounts this person has brought into CentMemo by importing an export, with each one\'s kind and currency.',
+          description: 'The financial accounts this person has brought into CentMemo, by importing a file or, if they let Claude read them, from Apple Wallet, with each one\'s kind and currency.',
           inputSchema: z.object({}),
           annotations: { ...READ_ONLY, title: 'List accounts' },
         }, async () => {
           const r = await guarded(supabase.from('accounts').select('id, display_name, institution, kind, currency, source')).order('display_name');
           if (r.error) throw new Error(r.error.message);
-          if (!r.data.length) return text('No imported accounts.' + NOT_SHARED + ' The person can import an export, such as Apple Card\'s, at centmemo.com or in the CentMemo app.');
+          if (!r.data.length) return text((shares ? 'No accounts yet.' : 'No imported accounts.') + NOT_SHARED + ' The person can bring in purchases at centmemo.com or in the CentMemo app.');
           // deno-lint-ignore no-explicit-any
           return text(r.data.map((a: any) => `- ${clean(a.display_name, 80)} | ${a.kind} | ${a.currency}` +
             ` | from ${a.source === 'csv' ? 'an imported export' : 'Apple Wallet'} | id: ${a.id}`).join('\n'));
@@ -207,7 +211,7 @@ Deno.serve(
           }),
           annotations: { ...READ_ONLY, title: 'Spending summary' },
         }, async ({ from, to, group_by }) => {
-          const r = await supabase.rpc('spending_summary', { from_date: from, to_date: to, group_by, exclude_financekit: !SHARE_FINANCEKIT });
+          const r = await supabase.rpc('spending_summary', { from_date: from, to_date: to, group_by, exclude_financekit: !shares });
           if (r.error) throw new Error(r.error.message);
           if (!r.data.length) return text(`Nothing recorded from ${from} to ${to}.${NOT_SHARED}`);
           // deno-lint-ignore no-explicit-any

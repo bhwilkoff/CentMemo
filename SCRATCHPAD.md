@@ -19,7 +19,8 @@
 - **Live**: centmemo.com over HTTPS (web app, `/connect/`, `/privacy/`,
   `/terms/`, `/brand/`). Apple sign-in on the web verified by Ben.
 - **Connector**: verified end to end as Claude drives it (`tools/test_connector.mjs`);
-  read-only enforced in SQL; Wallet rows never shared (Addendum 3.2).
+  read-only enforced in SQL; Wallet rows only for a person who turned that on
+  (Decision 077, 2026-12-28; App Review is asked about Addendum 3.2).
 - **iOS**: every major update ships to TestFlight (Ben, 2026-11-24). current
   builds carry the Wallet background delivery extension (first delivery seen 2026-11-24),
   the share studio, story links, and the Mac app.
@@ -28,9 +29,9 @@
   glass tiers; iPad Pro glass tier only.
 - **Look**: paper, ink, sanguine pencil; the person's color as marks only
   (`docs/DESIGN.md`, Decision 060).
-- **Waiting on Apple**: Addendum 3.2, Developer Support case 103023652799. The
-  2026-12-09 reply did not answer it; follow-up drafted in Gmail. Audit and open
-  gaps: `docs/store/FINANCEKIT-COMPLIANCE.md`.
+- **App Store 1.0**: being submitted 2026-12-28 with Wallet reading offered, free, every
+  country but mainland China, released by Ben. Apple won't rule on Addendum 3.2 before
+  a submission (case 103023652799, 2026-12-28). Audit and open gaps: `docs/store/FINANCEKIT-COMPLIANCE.md`.
 - **Blocked on Ben**:
   - The Claude Duet test, once live and once in a scheduled task (Ben added the connector 2026-11-22; no later note says either ask was made).
   - iPad UI Automation (Settings > Developer): Verified: 2026-12-17, the last attempt on 2026-11-26 still needed the iPad's passcode ("Not seen: a real Apple Pencil (iPad needs its passcode for XCTest)") and nothing later says it was done.

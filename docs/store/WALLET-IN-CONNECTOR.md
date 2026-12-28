@@ -1,6 +1,25 @@
 # Apple Wallet data in the Claude connector: the turn-on commit
 
-Status: **built, off.** Decision 066.
+Status: **on for each person who turns it on, since 2026-12-28.** Decision 077, which
+replaces Decision 066's wait and the commit planned below. The rest of this page is
+the history.
+
+Apple Developer Support, 2026-12-28, case 103023652799: "We can't provide preapproval
+or guidance on ideas or concepts. After your submission, we'll provide feedback during
+the review process." Apple has not given permission. Ben, the same day: "No! The whole
+point of the email is saying that they cannot give advice about the feature unless I
+submit it with the feature turned on."
+
+**To turn it off for everyone at once**, in the Supabase SQL editor:
+
+    create or replace function private.wallet_sharing_open() returns boolean
+      language sql stable set search_path = '' as $$ select false $$;
+
+Every request from Claude for Wallet data is refused from then on, and the switch
+disappears from the app and the website. Put `true` back to undo it. Then change the
+pages (`tests/connector_policy.test.mjs` lists them).
+
+Status before that: built, off. Decision 066.
 
 Apple answered on 2026-11-23 (Kavya, Wallet Entitlements, Case-ID 23676235):
 they are "unable to provide guidance or confirmation" on whether the connector

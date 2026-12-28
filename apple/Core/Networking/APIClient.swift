@@ -498,6 +498,17 @@ final class APIClient {
                       body: ["ground": g.rawValue], prefer: "resolution=merge-duplicates")
     }
 
+    /// Whether the person lets Claude read what came from Apple Wallet, and whether that
+    /// is offered at all (Decision 077).
+    struct ClaudeWallet: Decodable { var offered = false, allowed = false }
+    func claudeWallet() async throws -> ClaudeWallet {
+        let rows: [ClaudeWallet] = try await rest("rpc/claude_wallet", [])
+        return rows.first ?? ClaudeWallet()
+    }
+    func setClaudeWallet(_ on: Bool) async throws {
+        try await raw("rest/v1/rpc/set_claude_wallet", method: "POST", body: ["p_on": on])
+    }
+
     // MARK: - Values the person names
 
     func values() async throws -> [LifeValue] {
@@ -609,26 +620,22 @@ final class APIClient {
 
     struct ImportResult { let inserted: Int; let skipped: Int }
 
-    func importAppleCard(_ rows: [ImportRow], filename: String) async throws -> ImportResult {
-        try await importExport(.applecard, rows, filename: filename)
-    }
-
-    /// Any exported source (S1/S2), each into its own account.
-    func importExport(_ kind: Money.ExportKind, _ rows: [ImportRow], filename: String) async throws -> ImportResult {
+    /// Any exported source (S1/S2) or a bank's file (Decision 078), each into its own account.
+    func importExport(_ account: ImportAccount, _ rows: [ImportRow], filename: String) async throws -> ImportResult {
         struct IDRow: Decodable { let id: String }
         let accountData = try await raw("rest/v1/accounts", query: [.init(name: "on_conflict", value: "user_id,source,source_id"),
                                                                     .init(name: "select", value: "id")], method: "POST",
-                                        body: ["source": "csv", "source_id": kind.rawValue, "kind": kind.accountKind,
-                                               "display_name": kind.displayName, "institution": kind.institution],
+                                        body: ["source": "csv", "source_id": account.sourceID, "kind": account.kind, "display_name": account.displayName,
+                                               "institution": account.institution, "currency": account.currency],
                                         prefer: "return=representation,resolution=merge-duplicates")
-        guard let account = try JSONDecoder().decode([IDRow].self, from: accountData).first else { throw APIError.decoding("account") }
+        guard let into = try JSONDecoder().decode([IDRow].self, from: accountData).first else { throw APIError.decoding("account") }
         let batchData = try await raw("rest/v1/import_batches", query: [.init(name: "select", value: "id")], method: "POST",
                                       body: ImportBatch(source: "csv", filename: String(filename.prefix(255)), row_count: rows.count),
                                       prefer: "return=representation")
         guard let batch = try JSONDecoder().decode([IDRow].self, from: batchData).first else { throw APIError.decoding("batch") }
         var inserted = 0
         for start in stride(from: 0, to: rows.count, by: 500) {
-            let chunk = rows[start..<min(start + 500, rows.count)].map { UpsertRow(row: $0, accountID: account.id, batchID: batch.id) }
+            let chunk = rows[start..<min(start + 500, rows.count)].map { UpsertRow(row: $0, accountID: into.id, batchID: batch.id) }
             let got = try await raw("rest/v1/transactions", query: [.init(name: "on_conflict", value: "user_id,source,source_id"),
                                                                     .init(name: "select", value: "id")], method: "POST",
                                     body: chunk, prefer: "return=representation,resolution=ignore-duplicates")
@@ -640,7 +647,7 @@ final class APIClient {
         if !cleared.isEmpty {
             struct Pending: Decodable { let id: String; let source_id: String }
             struct Now: Encodable { let status = "booked"; let posted_date: String? }
-            let pending: [Pending] = try await rest("transactions", [.init(name: "select", value: "id,source_id"), .init(name: "account_id", value: "eq." + account.id),
+            let pending: [Pending] = try await rest("transactions", [.init(name: "select", value: "id,source_id"), .init(name: "account_id", value: "eq." + into.id),
                                                                     .init(name: "status", value: "eq.pending"), .init(name: "limit", value: "1000")])
             for p in pending {
                 guard let r = cleared[p.source_id] else { continue }

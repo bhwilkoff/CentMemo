@@ -7,6 +7,7 @@
 //
 // Needs ~/.centmemo/test-users.json. Run: node tools/test_connector.mjs
 // (public address by default; CONNECTOR_MCP_URL=<direct Supabase URL> checks the old one).
+import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { PROJECT, KEY, LOCAL, users } from './test_server.mjs';
 
@@ -110,7 +111,7 @@ for (const [name, args] of Object.entries(calls)) {
 for (const [name, args] of [['search_transactions', { from: '2001-01-01', to: '2001-01-02' }], ['spending_summary', { from: '2001-01-01', to: '2001-01-02', group_by: 'month' }],
   ['get_memos', { from: '2001-01-01', to: '2001-01-02' }], ['unexamined_transactions', { from: '2099-01-01' }]]) {
   const t = ((await rpc('tools/call', { name, arguments: args })).json.result?.content || []).map((c) => c.text).join('\n');
-  ok(/Apple Wallet stay in CentMemo and are not shared with Claude/.test(t) && !/Every purchase/.test(t), `${name}, empty: ${t.slice(0, 60)}`);
+  ok(/not given purchases from Apple Wallet unless the person turns that on/.test(t) && !/Every purchase/.test(t), `${name}, empty: ${t.slice(0, 60)}`);
 }
 
 // 6b. Skip (Decision 065): an event the person skipped never reaches Claude's
@@ -157,9 +158,10 @@ const upd = await fetch(PROJECT + '/rest/v1/memos?transaction_id=not.is.null', {
 ok(!upd.ok || (await upd.json()).length === 0, `agent token changes no memo (${upd.status})`);
 // Control: the same insert with the person's own token succeeds, so the 403 above
 // comes from the token being an agent's, not from inserts being broken.
-// Addendum 3.2 at the database, not only in the connector's code: the token itself
-// reaches nothing from Wallet (Decision 068). A made-up Wallet purchase, every direct way in.
-console.log('the token cannot reach Wallet');
+// Apple Wallet (Decision 077; Addendum 3.2), at the database and not only in the connector's
+// code: the token reaches nothing until the person says yes, an agent can't say it for them,
+// and their no takes effect at once. A made-up Wallet purchase, every direct way in.
+console.log('Wallet, only while the person allows it');
 {
   const post = async (table, body) => (await (await fetch(`${PROJECT}/rest/v1/${table}`, { method: 'POST', headers: { ...asOwner, prefer: 'return=representation' }, body: JSON.stringify(body) })).json())[0];
   const get = async (path, headers) => { const r = await fetch(`${PROJECT}/rest/v1/${path}`, { headers }); return r.ok ? r.json() : []; };
@@ -174,20 +176,58 @@ console.log('the token cannot reach Wallet');
     await post('import_batches', { source: 'financekit', filename: 'agent-probe', row_count: 1 });
     await post('setting_names', { setting: 'Walletprobe Cafe', name: 'Probe' });
     await post('setting_places', { setting: 'Walletprobe Cafe', name: 'Probe', lat: 1, lon: 1 });
-    const ways = [['transactions', `transactions?select=id&id=eq.${tx.id}`], ['accounts', `accounts?select=id&id=eq.${acc.id}`], ['balances', `balances?select=id&account_id=eq.${acc.id}`],
-      ['memos', `memos?select=body&transaction_id=eq.${tx.id}`], ['memo themes', `memo_values?select=value_id&transaction_id=eq.${tx.id}`], ['attachments', `attachments?select=id&transaction_id=eq.${tx.id}`],
-      ['imports', 'import_batches?select=id&filename=eq.agent-probe'], ['setting names', 'setting_names?select=name&setting=eq.Walletprobe%20Cafe'], ['setting places', 'setting_places?select=name&setting=eq.Walletprobe%20Cafe']];
-    for (const [what, path] of ways) {
-      ok((await get(path, asOwner)).length === 1, `control: the person reads their Wallet ${what}`);
-      ok((await get(path, asAgent)).length === 0, `the agent's token reads no Wallet ${what}`);
+    const open = [['transactions', `transactions?select=id&id=eq.${tx.id}`], ['accounts', `accounts?select=id&id=eq.${acc.id}`], ['balances', `balances?select=id&account_id=eq.${acc.id}`],
+      ['memos', `memos?select=body&transaction_id=eq.${tx.id}`], ['memo themes', `memo_values?select=value_id&transaction_id=eq.${tx.id}`], ['setting names', 'setting_names?select=name&setting=eq.Walletprobe%20Cafe']];
+    const closed = [['attachments', `attachments?select=id&transaction_id=eq.${tx.id}`], ['imports', 'import_batches?select=id&filename=eq.agent-probe'], ['setting places', 'setting_places?select=name&setting=eq.Walletprobe%20Cafe']];
+    const call = async (fn, body, headers) => { const r = await fetch(`${PROJECT}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(body) }); return r.ok ? JSON.stringify(r.status === 204 ? 'done' : await r.json()) : null; };
+    const choose = (on) => call('set_claude_wallet', { p_on: on }, asOwner);
+    const range = { from_date: '2019-01-01', to_date: '2019-01-31', group_by: 'month' };
+    const claude = async (name, args) => ((await rpc('tools/call', { name, arguments: args })).json.result?.content || []).map((c) => c.text).join('\n');
+    const said = async () => [await claude('search_transactions', { from: '2019-01-01', to: '2019-01-31' }), await claude('get_memos', { from: '2019-01-01', to: '2019-01-31' }),
+      await claude('spending_summary', { from: '2019-01-01', to: '2019-01-31', group_by: 'month' }), await claude('list_accounts', {})];
+    const none = async (when) => {
+      for (const [what, path] of [...open, ...closed]) ok((await get(path, asAgent)).length === 0, `${when}: the token reads no Wallet ${what}`);
+      ok(!/123/.test(await call('spending_summary', { ...range, exclude_financekit: false }, asAgent)), `${when}: nor a total of it, even when it asks for one`);
+      ok(!(await said()).some((t) => /probe cafe|wallet probe|\$1\.23/i.test(t)), `${when}: Claude's tools say nothing of it`);
+    };
+    await choose(false);
+    for (const [what, path] of [...open, ...closed]) ok((await get(path, asOwner)).length === 1, `control: the person reads their Wallet ${what}`);
+    ok(/123/.test(await call('spending_summary', { ...range, exclude_financekit: false }, asOwner)), 'control: and a total of it');
+    await none('before a yes');
+
+    ok(await call('set_claude_wallet', { p_on: true }, asAgent) === null, 'an agent cannot say yes for the person');
+    const patched = await fetch(`${PROJECT}/rest/v1/profiles?user_id=not.is.null`, { method: 'PATCH', headers: asAgent, body: JSON.stringify({ claude_wallet_at: new Date().toISOString() }) });
+    ok(!patched.ok || (await patched.json()).length === 0, `nor write it in directly (${patched.status})`);
+    ok(/"offered":true,"allowed":false/.test(await call('claude_wallet', {}, asAgent)), 'the choice still reads as no');
+
+    ok(await choose(true) !== null && /"allowed":true/.test(await call('claude_wallet', {}, asOwner)), 'the person says yes');
+    for (const [what, path] of open) ok((await get(path, asAgent)).length === 1, `after a yes: the token reads Wallet ${what}`);
+    for (const [what, path] of closed) ok((await get(path, asAgent)).length === 0, `after a yes: still no Wallet ${what}`);
+    const now = await said();
+    ok(/Probe[^\n]*Walletprobe Cafe[\s\S]*A Wallet probe memo/.test(now[0]) && /A Wallet probe memo/.test(now[1]) && /\$1\.23/.test(now[2]) && /Wallet probe[^\n]*from Apple Wallet/.test(now[3]), 'Claude finds the purchase, its memo, its total, and its account');
+    ok(!/unless the person turns that on/.test(await claude('search_transactions', { from: '2001-01-01', to: '2001-01-02' })), 'an empty answer no longer says Wallet is left out');
+    const wrote = await fetch(`${PROJECT}/rest/v1/memos?transaction_id=eq.${tx.id}`, { method: 'PATCH', headers: asAgent, body: JSON.stringify({ body: 'agent edit' }) });
+    ok(!wrote.ok || (await wrote.json()).length === 0, 'and still changes nothing');
+
+    // The one switch that ends it for everyone. Only a test server's can be thrown here.
+    if (LOCAL) {
+      const flip = (on) => execFileSync('docker', ['exec', '-i', 'supabase_db_centmemo-local', 'psql', '-U', 'postgres', '-qc', `create or replace function private.wallet_sharing_open() returns boolean language sql immutable set search_path = '' as 'select ${on}'`]);
+      flip(false);
+      try { await none('switched off for everyone'); ok(/"offered":false,"allowed":false/.test(await call('claude_wallet', {}, asOwner)), 'and the choice is no longer offered'); }
+      finally { flip(true); }
+      ok((await get(open[0][1], asAgent)).length === 1, 'control: switched back on, their yes still stands');
     }
-    const call = async (fn, body, headers) => { const r = await fetch(`${PROJECT}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(body) }); return JSON.stringify(r.ok ? await r.json() : null); };
-    const range = { from_date: '2019-01-01', to_date: '2019-01-31', group_by: 'month', exclude_financekit: false };
-    ok(/123/.test(await call('spending_summary', range, asOwner)) && !/123/.test(await call('spending_summary', range, asAgent)), 'nor a total of it, even when it asks for one');
+    await choose(false);
+    await none('after a no');
     await fetch(`${PROJECT}/rest/v1/memos?transaction_id=eq.${tx.id}`, { method: 'DELETE', headers: asOwner });
     ok((await get(`unexamined_transactions?select=id&id=eq.${tx.id}`, asOwner)).length === 1 && (await get(`unexamined_transactions?select=id&id=eq.${tx.id}`, asAgent)).length === 0, 'nor as unexamined');
     ok((await get('transactions?select=id&source=eq.csv&limit=1', asAgent)).length === 1 && (await get('memos?select=body&limit=1', asAgent)).length === 1 && (await get('memo_values?select=value_id&limit=1', asAgent)).length === 1, 'control: imported purchases, their memos and themes are still shared');
+    // Taking Wallet away takes the yes with it.
+    await choose(true);
+    await fetch(`${PROJECT}/rest/v1/accounts?id=eq.${acc.id}`, { method: 'DELETE', headers: asOwner });
+    ok(/"allowed":false/.test(await call('claude_wallet', {}, asOwner)), 'deleting what came from Wallet ends the yes, so connecting it again asks again');
   } finally {
+    await fetch(`${PROJECT}/rest/v1/rpc/set_claude_wallet`, { method: 'POST', headers: asOwner, body: '{"p_on":false}' });
     for (const p of [`accounts?id=eq.${acc.id}`, 'import_batches?filename=eq.agent-probe', 'setting_names?setting=eq.Walletprobe%20Cafe', 'setting_places?setting=eq.Walletprobe%20Cafe']) await fetch(`${PROJECT}/rest/v1/${p}`, { method: 'DELETE', headers: asOwner });
   }
 }
