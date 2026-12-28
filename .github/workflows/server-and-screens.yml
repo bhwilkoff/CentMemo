@@ -115,12 +115,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
-      # The python3 that ships in Xcode 27.3 starts itself again and again until it dies.
+      # sim_uitest.py loads frame_blind.py, which without its library restarts itself without end.
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Tools
         run: |
+          python3 -m pip install --quiet pillow
           for t in xcodegen postgresql@17 postgrest; do brew list "$t" >/dev/null 2>&1 || brew install "$t"; done
           echo "PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
           xcodegen generate
