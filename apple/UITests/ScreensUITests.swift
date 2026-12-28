@@ -10,11 +10,15 @@ final class ScreensUITests: DeviceTestCase {
         then?(app)
         sleep(2)
         shot(app, "screen-" + name)
+        // A load the page dropped for a newer one once showed as this (2026-12-28).
+        XCTAssertFalse(app.staticTexts["Canceled."].exists, "\(name): no message about the app's own work")
         var found: [String] = []
-        try app.performAccessibilityAudit { issue in
+        func audit() throws { found = []; try app.performAccessibilityAudit { issue in
             found.append("\(issue.compactDescription) | \(issue.element?.elementType.rawValue ?? 0) | \(issue.element?.label.prefix(60) ?? "-") | \(issue.element?.identifier ?? "")")
             return true
-        }
+        } }
+        // A shared Mac can run out the audit's own clock once.
+        do { try audit() } catch { print("A11Y \(name): the audit ran again, \(error.localizedDescription)"); try audit() }
         let list = XCTAttachment(string: found.joined(separator: "\n"))
         list.name = "audit-" + name; list.lifetime = .keepAlways
         add(list)

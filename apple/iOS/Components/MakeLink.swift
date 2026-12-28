@@ -293,7 +293,7 @@ struct YourLinksSection: View {
 
     private func load() async {
         error = nil
-        do { links = try await APIClient.shared.shares() } catch { self.error = session.handle(error) }
+        do { links = try await APIClient.shared.shares() } catch { if !Task.isCancelled { self.error = session.handle(error) } }
     }
     private func turnOff(_ l: StoryLink) async {
         do { try await APIClient.shared.turnOffShare(l.code); off.insert(l.code); error = nil; Haptic.success() }

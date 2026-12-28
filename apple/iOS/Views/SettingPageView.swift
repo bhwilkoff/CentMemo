@@ -126,7 +126,7 @@ struct SettingPageView: View {
                 places = model
                 await model.load(setting: name, shownName: shown, entries: entries)
             }
-        } catch { self.error = session.handle(error) }
+        } catch { if !Task.isCancelled { self.error = session.handle(error) } }
         loading = false
     }
 }

@@ -131,7 +131,11 @@ struct SettingsView: View {
     @ViewBuilder private func problem(_ p: SettingsPane) -> some View {
         if let error, errorAt == p { Section { Text(error).foregroundStyle(Color.semanticError) } }
     }
-    private func failed(_ p: SettingsPane, _ e: Error) { error = session.handle(e); errorAt = p }
+    /// A load this page itself dropped, for a newer one, is not a failure to show.
+    private func failed(_ p: SettingsPane, _ e: Error) {
+        guard !Task.isCancelled, (e as? URLError)?.code != .cancelled else { return }
+        error = session.handle(e); errorAt = p
+    }
 
     @ViewBuilder private func section(_ p: SettingsPane) -> some View {
         switch p {

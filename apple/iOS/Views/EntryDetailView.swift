@@ -176,9 +176,10 @@ struct EntryDetailView: View {
                 .ignoresSafeArea()
         }
         .onChange(of: picked) { _, item in
-            guard let ref = item?.itemIdentifier else { return }
+            guard let item else { return }
             picked = nil
             picking = false
+            guard let ref = item.itemIdentifier else { error = "CentMemo couldn't find that photo in your library."; Haptic.error(); return }
             Task { await attach(ref) }
         }
     }
@@ -412,7 +413,7 @@ struct EntryDetailView: View {
             }
             #endif
             error = nil
-        } catch { self.error = session.handle(error) }
+        } catch { if !Task.isCancelled { self.error = session.handle(error) } }
         loading = false
     }
 
