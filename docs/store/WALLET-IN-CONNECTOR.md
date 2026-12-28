@@ -13,7 +13,7 @@ submit it with the feature turned on."
 **To turn it off for everyone at once**, in the Supabase SQL editor:
 
     create or replace function private.wallet_sharing_open() returns boolean
-      language sql stable set search_path = '' as $$ select false $$;
+      language sql immutable set search_path = '' as 'select false';
 
 Every request from Claude for Wallet data is refused from then on, and the switch
 disappears from the app and the website. Put `true` back to undo it. Then change the

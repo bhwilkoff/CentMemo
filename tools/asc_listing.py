@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Put CentMemo's listing words and App Review notes in App Store Connect, and say what is
-already on file for the answers only the owner may give (age rating, content rights, price,
-availability). Those are read here and never set, and nor is the App Privacy label, which
-the API cannot reach.
+already on file for the answers only the owner may give (age rating, content rights). Those
+are read here and never set, and nor is the App Privacy label, which the API cannot reach.
+Price and countries are set only when asked: Ben, 2026-12-28, free, in "all countries".
 
     python3 tools/asc_listing.py --dry-run
-    python3 tools/asc_listing.py [--phone-from com.example.app]
+    python3 tools/asc_listing.py [--phone-from com.example.app] [--free] [--everywhere-except CHN]
 
 The words are docs/store/LISTING.md, the notes docs/store/REVIEW-NOTES.md below its line.
 --phone-from copies the review contact phone the owner already gave Apple for another of
@@ -52,6 +52,50 @@ def words():
     return w
 
 
+def missing(call):
+    """What the call returns, or None where App Store Connect has nothing there yet."""
+    try:
+        return call()
+    except Exception as e:
+        if "404" in str(e) or "NOT_FOUND" in str(e):
+            return None
+        raise
+
+
+def make_free(aid, dry):
+    """One price, zero, from the United States' price list; Apple carries it to every country."""
+    points = r.call(f"v1/apps/{aid}/appPricePoints?filter[territory]=USA&limit=200")["data"]
+    zero = next(p["id"] for p in points if float(p["attributes"]["customerPrice"]) == 0)
+    print(("    would set " if dry else "    set ") + "price: free")
+    if not dry:
+        r.call("v1/appPriceSchedules", "POST", {
+            "data": {"type": "appPriceSchedules", "relationships": {
+                "app": {"data": {"type": "apps", "id": aid}}, "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+                "manualPrices": {"data": [{"type": "appPrices", "id": "${free}"}]}}},
+            "included": [{"type": "appPrices", "id": "${free}", "attributes": {"startDate": None},
+                          "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": zero}}}}]})
+
+
+def set_countries(aid, leave_out, dry):
+    every = [t["id"] for t in r.call("v1/territories?limit=200")["data"]]
+    if set(leave_out) - set(every):
+        raise SystemExit(f"FAIL not a country App Store Connect knows: {sorted(set(leave_out) - set(every))}")
+    print(("    would set " if dry else "    set ") + f"availability: {len(every) - len(leave_out)} of {len(every)} countries, not {', '.join(leave_out) or 'any left out'}")
+    held = missing(lambda: r.call(f"v2/appAvailabilities/{aid}/territoryAvailabilities?include=territory&limit=200"))
+    if held and held["data"]:
+        for t in held["data"]:
+            want = t["relationships"]["territory"]["data"]["id"] not in leave_out
+            if t["attributes"]["available"] != want and not dry:
+                r.call(f"v1/territoryAvailabilities/{t['id']}", "PATCH", {"data": {"type": "territoryAvailabilities", "id": t["id"], "attributes": {"available": want}}})
+    elif not dry:
+        r.call("v2/appAvailabilities", "POST", {
+            "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {
+                "app": {"data": {"type": "apps", "id": aid}},
+                "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${%s}" % t} for t in every]}}},
+            "included": [{"type": "territoryAvailabilities", "id": "${%s}" % t, "attributes": {"available": t not in leave_out},
+                          "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in every]})
+
+
 def editable(aid, platform):
     return next((v for v in r.versions(aid, platform) if v["attributes"]["appStoreState"] in r.EDITABLE), None)
 
@@ -62,6 +106,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--words", action="store_true", help="print the words and stop; needs no key")
     ap.add_argument("--phone-from", help="bundle id of another app whose review phone to reuse")
+    ap.add_argument("--free", action="store_true", help="set the price to free")
+    ap.add_argument("--everywhere-except", metavar="CHN[,..]", help="sell in every country but these (three-letter codes)")
     a = ap.parse_args()
     w = words()
     if a.words:
@@ -108,7 +154,12 @@ def main():
             r.call("v1/appStoreReviewDetails", "POST", {"data": {"type": "appStoreReviewDetails", "attributes": attrs,
                    "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
 
-    print("on file, the owner's to answer (read only)")
+    if a.free:
+        make_free(aid, a.dry_run)
+    if a.everywhere_except is not None:
+        set_countries(aid, [c for c in a.everywhere_except.split(",") if c], a.dry_run)
+
+    print("on file, read back")
     def ask(what, path, show):
         try:
             print(f"    {what}: {show(r.call(path))}")
@@ -117,7 +168,7 @@ def main():
     print(f"    content rights: {app.get('contentRightsDeclaration') or 'NOT ANSWERED'}")
     ask("age rating", f"v1/appInfos/{info['id']}/ageRatingDeclaration",
         lambda d: "unanswered: " + (", ".join(k for k, v in d["data"]["attributes"].items() if v is None) or "nothing"))
-    ask("availability", f"v2/appAvailabilities/{aid}?include=territoryAvailabilities&limit[territoryAvailabilities]=50", lambda d: f"set, new countries {d['data']['attributes'].get('availableInNewTerritories')}")
+    ask("availability", f"v2/appAvailabilities/{aid}/territoryAvailabilities?include=territory&limit=200", lambda d: f"{sum(t['attributes']['available'] for t in d['data'])} countries, not " + (", ".join(t["relationships"]["territory"]["data"]["id"] for t in d["data"] if not t["attributes"]["available"]) or "any left out"))
     ask("price", f"v1/appPriceSchedules/{aid}/manualPrices?include=appPricePoint&limit=1", lambda d: ", ".join(i["attributes"].get("customerPrice", "?") for i in d.get("included", [])) or "NOT SET")
     ask("category", f"v1/appInfos/{info['id']}/primaryCategory", lambda d: d["data"]["id"])
     return 0

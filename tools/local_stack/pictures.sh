@@ -15,8 +15,19 @@ n=0
 while IFS= read -r f; do
   rel=${f#"$FROM"/}; to="$OUT/$(echo "${rel%.png}" | sed 's#/shots/#-#; s#[/ ]#-#g').jpg"
   convert "$f" -resize '900x1400>' -strip -quality 80 "$to"; n=$((n + 1))
-done < <(find "$FROM" -name '*.png' | sort)
+done < <(find "$FROM" -name '*.png' ! -path '*/profile/*' | sort)
 echo "$n pictures"; [ "$n" -gt 0 ] || exit 1
+# The store's set (docs/store/LISTING.md, in its order): the same frames, full size, no alpha.
+case "$NAME" in iPhone) STORE=iphone-6.9 ;; iPad) STORE=ipad-13 ;; *) STORE= ;; esac
+if [ -n "$STORE" ]; then
+  i=0; rm -rf "branding/store-screenshots/$STORE"; mkdir -p "branding/store-screenshots/$STORE"
+  for s in unexamined purchase story narrative settings-claude; do
+    i=$((i + 1)); f=$(find "$FROM" -path "*/all/shots/*" -name "screen-$s.png" | sort | head -1)
+    [ -n "$f" ] || { echo "no screen-$s for the store"; continue; }
+    convert "$f" -background white -alpha remove -alpha off -strip "branding/store-screenshots/$STORE/0$i-$s.png"
+  done
+  identify "branding/store-screenshots/$STORE"/*.png; git add "branding/store-screenshots/$STORE"
+fi
 git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git add "$OUT"
 git diff --cached --quiet && { echo "the same as before"; exit 0; }

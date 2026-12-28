@@ -81,6 +81,15 @@ on:
         description: "listing: bundle id of another of the owner's apps whose review phone to reuse (never printed)"
         required: false
         type: string
+      free:
+        description: 'listing: set the price to free'
+        required: false
+        default: false
+        type: boolean
+      everywhere_except:
+        description: 'listing: sell in every country but these, as CHN or CHN,XXX (blank = leave countries alone)'
+        required: false
+        type: string
 
 concurrency:
   group: appstore-submit
@@ -191,11 +200,15 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           PHONE_FROM: ${{ inputs.phone_from }}
+          FREE: ${{ inputs.free }}
+          EVERYWHERE_EXCEPT: ${{ inputs.everywhere_except }}
         run: |
           set -euo pipefail
           args=()
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           if [ -n "$PHONE_FROM" ]; then args+=(--phone-from "$PHONE_FROM"); fi
+          if [ "$FREE" = "true" ]; then args+=(--free); fi
+          if [ -n "$EVERYWHERE_EXCEPT" ]; then args+=(--everywhere-except "$EVERYWHERE_EXCEPT"); fi
           python3 tools/asc_listing.py ${args[@]+"${args[@]}"}
 
       # The tool's own success message is not evidence — read the state back.
