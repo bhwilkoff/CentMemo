@@ -57,6 +57,43 @@ jobs:
             build/qa/**/*.png
             build/local-stack/*.log
 
+  # The pictures go on the branch, beside docs/seen's others, so whoever reviews the change
+  # opens them there. A docs-only push starts nothing.
+  web-pictures:
+    needs: server
+    if: ${{ !cancelled() && needs.server.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: build/seen
+      - run: tools/local_stack/pictures.sh build/seen web
+
+  app-pictures:
+    needs: screens
+    if: ${{ !cancelled() && needs.screens.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        name: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: build/seen
+      - run: tools/local_stack/pictures.sh build/seen "${{ matrix.name }}"
+
   runner:
     if: ${{ inputs.only != 'server' }}
     uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-runner.yml@main

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Put a run's pictures where a reviewer can open them: docs/seen/<version>/<name>/, small
+# JPEGs committed to the branch the run is for. Synthetic people only. GitHub Actions only.
+#   tools/local_stack/pictures.sh <folder of PNGs> <name>
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[ "${GITHUB_ACTIONS:-}" = true ] || { echo "GitHub Actions only"; exit 1; }
+case "$GITHUB_REF_NAME" in claude/*) ;; *) echo "only a claude/ branch keeps its pictures"; exit 0 ;; esac
+FROM=$1 NAME=$2
+V=$(sed -n 's/^MARKETING_VERSION = //p' AppVersion.xcconfig)
+OUT="docs/seen/$V/$NAME"
+command -v convert >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null; }
+rm -rf "$OUT"; mkdir -p "$OUT"
+n=0
+while IFS= read -r f; do
+  rel=${f#"$FROM"/}; to="$OUT/$(echo "${rel%.png}" | sed 's#/shots/#-#; s#[/ ]#-#g').jpg"
+  convert "$f" -resize '900x1400>' -strip -quality 80 "$to"; n=$((n + 1))
+done < <(find "$FROM" -name '*.png' | sort)
+echo "$n pictures"; [ "$n" -gt 0 ] || exit 1
+git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+git add "$OUT"
+git diff --cached --quiet && { echo "the same as before"; exit 0; }
+git commit -q -m "Pictures of $V: $NAME, with made-up data"
+for _ in 1 2 3 4; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+exit 1
