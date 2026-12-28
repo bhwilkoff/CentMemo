@@ -19,7 +19,7 @@ final class SharePictureChoices {
     private(set) var candidates: [Candidate] = []
     var chosen: [String] = []
 
-    var pictures: [SharePicture] { chosen.compactMap { id in candidates.first { $0.id == id }?.picture } }
+    var pictures: [SharePicture] { chosen.compactMap { id in candidates.first { $0.id == id && !$0.showsMoney }?.picture } }
 
     func toggle(_ id: String) {
         if let i = chosen.firstIndex(of: id) { chosen.remove(at: i) }
@@ -33,8 +33,9 @@ final class SharePictureChoices {
             let image = await Self.image(a)
             guard let i = candidates.firstIndex(where: { $0.id == a.id }) else { continue }
             if let image {
-                candidates[i].picture = SharePicture(id: a.id, image: image, whole: a.kind == "ink", mounted: a.style == "mounted")
+                // Read first: a picture can't be chosen until it is known to show no money.
                 candidates[i].showsMoney = await Self.readsAsMoney(image)
+                candidates[i].picture = SharePicture(id: a.id, image: image, whole: a.kind == "ink", mounted: a.style == "mounted")
             } else {
                 candidates[i].missing = true
             }

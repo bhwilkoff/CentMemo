@@ -144,7 +144,8 @@ struct LedgerView: View {
     @State private var error: String?
 
     var body: some View {
-        LoadState(isLoading: loading && entries.isEmpty, error: error, holds: !entries.isEmpty, retry: load) {
+        // The month and its arrows stay through an error, so there is a way back.
+        LoadState(isLoading: loading && month == nil, error: error, holds: month != nil, retry: load) {
             List {
                 if let month {
                     // The month bar is a row, so it stands on the same edges as every
@@ -162,14 +163,16 @@ struct LedgerView: View {
                     }
                     .buttonStyle(.borderless)
                     .onGround().listRowSeparator(.hidden).columnRowInsets()
-                    totals.onGround().columnRowInsets()
+                    if !entries.isEmpty || loaded == month { totals.onGround().columnRowInsets() }
                     let parts = ThemeStrip.parts(entries)
                     if !parts.isEmpty {
                         MonthStrip(parts: parts).onGround().listRowSeparator(.hidden).columnRowInsets()
                     }
                     if entries.contains(where: CategorySpending.counts) { categories(month) }
                 }
-                if entries.isEmpty {
+                if entries.isEmpty, loaded != month {
+                    if loading { ProgressView().frame(maxWidth: .infinity).onGround().listRowSeparator(.hidden) }
+                } else if entries.isEmpty {
                     Text("Nothing recorded this month.").foregroundStyle(Color.brandTextMuted).onGround()
                     if let latest, latest != month, !loading {
                         Button("Go to \(LedgerDate.monthName(latest))") { go(to: latest) }
@@ -194,7 +197,7 @@ struct LedgerView: View {
                     if quiet > 0 {
                         Button { withAnimation { filter.details.toggle() } } label: {
                             Text(filter.details ? "Hide deposits and interest" : "\(quiet) deposits and interest hidden · Show")
-                                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
                         }
                         .buttonStyle(.plain).onGround().listRowSeparator(.hidden).columnRowInsets()
                         .accessibilityIdentifier("quiet-details")
@@ -213,7 +216,7 @@ struct LedgerView: View {
                         } header: {
                             Button { withAnimation { showSkipped.toggle() } } label: {
                                 Label("\(skipped.count) skipped", systemImage: showSkipped ? "chevron.down" : "chevron.right")
-                                    .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                                    .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
                             }
                             .textCase(nil)
                         }
@@ -259,7 +262,7 @@ struct LedgerView: View {
     @ViewBuilder private func categories(_ month: String) -> some View {
         Button { withAnimation { showCategories.toggle(); if !showCategories { filter.category = nil } } } label: {
             Label("By category", systemImage: showCategories ? "chevron.down" : "chevron.right")
-                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
         }
         .buttonStyle(.plain).onGround().listRowSeparator(.hidden).columnRowInsets()
         .accessibilityIdentifier("by-category")
@@ -273,14 +276,16 @@ struct LedgerView: View {
             let then = before?.month == last ? CategorySpending.parts(before?.entries ?? []) : nil
             let lastName = LedgerDate.monthName(last).split(separator: " ").first.map(String.init) ?? ""
             let now = CategorySpending.parts(entries)
-            categoryRow("All spending", now.reduce(0) { $0 + $1.spentMinor }, then.map { $0.reduce(0) { $0 + $1.spentMinor } }, lastName, category: nil)
-            ForEach(now, id: \.category) { p in
-                categoryRow(p.category, p.spentMinor, then.map { $0.first { $0.category == p.category }?.spentMinor ?? 0 }, lastName, category: p.category)
+            ForEach(CategorySpending.totals(now), id: \.currency) { t in
+                categoryRow("All spending", t.minor, then.map { CategorySpending.totals($0).first { $0.currency == t.currency }?.minor ?? 0 }, lastName, t.currency, category: nil)
+            }
+            ForEach(now, id: \.self) { p in
+                categoryRow(p.category, p.spentMinor, then.map { $0.first { $0.category == p.category && $0.currency == p.currency }?.spentMinor ?? 0 }, lastName, p.currency, category: p.category)
             }
         }
     }
 
-    private func categoryRow(_ name: String, _ spent: Int, _ then: Int?, _ lastName: String, category: String?) -> some View {
+    private func categoryRow(_ name: String, _ spent: Int, _ then: Int?, _ lastName: String, _ currency: String, category: String?) -> some View {
         let on = filter.category == category
         return Button { filter.category = category; Haptic.selection() } label: {
             HStack(alignment: .firstTextBaseline) {
@@ -288,8 +293,8 @@ struct LedgerView: View {
                 if on { Image(systemName: "checkmark").font(TypeRamp.caption).foregroundStyle(Color.brandPrimary).accessibilityHidden(true) }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(Money.format(spent)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
-                    if let then { Text("\(Money.format(then)) in \(lastName)").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted) }
+                    Text(Money.format(spent, currency: currency)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
+                    if let then { Text("\(Money.format(then, currency: currency)) in \(lastName)").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted) }
                 }
                 .monospacedDigit()
             }
@@ -353,9 +358,11 @@ struct LedgerView: View {
                 return
             }
             let asked = month!
-            if loaded != asked, let held = await APIClient.shared.kept({ try await APIClient.shared.month(asked) }), !held.isEmpty {
-                entries = held
-                LaunchTrace.mark("Narrative shows \(held.count) kept")
+            if loaded != asked {
+                // Never one month's purchases under another month's name, even offline.
+                entries = await APIClient.shared.kept({ try await APIClient.shared.month(asked) }) ?? []
+                loaded = nil
+                if !entries.isEmpty { LaunchTrace.mark("Narrative shows \(entries.count) kept") }
             }
             // A month that began since this device last looked.
             async let newest = APIClient.shared.latestMonth()

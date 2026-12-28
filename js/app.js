@@ -374,25 +374,15 @@
       || CentThemes.PALETTE[CentMoney.merchantHue(k, CentThemes.PALETTE.length)];
   };
   const themeHue = (name) => 'var(--color-theme-' + themeKey(name) + ')';
-  function themeStrip(rows) {
-    const sums = new Map();
-    for (const t of rows) {
-      if (t.skipped_at || t.amount_minor >= 0) continue;
-      const first = themesOf(t)[0];
-      if (first) sums.set(first, (sums.get(first) || 0) - t.amount_minor);
-    }
-    return [...sums].map(([theme, spent]) => ({ theme, spent }))
-      .sort((a, b) => b.spent - a.spent || a.theme.localeCompare(b.theme));
-  }
   function monthStrip(rows) {
-    const parts = themeStrip(rows);
+    const parts = CentMoney.byTheme(rows, themesOf);
     if (!parts.length) return '';
     const total = parts.reduce((a, p) => a + p.spent, 0);
     return h('div', { class: 'month-strip' },
       h('div', { class: 'strip-bar', 'aria-hidden': 'true' },
         parts.map((p) => h('span', { style: 'flex: ' + (p.spent / total) + '; background: ' + themeHue(p.theme) }))),
       h('ul', { class: 'strip-legend' }, parts.map((p) =>
-        h('li', {}, h('i', { style: 'background: ' + themeHue(p.theme) }), p.theme, ' ', h('span', { class: 'caption' }, money(p.spent))))));
+        h('li', {}, h('i', { style: 'background: ' + themeHue(p.theme) }), p.theme, ' ', h('span', { class: 'caption' }, money(p.spent, p.currency))))));
   }
 
   // DESIGN K1: the month by category beside the month before; a press shows those purchases.
@@ -402,12 +392,12 @@
     const last = stepMonth(ym, -1), lastName = monthName(last).split(' ')[0];
     const list = h('ul', { class: 'list categories' });
     let then = null;
-    const total = (parts) => parts.reduce((a, p) => a + p.spent, 0);
-    const row = (name, spent, before, category) => h('li', {}, h('button', { type: 'button', class: 'category-row', 'data-category': category, 'aria-pressed': String(filter.category === category),
+    const totals = (parts) => CentMoney.byCurrency(parts.map((p) => ({ currency: p.currency, amount_minor: p.spent })));
+    const row = (name, spent, before, category, currency) => h('li', {}, h('button', { type: 'button', class: 'category-row', 'data-category': category, 'aria-pressed': String(filter.category === category),
       onclick: () => { filter.category = category; draw(); } }, h('span', {}, name),
-      h('span', { class: 'category-money' }, h('strong', {}, money(spent)), before == null ? null : h('span', { class: 'caption' }, money(before) + ' in ' + lastName))));
-    const fillList = () => fill(list, row('All spending', total(now), then && total(then), ''),
-      ...now.map((p) => row(p.category, p.spent, then && (then.find((b) => b.category === p.category) || { spent: 0 }).spent, p.category)));
+      h('span', { class: 'category-money' }, h('strong', {}, money(spent, currency)), before == null ? null : h('span', { class: 'caption' }, money(before, currency) + ' in ' + lastName))));
+    const fillList = () => fill(list, ...totals(now).map((t) => row('All spending', t.minor, then && (totals(then).find((b) => b.currency === t.currency) || { minor: 0 }).minor, '', t.currency)),
+      ...now.map((p) => row(p.category, p.spent, then && (then.find((b) => b.category === p.category && b.currency === p.currency) || { spent: 0 }).spent, p.category, p.currency)));
     fillList();
     const box = h('details', { class: 'by-category' }, h('summary', {}, 'By category'), list);
     box.addEventListener('toggle', async () => {
@@ -1241,7 +1231,9 @@
     } catch (err) { e.target.value = ''; return failed(body, err); }
     if (!rows.length) return empty(body, 'That export has no purchases in it.');
     const dates = rows.map((r) => r.txn_date).sort();
-    const spent = rows.filter((r) => r.amount_minor < 0).reduce((a, r) => a - r.amount_minor, 0);
+    const spent = M.byCurrency(rows.filter((r) => r.amount_minor < 0)).map((c) => money(-c.minor, c.currency)).join(', ') || money(0);
+    // The same line the apps show: nothing yet matches an export's purchases to Wallet's.
+    const twice = kind === 'applecard' && (await API.walletAccounts().catch(() => [])).length > 0;
     const go = h('button', { class: 'btn btn-primary' }, 'Import ' + rows.length + (rows.length === 1 ? ' purchase' : ' purchases'));
     const status = h('p', { class: 'caption', role: 'status' });
     go.addEventListener('click', async () => {
@@ -1258,7 +1250,8 @@
         h('div', {}, h('dt', {}, 'Purchases'), h('dd', {}, String(rows.length))),
         h('div', {}, h('dt', {}, 'From'), h('dd', {}, niceDate(dates[0]))),
         h('div', {}, h('dt', {}, 'To'), h('dd', {}, niceDate(dates[dates.length - 1]))),
-        h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, money(spent)))),
+        h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, spent))),
+      twice ? h('p', { class: 'caption' }, 'A purchase in both Apple Wallet and an Apple Card export shows twice.') : null,
       h('div', { class: 'actions' }, go, status));
   });
 

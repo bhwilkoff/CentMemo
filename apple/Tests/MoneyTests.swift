@@ -257,6 +257,17 @@ struct ThemeStripTests {
         #expect(ThemeStrip.parts(list) == [.init(theme: "Great meals", spentMinor: 2500), .init(theme: "People I love", spentMinor: 1500)])
     }
 
+    /// A trip's euros are never added to dollars, by category or by theme (js twin: money.test.mjs).
+    @Test func currenciesStayApart() throws {
+        let list = try [("a", -1000, "USD"), ("b", -500, "USD"), ("c", -9000, "EUR")].map { id, minor, currency in
+            let json: [String: Any] = ["id": id, "txn_date": "2026-11-20", "amount_minor": minor, "currency": currency, "category": "Restaurants",
+                                       "memos": ["body": "Dinner", "memo_values": [["value_id": "m", "life_values": ["name": "Great meals"]]]]]
+            return try JSONDecoder().decode(LedgerEntry.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        #expect(CategorySpending.parts(list) == [.init(category: "Restaurants", spentMinor: 9000, currency: "EUR"), .init(category: "Restaurants", spentMinor: 1500)])
+        #expect(ThemeStrip.parts(list) == [.init(theme: "Great meals", spentMinor: 1500)])
+    }
+
     @Test func aRowNamesTheYearOnlyWhenItIsNotThisOne() {
         let today = LedgerDate.date("2026-11-24")!
         #expect(LedgerDate.row("2026-11-14", today: today) == "Nov 14")

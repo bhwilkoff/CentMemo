@@ -112,12 +112,17 @@ struct MemoPhotoImage: View {
     let fill: Bool
     @State private var image: PlatformImage?
     @State private var note: String?
+    /// Photos hasn't been asked for on this device: the person's tap asks, never an open page.
+    @State private var canAsk = false
 
     var body: some View {
         Group {
             if let image {
                 if fill { Color.clear.overlay(Image(platform: image).resizable().scaledToFill()).clipped() }
                 else { Image(platform: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: 520) }
+            } else if canAsk {
+                Button("Allow Photos access to show it") { Task { await load(asking: true) } }
+                    .font(TypeRamp.caption).frame(maxWidth: .infinity, minHeight: 96).background(Color.brandSurfaceAlt)
             } else if let note {
                 Text(note).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).frame(maxWidth: .infinity, minHeight: 96).background(Color.brandSurfaceAlt)
             } else {
@@ -125,15 +130,17 @@ struct MemoPhotoImage: View {
             }
         }
         // With no picture, the note on screen is what there is to say.
-        .accessibilityLabel(image == nil ? (note ?? "Loading photo") : attachment.caption.flatMap { $0.isEmpty ? nil : $0 } ?? "A photo in this memo")
+        .accessibilityLabel(image == nil ? (canAsk ? "Allow Photos access to show it" : note ?? "Loading photo") : attachment.caption.flatMap { $0.isEmpty ? nil : $0 } ?? "A photo in this memo")
         .task(id: attachment.id) { await load() }
     }
 
-    private func load() async {
+    private func load(asking: Bool = false) async {
         if let path = attachment.storagePath, let data = try? await APIClient.shared.copyData(path), let img = PlatformImage(data: data) { image = img; return }
         guard let ref = attachment.deviceRef else { note = "Couldn't load it"; return }
         #if os(iOS)
         var status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        canAsk = status == .notDetermined && !asking
+        if canAsk { return }
         if status == .notDetermined { status = await PHPhotoLibrary.requestAuthorization(for: .readWrite) }
         guard status == .authorized || status == .limited else { note = "Allow Photos access to show it"; return }
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [ref], options: nil).firstObject else { note = "On another device"; return }

@@ -79,6 +79,7 @@ struct EntryDetailView: View {
                     Image(systemName: "exclamationmark.circle").foregroundStyle(Color.semanticError)
                     Text(error).font(TypeRamp.caption).foregroundStyle(Color.brandText).frame(maxWidth: .infinity, alignment: .leading)
                     Button("Dismiss", systemImage: "xmark") { self.error = nil }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .padding(Spacing.s3)
                 .background(Color.brandSurface, in: RoundedRectangle(cornerRadius: Radius.card / 2))
@@ -86,7 +87,7 @@ struct EntryDetailView: View {
                 .padding(.horizontal, PaneEdges.box).padding(.bottom, Spacing.s2)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("memo-error")
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(.opacity)
             }
         }
         .animation(.default, value: error)
@@ -213,7 +214,7 @@ struct EntryDetailView: View {
                 .overlay(alignment: .topLeading) {
                     if memo.isEmpty {
                         Text("What do you want to remember?").font(DisplayType.memo)
-                            .foregroundStyle(Color.brandTextMuted.opacity(0.7))
+                            .foregroundStyle(Color.brandTextMuted)
                             .padding(.top, 8).padding(.leading, 5).allowsHitTesting(false)
                     }
                 }

@@ -87,6 +87,8 @@ targets:
         # D15b: only for "Search near where you are" (Apple's one-time location button).
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "CentMemo uses where you are only when you tap Current Location, to find the place you bought from. It is not saved."
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "CentMemo shows the photos you add to your memos. They stay in your library unless you choose to keep a private copy in CentMemo."
+        # The share sheet's Save Image, for a memo or theme shared as a picture.
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "CentMemo saves the picture of your memo to your photo library when you choose Save Image."
         INFOPLIST_KEY_NSFinancialDataUsageDescription: "CentMemo shows your Apple Card, Apple Cash, and Savings transactions so you can write the story of each purchase."
         # Standard HTTPS only: skips the export-compliance question on every
         # TestFlight / App Store build.
@@ -122,6 +124,9 @@ targets:
       - path: apple/Core
         excludes:
           - "**/*.md"
+      # Core reads defaults and file dates here too, so the extension declares it as the app does.
+      - path: apple/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: apple/Extensions/WalletDelivery/Info.plist
       properties:

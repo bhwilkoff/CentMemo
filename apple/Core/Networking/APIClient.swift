@@ -826,6 +826,12 @@ final class APIClient {
         return !rows.isEmpty
     }
 
+    func hasImportedAppleCard() async throws -> Bool {
+        let rows: [[String: String]] = try await rest("accounts", [.init(name: "source", value: "eq.csv"), .init(name: "source_id", value: "eq.applecard"),
+                                                                   .init(name: "select", value: "id")])
+        return !rows.isEmpty
+    }
+
     func walletAccounts() async throws -> [WalletAccount] {
         try await rest("accounts", [.init(name: "source", value: "eq.financekit"), .init(name: "select", value: "id,source_id,display_name"),
                                     .init(name: "order", value: "display_name")])

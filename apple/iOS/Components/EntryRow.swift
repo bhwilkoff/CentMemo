@@ -43,6 +43,11 @@ struct MoneyText: View {
     }
 }
 
+extension View {
+    /// Small words that act still take a full 44-point tap.
+    func tapTarget() -> some View { frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
+}
+
 /// Chips that wrap onto new lines (SwiftUI has no flow layout of its own).
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
@@ -61,7 +66,9 @@ struct FlowLayout: Layout {
     private func rows(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
         var frames: [CGRect] = [], x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, maxX: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            var size = view.sizeThatFits(.unspecified)
+            // Wider than the row (a long name at a large text size): it wraps inside it.
+            if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)); size.width = min(size.width, width) }
             if x > 0, x + size.width > width { x = 0; y += rowHeight + spacing; rowHeight = 0 }
             frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
             x += size.width + spacing
@@ -87,7 +94,7 @@ struct LoadState<Content: View>: View {
                 HStack {
                     Text(error).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                     Spacer()
-                    Button("Try again") { Task { await retry() } }.font(TypeRamp.caption)
+                    Button("Try again") { Task { await retry() } }.font(TypeRamp.caption).tapTarget()
                 }
                 .padding(.horizontal, PaneEdges.words).padding(.vertical, Spacing.s2)
                 content()

@@ -31,6 +31,8 @@ final class SettingPlaceModel {
     private let nearbyHelps = false
     #endif
     var findingNearby = false
+    /// A search near the person found nothing.
+    var foundNothing = false
 
     func load(setting: String, shownName: String, entries: [LedgerEntry]) async {
         place = (try? await APIClient.shared.loadSettingPlaces())?[setting]
@@ -47,6 +49,7 @@ final class SettingPlaceModel {
         guesses = await PlaceGuess.search(setting: shownName, entries: entries, near: [], here: here)
         index = 0
         findingNearby = false
+        foundNothing = guesses.isEmpty
         canSearchNearby = nearbyHelps && guesses.isEmpty
     }
 
@@ -130,6 +133,9 @@ struct SettingPlaceSection: View {
                 Button("Find on the map", systemImage: "mappin.and.ellipse") { model.findingNearby = true }
                     .font(TypeRamp.caption)
                     .accessibilityIdentifier("place-find")
+                if model.foundNothing {
+                    Text("No match near you.").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                }
             }
             #endif
         }
@@ -142,6 +148,10 @@ struct SettingPlaceSection: View {
             for try await update in CLLocationUpdate.liveUpdates() {
                 if let here = update.location {
                     await model.searchNear(here, setting: setting, shownName: shownName, entries: entries)
+                    return
+                }
+                if update.authorizationDenied || update.authorizationDeniedGlobally {
+                    failure = "Location is off for CentMemo. You can change this in Settings, Privacy & Security, Location Services."
                     return
                 }
             }

@@ -60,13 +60,7 @@ enum MemoStyle {
         .textColor
         #endif
     }
-    static var quiet: MemoColor {
-        #if os(iOS)
-        .secondaryLabel
-        #else
-        .secondaryLabelColor
-        #endif
-    }
+    static var quiet: MemoColor { MemoColor(Color.brandTextMuted) }
 
     static func paragraph(_ b: MemoText.Block) -> NSParagraphStyle {
         let p = NSMutableParagraphStyle()

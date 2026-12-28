@@ -32,33 +32,38 @@ struct NarrativeFilter: Equatable, Sendable {
 
 /// D11: how a month's written memos divide among themes, by money spent, for the
 /// month strip. A memo counts under its first theme only, so the parts add up to
-/// the whole. Same rule as js/app.js themeStrip.
+/// the whole. One bar can't hold two currencies, so it is the one most of the month's
+/// themed purchases were in. Same rule as js/money/money.js byTheme.
 enum ThemeStrip {
-    struct Part: Equatable, Sendable { let theme: String; let spentMinor: Int }
+    struct Part: Equatable, Sendable { let theme: String; let spentMinor: Int; var currency = "USD" }
 
     static func parts(_ entries: [LedgerEntry]) -> [Part] {
+        let themed = entries.filter { !$0.isSkipped && $0.amountMinor < 0 && $0.memo?.valueNames.first != nil }
+        let count = Dictionary(grouping: themed, by: \.currency).mapValues(\.count)
+        guard let most = count.max(by: { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key })?.key else { return [] }
         var sums: [String: Int] = [:]
-        for e in entries where !e.isSkipped && e.amountMinor < 0 {
-            guard let theme = e.memo?.valueNames.first else { continue }
-            sums[theme, default: 0] -= e.amountMinor
-        }
-        return sums.map { Part(theme: $0.key, spentMinor: $0.value) }
+        for e in themed where e.currency == most { sums[e.memo!.valueNames[0], default: 0] -= e.amountMinor }
+        return sums.map { Part(theme: $0.key, spentMinor: $0.value, currency: most) }
             .sorted { $0.spentMinor != $1.spentMinor ? $0.spentMinor > $1.spentMinor : $0.theme < $1.theme }
     }
 }
 
 /// DESIGN K1: what a month's spending went to, by the bank's category. It adds up to
-/// the month's Spent. Same rule as js/money/money.js byCategory (shared fixture).
+/// the month's Spent, currency by currency. Same rule as js/money/money.js byCategory
+/// (shared fixture).
 enum CategorySpending {
-    struct Part: Equatable, Sendable { let category: String; let spentMinor: Int }
+    struct Part: Hashable, Sendable { let category: String; let spentMinor: Int; var currency = "USD" }
 
     static func name(_ e: LedgerEntry) -> String { e.category.isEmpty ? "No category" : e.category }
     static func counts(_ e: LedgerEntry) -> Bool { e.amountMinor < 0 && e.status != "rejected" }
 
     static func parts(_ entries: [LedgerEntry]) -> [Part] {
-        var sums: [String: Int] = [:]
-        for e in entries where counts(e) { sums[name(e), default: 0] -= e.amountMinor }
-        return sums.map { Part(category: $0.key, spentMinor: $0.value) }
-            .sorted { $0.spentMinor != $1.spentMinor ? $0.spentMinor > $1.spentMinor : $0.category < $1.category }
+        var sums: [String: [String: Int]] = [:]
+        for e in entries where counts(e) { sums[e.currency, default: [:]][name(e), default: 0] -= e.amountMinor }
+        return sums.flatMap { currency, by in by.map { Part(category: $0.key, spentMinor: $0.value, currency: currency) } }
+            .sorted { ($1.spentMinor, $0.category, $0.currency) < ($0.spentMinor, $1.category, $1.currency) }
+    }
+    static func totals(_ parts: [Part]) -> [(currency: String, minor: Int)] {
+        Money.byCurrency(parts.map { (currency: $0.currency, minor: $0.spentMinor) })
     }
 }

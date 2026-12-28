@@ -268,13 +268,28 @@
     return [...sums].map(([currency, minor]) => ({ currency, minor })).sort((a, b) => a.currency.localeCompare(b.currency));
   }
   function byCategory(rows) {
+    const parts = new Map();
+    for (const t of rows) if (isSpending(t)) {
+      const category = categoryName(t), currency = t.currency || 'USD', key = currency + category;
+      if (!parts.has(key)) parts.set(key, { category, currency, spent: 0 });
+      parts.get(key).spent -= t.amount_minor;
+    }
+    return [...parts.values()].sort((a, b) => b.spent - a.spent || (a.category < b.category ? -1 : a.category > b.category ? 1 : a.currency < b.currency ? -1 : 1));
+  }
+  // How a month's written memos divide among themes, by money spent. A memo counts under its
+  // first theme only. One bar can't hold two currencies, so it is the one most of them were in.
+  // Same rule as Swift's ThemeStrip.
+  function byTheme(rows, themesOf) {
+    const themed = rows.filter((t) => !t.skipped_at && t.amount_minor < 0 && themesOf(t)[0]);
+    const count = new Map();
+    for (const t of themed) count.set(t.currency || 'USD', (count.get(t.currency || 'USD') || 0) + 1);
+    const currency = ([...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0] || [])[0];
     const sums = new Map();
-    for (const t of rows) if (isSpending(t)) sums.set(categoryName(t), (sums.get(categoryName(t)) || 0) - t.amount_minor);
-    return [...sums].map(([category, spent]) => ({ category, spent }))
-      .sort((a, b) => b.spent - a.spent || (a.category < b.category ? -1 : 1));
+    for (const t of themed) if ((t.currency || 'USD') === currency) sums.set(themesOf(t)[0], (sums.get(themesOf(t)[0]) || 0) - t.amount_minor);
+    return [...sums].map(([theme, spent]) => ({ theme, spent, currency })).sort((a, b) => b.spent - a.spent || a.theme.localeCompare(b.theme));
   }
 
-  const api = { categoryName, isSpending, byCategory, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
+  const api = { categoryName, isSpending, byCategory, byTheme, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
     looseMinor, parseVenmoCsv, parsePayPalCsv, parseCashAppCsv, detectExport, parseAnyExport };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.CentMoney = api;

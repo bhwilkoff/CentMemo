@@ -7,6 +7,10 @@ struct SettingsView: View {
     @Environment(SessionStore.self) private var session
     @State private var values: [LifeValue] = []
     @State private var error: String?
+    /// Where it happened: it shows under that part of Settings.
+    @State private var errorAt = SettingsPane.account
+    @State private var deleting = false
+    @State private var cardImported = false
     @State private var confirmDelete = false
     @State private var copied = false
     @State private var removing: LifeValue?
@@ -55,7 +59,7 @@ struct SettingsView: View {
                 Tab(p.title, systemImage: p.symbol, value: p) {
                     Form {
                         section(p)
-                        if let error { Section { Text(error).foregroundStyle(Color.semanticError) } }
+                        problem(p)
                     }
                     .cardForm()
                     .grounded()
@@ -99,7 +103,7 @@ struct SettingsView: View {
                     // W5: the choices keep a reading width beside the list, and start at the divider.
                     Form {
                         section(pane)
-                        if let error { Section { Text(error).foregroundStyle(Color.semanticError) } }
+                        problem(pane)
                     }
                     .modifier(PaneMargins(on: true))
                     .frame(maxWidth: Room.measure + PaneEdges.pane * 2)
@@ -109,7 +113,7 @@ struct SettingsView: View {
                 Form {
                     ForEach(SettingsPane.allCases) { p in
                         section(p)
-                        if p == .account, let error { Section { Text(error).foregroundStyle(Color.semanticError) } }
+                        problem(p)
                     }
                 }
             }
@@ -123,13 +127,18 @@ struct SettingsView: View {
         .task(id: session.dataVersion) { await loadWallet() }
     }
 
+    @ViewBuilder private func problem(_ p: SettingsPane) -> some View {
+        if let error, errorAt == p { Section { Text(error).foregroundStyle(Color.semanticError) } }
+    }
+    private func failed(_ p: SettingsPane, _ e: Error) { error = session.handle(e); errorAt = p }
+
     @ViewBuilder private func section(_ p: SettingsPane) -> some View {
         switch p {
         case .look:
             Section("Color") {
                 FlowLayout(spacing: Spacing.s3) {
                     ForEach(Ground.allCases) { g in
-                        Button { Task { do { try await session.choose(g) } catch { self.error = session.handle(error) } } } label: {
+                        Button { Task { do { try await session.choose(g); error = nil } catch { failed(.look, error) } } } label: {
                             VStack(spacing: Spacing.s1) {
                                 Circle().fill(g.color).frame(width: 40, height: 40)
                                     .overlay(Circle().strokeBorder(session.ground == g ? Color.brandPrimary : Color.brandBorder,
@@ -193,6 +202,11 @@ struct SettingsView: View {
                     LabeledContent("Apple Wallet") { Text(reason).font(TypeRamp.caption).multilineTextAlignment(.trailing) }
                 } else {
                     WalletSyncButton(finance: finance)
+                    if cardImported || !walletAccounts.isEmpty {
+                        Text("A purchase in both Apple Wallet and an Apple Card export shows twice.")
+                            .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                            .accessibilityIdentifier("wallet-and-export")
+                    }
                 }
                 ForEach(walletAccounts.filter { unshared.contains($0.sourceID) }) { a in
                     VStack(alignment: .leading, spacing: Spacing.s1) {
@@ -232,7 +246,7 @@ struct SettingsView: View {
             Section("Account") {
                 if let email = session.email { LabeledContent("Signed in as", value: email) }
                 Button("Sign out") { Task { await signOut() } }
-                Button("Delete account", role: .destructive) { confirmDelete = true }
+                Button(deleting ? "Deleting…" : "Delete account", role: .destructive) { confirmDelete = true }.disabled(deleting)
             }
         case .about:
             AboutSection()
@@ -241,7 +255,7 @@ struct SettingsView: View {
 
     private func load() async {
         if values.isEmpty, let held = await APIClient.shared.kept({ try await APIClient.shared.values() }) { adopt(held) }
-        do { adopt(try await APIClient.shared.values()); error = nil } catch { self.error = session.handle(error) }
+        do { adopt(try await APIClient.shared.values()); if errorAt == .themes { error = nil } } catch { failed(.themes, error) }
     }
     private func addStarter(_ s: Themes.Starter) async {
         do {
@@ -249,9 +263,10 @@ struct SettingsView: View {
             adopt(try await APIClient.shared.values())
             session.didChangeData()
             Haptic.success()
-        } catch { self.error = session.handle(error) }
+        } catch { failed(.themes, error) }
     }
     private func loadWallet() async {
+        cardImported = (try? await APIClient.shared.hasImportedAppleCard()) ?? cardImported
         guard let held = try? await APIClient.shared.walletAccounts() else { return }
         unshared = held.isEmpty ? [] : await finance.unshared(since: Shared.financeToken(FinanceSources.tokenKey(session.email)))
         walletAccounts = held
@@ -263,7 +278,7 @@ struct SettingsView: View {
             session.didChangeData()
             Haptic.success()
         } catch {
-            self.error = session.handle(error)
+            failed(.moneyIn, error)
             Haptic.error()
         }
     }
@@ -279,7 +294,7 @@ struct SettingsView: View {
         catch {
             savedNames[id] = old
             if let i = values.firstIndex(where: { $0.id == id }) { values[i].name = old }
-            self.error = session.handle(error)
+            failed(.themes, error)
         }
     }
     private func adopt(_ fresh: [LifeValue]) {
@@ -287,7 +302,7 @@ struct SettingsView: View {
         savedNames = Dictionary(fresh.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
     }
     private func remove(_ v: LifeValue) async {
-        do { try await APIClient.shared.deleteValue(v.id); session.didChangeData() } catch { self.error = session.handle(error) }
+        do { try await APIClient.shared.deleteValue(v.id); session.didChangeData() } catch { failed(.themes, error) }
     }
     private func deleteAccount() async {
         var code: String?
@@ -298,7 +313,9 @@ struct SettingsView: View {
             case .unavailable: break
             }
         }
-        do { try await session.deleteAccount(appleCode: code) } catch { self.error = session.handle(error) }
+        deleting = true
+        defer { deleting = false }
+        do { try await session.deleteAccount(appleCode: code) } catch { failed(.account, error) }
     }
 }
 
@@ -533,7 +550,8 @@ struct WalletSyncButton: View {
     private var tokenKey: String { FinanceSources.tokenKey(session.email) }
     /// What a sync did: some of these events may be ones the bank changed.
     static func said(_ n: Int, _ accounts: Int) -> String {
-        n == 0 ? "Nothing new in Apple Wallet."
+        accounts == 0 ? "No Apple Card, Apple Cash, or Savings account in Apple Wallet is shared with CentMemo."
+            : n == 0 ? "Nothing new in Apple Wallet."
             : "\(n.formatted()) new or changed event\(n == 1 ? "" : "s") from \(accounts) account\(accounts == 1 ? "" : "s")."
     }
     /// A saved history token means Wallet is connected and the tap brings what is new.

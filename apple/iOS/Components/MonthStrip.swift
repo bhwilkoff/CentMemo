@@ -51,7 +51,7 @@ struct MonthStrip: View {
                     HStack(spacing: 6) {
                         Capsule().fill(ThemeHue.color(p.theme)).frame(width: 14, height: 4)
                         Text(p.theme).font(TypeRamp.caption).foregroundStyle(Color.brandText)
-                        Text(Money.format(p.spentMinor)).font(TypeRamp.caption).monospacedDigit().foregroundStyle(Color.brandTextMuted)
+                        Text(Money.format(p.spentMinor, currency: p.currency)).font(TypeRamp.caption).monospacedDigit().foregroundStyle(Color.brandTextMuted)
                     }
                     .accessibilityElement(children: .combine)
                 }

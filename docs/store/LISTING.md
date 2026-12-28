@@ -46,7 +46,7 @@ memos with them, then read your month, or a theme, as a story.
 
 ## Keywords (100 characters, comma separated)
 
-memo,spending,journal,apple card,budget,values,reflection,money story,ledger,purchases
+memo,spending,journal,card,budget,values,reflection,money story,ledger,purchases
 
 ## Screenshots
 
