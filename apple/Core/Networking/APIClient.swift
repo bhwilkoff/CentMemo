@@ -11,9 +11,18 @@ import os
 final class APIClient {
     static let shared = APIClient()
 
-    static let projectURL = URL(string: "https://qucsmmazfalbyduxlavl.supabase.co")!
+    static let projectURL = testServer?.url ?? URL(string: "https://qucsmmazfalbyduxlavl.supabase.co")!
     /// Publishable key: safe in the app; RLS is the guard.
-    static let publishableKey = "sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT"
+    static let publishableKey = testServer?.key ?? "sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT"
+    /// DEBUG door (APP_SERVER, APP_SERVER_KEY): the stand-in server on this same computer
+    /// (tools/local_stack), for simulator tests. Any other address is ignored.
+    private static let testServer: (url: URL, key: String)? = {
+        #if DEBUG
+        let env = ProcessInfo.processInfo.environment
+        if let url = env["APP_SERVER"].flatMap(URL.init(string:)), url.host() == "127.0.0.1", let key = env["APP_SERVER_KEY"] { return (url, key) }
+        #endif
+        return nil
+    }()
     /// The connector's public address (workers/mcp-proxy on Cloudflare); the old Supabase address still works.
     static let mcpURL = "https://mcp.centmemo.com"
 

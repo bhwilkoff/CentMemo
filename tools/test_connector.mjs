@@ -7,15 +7,12 @@
 //
 // Needs ~/.centmemo/test-users.json. Run: node tools/test_connector.mjs
 // (public address by default; CONNECTOR_MCP_URL=<direct Supabase URL> checks the old one).
-import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { createHash, randomBytes } from 'node:crypto';
+import { PROJECT, KEY, LOCAL, users } from './test_server.mjs';
 
-const PROJECT = 'https://qucsmmazfalbyduxlavl.supabase.co';
-const KEY = 'sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT';
-const MCP = process.env.CONNECTOR_MCP_URL || 'https://mcp.centmemo.com';
+const MCP = process.env.CONNECTOR_MCP_URL || (LOCAL ? PROJECT + '/functions/v1/mcp' : 'https://mcp.centmemo.com');
 const REDIRECT = 'http://localhost:8799/callback';
-const { owner } = JSON.parse(readFileSync(homedir() + '/.centmemo/test-users.json', 'utf8'));
+const { owner } = users;
 let failures = 0;
 const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) failures++; return c; };
 const b64url = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

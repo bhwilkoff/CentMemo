@@ -2,11 +2,8 @@
 // Empties the synthetic stranger account after a device test that imported
 // into it (ImportUITests). Deletes only rows the stranger owns, as the
 // stranger, through RLS. tools/test_rls.mjs asserts it is empty.
-import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-const URL_ = 'https://qucsmmazfalbyduxlavl.supabase.co';
-const KEY = 'sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT';
-const { stranger } = JSON.parse(readFileSync(homedir() + '/.centmemo/test-users.json', 'utf8'));
+import { PROJECT as URL_, KEY, users } from './test_server.mjs';
+const { stranger } = users;
 const s = await (await fetch(URL_ + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(stranger) })).json();
 if (!s.access_token) { console.error('stranger sign-in failed'); process.exit(1); }
 const h = { apikey: KEY, Authorization: 'Bearer ' + s.access_token };

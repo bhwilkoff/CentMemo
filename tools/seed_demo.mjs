@@ -5,13 +5,11 @@
 // reviewer account is the Connectors Directory's, separate from the test
 // owner so reviewers can't disturb the RLS and device-test fixture; Decision 063).
 import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
+import { PROJECT as URL_, KEY, users } from './test_server.mjs';
 const M = createRequire(import.meta.url)('../js/money/money.js');
-const URL_ = 'https://qucsmmazfalbyduxlavl.supabase.co';
-const KEY = 'sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT';
 const WHO = process.argv[2] || 'owner';
-const owner = JSON.parse(readFileSync(homedir() + '/.centmemo/test-users.json', 'utf8'))[WHO];
+const owner = users[WHO];
 if (!owner) throw new Error('no ' + WHO + ' in ~/.centmemo/test-users.json');
 
 const tok = (await (await fetch(URL_ + '/auth/v1/token?grant_type=password', {
@@ -24,13 +22,18 @@ async function rest(path, method, body, prefer = 'return=representation') {
   return t ? JSON.parse(t) : null;
 }
 
+// Only for a new, local server (tools/local_stack): the two purchases the UI tests open
+// carry the ids the deployed demo owner's have.
+const FIXED = { 'Denver Zoo 2026-11-16': 'a3b8c10c-68b8-4bfe-9380-c87b7015a49d', 'King Soopers 2026-11-17': 'e5626ed0-b9f2-48a0-8df7-672ae6016a40' };
+const idFor = (r) => process.env.CENTMEMO_FIXED_IDS ? { id: FIXED[`${r.merchant} ${r.txn_date}`] || crypto.randomUUID() } : {};
+
 const rows = await M.parseAppleCardCsv(readFileSync(new URL('../tests/fixtures/applecard-demo.csv', import.meta.url), 'utf8'));
 const [acct] = await rest('accounts?on_conflict=user_id,source,source_id', 'POST',
   { source: 'csv', source_id: 'applecard', kind: 'liability', display_name: 'Apple Card', institution: 'Apple' },
   'return=representation,resolution=merge-duplicates');
 const [batch] = await rest('import_batches', 'POST', { source: 'csv', filename: 'applecard-demo.csv', row_count: rows.length });
 const got = await rest('transactions?on_conflict=user_id,source,source_id&select=id', 'POST',
-  rows.map(r => ({ ...r, account_id: acct.id, import_batch_id: batch.id })), 'return=representation,resolution=ignore-duplicates');
+  rows.map(r => ({ ...r, ...idFor(r), account_id: acct.id, import_batch_id: batch.id })), 'return=representation,resolution=ignore-duplicates');
 await rest('import_batches?id=eq.' + batch.id, 'PATCH', { inserted_count: got.length });
 console.log(`import: ${rows.length} parsed, ${got.length} new`);
 

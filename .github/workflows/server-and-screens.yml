@@ -1,0 +1,113 @@
+# The checks that need a CentMemo server, run beside one made for the run: the repository's
+# own migrations and functions, with synthetic people only (tools/local_stack). Nothing here
+# reaches the deployed project, and no test password is stored anywhere.
+#   server   the four suites and the web's states against Supabase's own images
+#   screens  the iPhone and iPad tap tests in simulators (never a real device's stand-in)
+name: Server and screens
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "server, screens, or all"
+        type: choice
+        options: [all, server, screens]
+        default: all
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'apple/**'
+      - 'supabase/**'
+      - 'js/**'
+      - 'css/**'
+      - '**.html'
+      - 'tools/local_stack/**'
+      - 'tools/sim_uitest.py'
+      - 'tools/test_*.mjs'
+      - '.github/workflows/server-and-screens.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-and-screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    if: ${{ inputs.only != 'screens' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Start the server
+        run: tools/local_stack/up.sh
+      - name: Every suite that needs a server
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: tools/local_stack/test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web
+          path: |
+            build/qa/**/*.png
+            build/local-stack/*.log
+
+  runner:
+    if: ${{ inputs.only != 'server' }}
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-runner.yml@main
+
+  screens:
+    needs: runner
+    name: ${{ matrix.name }}
+    runs-on: ${{ needs.runner.outputs.label }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - name: iPhone
+            device: iPhone 17 Pro Max
+          - name: iPad
+            device: iPad Pro 13-inch (M5)
+    steps:
+      - uses: actions/checkout@v5
+      - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
+      - name: Tools
+        run: |
+          for t in xcodegen postgresql@17 postgrest; do brew list "$t" >/dev/null 2>&1 || brew install "$t"; done
+          echo "PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
+          xcodegen generate
+      - name: Start the server
+        run: |
+          mkdir -p build
+          nohup node tools/local_stack/native.mjs > build/native.log 2>&1 &
+          for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
+          tail -5 build/native.log; [ -f build/local-native/env ]
+      - name: Every tap test
+        run: |
+          . build/local-native/env
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --out build/sim/all
+      - name: The screens in the dark, and at the largest text
+        if: ${{ !cancelled() }}
+        run: |
+          . build/local-native/env
+          rc=0
+          for look in dark big; do
+            python3 tools/sim_uitest.py --device "${{ matrix.device }}" --no-build --look "$look" --only ScreensUITests --out "build/sim/$look" || rc=1
+          done
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            build/sim/*/shots/*.png
+            build/sim/*/shots/*.txt
+            build/sim/*/*.log
+            build/native.log

@@ -53,7 +53,7 @@ final class WalletSyncUITests: DeviceTestCase {
     private func removeSampleAccount() -> Bool {
         let env = ProcessInfo.processInfo.environment
         guard let email = env["APP_TEST_EMAIL"], let password = env["APP_TEST_PASSWORD"] else { return false }
-        let base = "https://qucsmmazfalbyduxlavl.supabase.co", key = "sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT"
+        let base = TestServer.base, key = TestServer.key
         func call(_ req: URLRequest) -> (Int, Data) {
             let done = expectation(description: "http")
             let out = OSAllocatedUnfairLock(initialState: (0, Data()))

@@ -131,7 +131,7 @@ final class InkUITests: DeviceTestCase {
 
     /// The public picture's status, at a fresh address so no CDN copy answers.
     static func status(of code: String) -> Int {
-        guard let url = URL(string: "https://qucsmmazfalbyduxlavl.supabase.co/storage/v1/object/public/shared/\(code)/0.jpg?probe=\(Date().timeIntervalSince1970)") else { return 0 }
+        guard let url = URL(string: TestServer.base + "/storage/v1/object/public/shared/\(code)/0.jpg?probe=\(Date().timeIntervalSince1970)") else { return 0 }
         let done = DispatchSemaphore(value: 0)
         let answer = OSAllocatedUnfairLock(initialState: 0)
         URLSession.shared.dataTask(with: url) { _, r, _ in
