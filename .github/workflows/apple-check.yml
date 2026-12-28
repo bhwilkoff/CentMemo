@@ -55,6 +55,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
+      # The python3 that ships in Xcode 27.3 starts itself again and again until it dies.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
       - name: Generate the project
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
