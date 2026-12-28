@@ -28,17 +28,19 @@ helps you deepen your understanding of what you value and what you are
 There are far too many charges on a card that go unexamined.            <- Ben ("There are far too many charges on my card that go unexamined.")
 
 CentMemo shows you the purchases you have not written about yet. For each one,
-write the memo: what it was, and what it meant. Name your own values and tag
-memos with them, then read your month, or a value, as a story.
+write the memo: what it was, and what it meant. Name your own themes and tag
+memos with them, then read your month, or a theme, as a story.
 
 - Connect Apple Wallet to bring in Apple Card, Apple Cash, and Savings
   transactions, or import an Apple Card export.
-- Write on your iPhone or at centmemo.com; your memos follow you.
-- Attach a photo from your library to a purchase. CentMemo keeps a reference,
-  never a copy.
-- Optional: let your own Claude read your memos and imported purchases, to help
-  you understand your money. Claude can read but never change anything, and
-  never sees Apple Wallet data.
+- Write on your iPhone, your iPad, or at centmemo.com; your memos follow you.
+- Add a photo, a file, or a drawing to a memo. A photo stays in your library
+  unless you choose to keep a private copy.
+- Share a memo as a picture or a link you can turn off. It never shows an
+  amount.
+- Optional: let your own Claude read your imported purchases and the memos on
+  them, to help you understand your money. Claude can read but never change
+  anything, and never sees Apple Wallet purchases or the memos on them.
 - No ads, no selling of data, no scores. Delete your account and everything in
   it at any time.
 
@@ -46,13 +48,10 @@ memos with them, then read your month, or a value, as a story.
 
 memo,spending,journal,apple card,budget,values,reflection,money story,ledger,purchases
 
-## Screenshots (placed 2026-11-22)
+## Screenshots
 
-Real screens from the bench iPhone 12, synthetic owner's demo data, in order:
-Unexamined (the circled count), a purchase with its memo and values, Story,
-Ledger, Settings with Connect Apple Wallet. Native 1170x2532 in
-IPHONE_FACE_ID_MEDIUM_PROFILE; the same scaled to 1290x2796 (height-fit, 1 px
-trimmed each side) in IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE, through
-tools/asc_asset_library.py upload + place. Frames come from the tap tier
-(tab-unexamined, detail-with-memo, tab-story, tab-ledger, wallet-offer). A
-demo memo's "(synthetic test memo)" suffix was removed from the data first.
+The set placed 2026-11-22 shows the design from before December and has no iPad
+frames. The new set comes from `tools/sim_uitest.py` (ScreensUITests: the real app
+with the synthetic owner's demo data), at 1320x2868 for iPhone and 2064x2752 for
+iPad 13-inch, in this order: Unexamined, a purchase with its memo and themes,
+Story, Narrative, Settings with Connect Claude.

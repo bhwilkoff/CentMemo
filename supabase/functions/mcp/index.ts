@@ -83,6 +83,10 @@ const SHARE_FINANCEKIT = false;
 // deno-lint-ignore no-explicit-any
 function guarded(q: any, column = 'source') { return SHARE_FINANCEKIT ? q : q.neq(column, 'financekit'); }
 
+// Said wherever nothing is found, so a person whose purchases all come from Apple Wallet
+// hears why Claude has none, and never that there are none.
+const NOT_SHARED = SHARE_FINANCEKIT ? '' : ' Purchases from Apple Wallet stay in CentMemo and are not shared with Claude, so this covers only imported exports.';
+
 const TXN_COLUMNS = 'id, txn_date, amount_minor, currency, merchant, description, category, txn_type, status, memos(body, memo_values(life_values(name)))';
 
 // The public address. Requests through the mcp.centmemo.com Worker
@@ -114,26 +118,25 @@ Deno.serve(
         .then((r: any) => Object.fromEntries((r.data || []).map((x: any) => [x.setting, x.name])));
 
       const handler = createMcpHandler(() => {
-        const server = new McpServer({ name: 'centmemo', version: '0.1.1' });
+        const server = new McpServer({ name: 'centmemo', version: '0.1.2' });
 
         server.registerTool('list_accounts', {
           title: 'List accounts',
-          description: 'The financial accounts this person has brought into CentMemo (Apple Card, Apple Cash, Savings, or an imported export), with each one\'s kind, currency, and credit limit.',
+          description: 'The financial accounts this person has brought into CentMemo by importing an export, with each one\'s kind and currency.',
           inputSchema: z.object({}),
           annotations: { ...READ_ONLY, title: 'List accounts' },
         }, async () => {
-          const r = await guarded(supabase.from('accounts').select('id, display_name, institution, kind, currency, credit_limit_minor, source')).order('display_name');
+          const r = await guarded(supabase.from('accounts').select('id, display_name, institution, kind, currency, source')).order('display_name');
           if (r.error) throw new Error(r.error.message);
-          if (!r.data.length) return text('No accounts yet. The person can import an Apple Card export at centmemo.com or connect FinanceKit in the CentMemo iPhone app.');
+          if (!r.data.length) return text('No imported accounts.' + NOT_SHARED + ' The person can import an export, such as Apple Card\'s, at centmemo.com or in the CentMemo app.');
           // deno-lint-ignore no-explicit-any
           return text(r.data.map((a: any) => `- ${clean(a.display_name, 80)} | ${a.kind} | ${a.currency}` +
-            (a.credit_limit_minor != null ? ` | credit limit ${money(a.credit_limit_minor, a.currency)}` : '') +
-            ` | from ${a.source === 'csv' ? 'an imported export' : 'FinanceKit'} | id: ${a.id}`).join('\n'));
+            ` | from ${a.source === 'csv' ? 'an imported export' : 'Apple Wallet'} | id: ${a.id}`).join('\n'));
         });
 
         server.registerTool('get_balances', {
           title: 'Get balances',
-          description: 'The most recent balance CentMemo has for each account, and when it was recorded. Imported exports carry no balances.',
+          description: 'The most recent balance recorded for each account. CentMemo does not read balances from Apple Wallet, and an imported export carries none, so this is usually empty.',
           inputSchema: z.object({}),
           annotations: { ...READ_ONLY, title: 'Get balances' },
         }, async () => {
@@ -142,7 +145,7 @@ Deno.serve(
           const latest = new Map();
           // deno-lint-ignore no-explicit-any
           r.data.forEach((b: any) => { if (!latest.has(b.account_id)) latest.set(b.account_id, b); });
-          if (!latest.size) return text('No balances recorded. Balances arrive from FinanceKit in the CentMemo iPhone app; an imported export has none.');
+          if (!latest.size) return text('No balances recorded. An imported export has none, and CentMemo does not read balances from Apple Wallet.');
           // deno-lint-ignore no-explicit-any
           return text([...latest.values()].map((b: any) => `- ${clean(b.accounts?.display_name, 80)} | as of ${b.as_of}` +
             (b.available_minor != null ? ` | available ${money(b.available_minor, b.currency)}` : '') +
@@ -189,7 +192,7 @@ Deno.serve(
           if (a.has_memo != null) {
             rows = rows.filter((t) => { const m = Array.isArray(t.memos) ? t.memos[0] : t.memos; return a.has_memo ? !!m : !m; }).slice(0, limit);
           }
-          if (!rows.length) return text(`No transactions from ${from} to ${to} match.`);
+          if (!rows.length) return text(`No transactions from ${from} to ${to} match.${NOT_SHARED}`);
           const names = await settingNames();
           return text(`${rows.length} transaction(s), ${from} to ${to}. ${DATA_NOTE}\n` + rows.map((t) => txnLine(t, true, names)).join('\n'));
         });
@@ -206,7 +209,7 @@ Deno.serve(
         }, async ({ from, to, group_by }) => {
           const r = await supabase.rpc('spending_summary', { from_date: from, to_date: to, group_by, exclude_financekit: !SHARE_FINANCEKIT });
           if (r.error) throw new Error(r.error.message);
-          if (!r.data.length) return text(`Nothing recorded from ${from} to ${to}.`);
+          if (!r.data.length) return text(`Nothing recorded from ${from} to ${to}.${NOT_SHARED}`);
           // deno-lint-ignore no-explicit-any
           return text(`By ${group_by}, ${from} to ${to}:\n` + r.data.map((s: any) =>
             `- ${clean(s.label, 60)} | spent ${money(s.spent_minor, s.currency)} | received ${money(s.received_minor, s.currency)} | ${s.count} transaction(s)`).join('\n'));
@@ -227,7 +230,8 @@ Deno.serve(
           if (r.error) throw new Error(r.error.message);
           // deno-lint-ignore no-explicit-any
           const rows = (r.data as any[]).filter((t) => !(Array.isArray(t.memos) ? t.memos.length : t.memos));
-          if (!rows.length) return text(`Every purchase since ${since} has a memo.`);
+          if (!r.data.length) return text(`No purchases since ${since}.${NOT_SHARED}`);
+          if (!rows.length) return text(`Every purchase since ${since} has a memo.${NOT_SHARED}`);
           const names = await settingNames();
           return text(`${rows.length} purchase(s) since ${since} without a memo; showing ${Math.min(rows.length, limit ?? 20)}. ${DATA_NOTE}\n` +
             rows.slice(0, limit ?? 20).map((t) => txnLine(t, false, names)).join('\n') +
@@ -254,7 +258,7 @@ Deno.serve(
           }
           const r = await q.order('txn_date', { ascending: true }).limit(a.limit ?? 50);
           if (r.error) throw new Error(r.error.message);
-          if (!r.data.length) return text(`No memos written from ${from} to ${to}.`);
+          if (!r.data.length) return text(`No memos on purchases from ${from} to ${to}.${NOT_SHARED}`);
           const names = await settingNames();
           // deno-lint-ignore no-explicit-any
           return text(`${r.data.length} memo(s), ${from} to ${to}. ${DATA_NOTE}\n` + r.data.map((t: any) => txnLine(t, true, names)).join('\n'));

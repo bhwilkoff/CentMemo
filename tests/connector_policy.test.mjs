@@ -24,6 +24,7 @@ export const PROMISES = [
   ['connect/index.html', /never shared with Claude/],
   ['support/index.html', /never sees Apple Wallet/],
   ['docs/store/REVIEW-NOTES.md', /never includes Apple Wallet/],
+  ['docs/store/LISTING.md', /never sees Apple Wallet purchases/],
   ['privacy/index.html', /never sees purchases from Apple Wallet/],
   ['oauth/consent/index.html', /never sees anything from Apple Wallet/],
   ['js/app.js', /never sees purchases from Apple Wallet/],

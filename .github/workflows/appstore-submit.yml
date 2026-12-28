@@ -10,6 +10,7 @@ name: App Store submit (version, review, screenshots)
 #   audit   — tools/asc_submit.py --audit: what App Review will check, per platform
 #   list    — the platform's versions
 #   upload  — tools/asc_submit.py screenshot sets (the `sets` input)
+#   listing — tools/asc_listing.py: the listing's words and the review notes, from docs/store
 #
 # Full runbook: docs/APPLE-SUBMISSION-CLI.md. The trap worth repeating here: the obvious endpoint
 # (appStoreVersionSubmissions) is DEPRECATED and answers 403, which reads as "not permitted" rather
@@ -31,7 +32,7 @@ on:
         required: true
         default: status
         type: choice
-        options: [status, ship, audit, list, upload]
+        options: [status, ship, audit, list, upload, listing]
       platform:
         description: 'Which platform(s) — audit/list/upload take one, not all'
         required: true
@@ -75,6 +76,11 @@ on:
         required: false
         default: false
         type: boolean
+
+      phone_from:
+        description: "listing: bundle id of another of the owner's apps whose review phone to reuse (never printed)"
+        required: false
+        type: string
 
 concurrency:
   group: appstore-submit
@@ -179,6 +185,18 @@ jobs:
               ;;
           esac
           python3 tools/asc_submit.py "${args[@]}"
+
+      - name: Listing words and review notes
+        if: inputs.mode == 'listing'
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          PHONE_FROM: ${{ inputs.phone_from }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ -n "$PHONE_FROM" ]; then args+=(--phone-from "$PHONE_FROM"); fi
+          python3 tools/asc_listing.py ${args[@]+"${args[@]}"}
 
       # The tool's own success message is not evidence — read the state back.
       - name: Status after

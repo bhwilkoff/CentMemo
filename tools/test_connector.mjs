@@ -104,6 +104,14 @@ for (const [name, args] of Object.entries(calls)) {
   ok(!r.json.result?.isError && expect[name].test(text), `${name}: ${text.split('\n')[0].slice(0, 90)}`);
 }
 
+// 6a. An empty answer says why. Someone whose purchases all come from Apple Wallet must hear
+// that Claude isn't given them, never that there are none or that every one has a memo.
+for (const [name, args] of [['search_transactions', { from: '2001-01-01', to: '2001-01-02' }], ['spending_summary', { from: '2001-01-01', to: '2001-01-02', group_by: 'month' }],
+  ['get_memos', { from: '2001-01-01', to: '2001-01-02' }], ['unexamined_transactions', { from: '2099-01-01' }]]) {
+  const t = ((await rpc('tools/call', { name, arguments: args })).json.result?.content || []).map((c) => c.text).join('\n');
+  ok(/Apple Wallet stay in CentMemo and are not shared with Claude/.test(t) && !/Every purchase/.test(t), `${name}, empty: ${t.slice(0, 60)}`);
+}
+
 // 6b. Skip (Decision 065): an event the person skipped never reaches Claude's
 // list of purchases without a memo. The owner skips one, then restores it.
 {

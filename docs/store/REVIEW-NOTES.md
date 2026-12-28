@@ -1,17 +1,21 @@
 # App Review notes (CentMemo 1.0)
 
-Set in App Store Connect once Ben gives a contact phone (+country code; App
-Store Connect refuses the review details without one). Contact: Ben Wilkoff,
-hello@centmemo.com. Demo account: not required (Sign in with Apple).
+`tools/asc_listing.py` puts what stands below the line in App Store Connect. The
+contact is Ben Wilkoff, hello@centmemo.com, and a phone that is never written in
+this public repository. Demo account: not required (Sign in with Apple).
 
-Sign in: Sign in with Apple only. Please use your own Apple ID; there is no password account.
+---
 
-Sample data: a new account starts empty. To see CentMemo with purchases, sign in at https://centmemo.com, choose Import, and pick this synthetic Apple Card export: https://centmemo.com/review/applecard-sample.csv (22 made-up purchases). The iPhone app shows the same data right away. On the iPhone, Settings > Import Apple Card export also takes the file from Files.
+Sign in: Sign in with Apple only, with your own Apple Account. There is no password account to give you.
 
-Apple Wallet (FinanceKit): Settings > Connect Apple Wallet. It needs an Apple Card, Apple Cash, or Savings account in Wallet on the review device; without one, Settings says Wallet data isn't on this device. A short explanation of what is read is shown before access is asked. Turning access off in iOS Settings deletes the synced Wallet data the next time CentMemo opens.
+Sample data: a new account starts empty. On the iPhone or iPad, save this made-up Apple Card export to Files: https://centmemo.com/review/applecard-sample.csv (22 invented purchases). Then in CentMemo choose Import an export on the first screen, or Settings, and pick it. You can also import it at https://centmemo.com with the same Apple Account, and the app shows the same data.
 
-Account deletion: Settings > Delete account, confirmed in an alert. It removes everything at once.
+Apple Wallet (FinanceKit): Settings, Connect Apple Wallet, on iPhone. It needs an Apple Card, Apple Cash, or Savings account in Wallet on the review device. Without one, and on iPad, Settings says Wallet data isn't available there. What is read is explained before access is asked. CentMemo reads accounts and transactions, never balances or credit limits. Turning access off in iOS Settings deletes the synced Wallet data when CentMemo next opens, or in its daily background check. Settings can also delete it at any time.
 
-Claude connector (optional, on the web): people may let their own Claude read their memos and imported purchases (https://centmemo.com/connect/). It is read-only, off unless the person connects it, and never includes Apple Wallet (FinanceKit) data.
+Claude connector (optional, set up at https://centmemo.com/connect/): a person may let their own Claude read their imported purchases and the memos on them. It is read-only, off until the person connects it, and never includes Apple Wallet (FinanceKit) purchases or the memos written on them: the server's code leaves them out, and the database refuses them to any assistant's sign-in.
 
-The attached screen recording walks the app on a physical iPhone.
+Photos: the photo library is asked for only when the person adds a photo. A photo stays in the library unless the person chooses Keep a copy in CentMemo. Location: used once, only when the person taps Current Location to find a store, and never saved.
+
+Sharing: a person can share one memo, or the memos of one theme, as a picture or a link. There is no feed, search, comment, or contact between people. Links are unlisted and can be turned off in Settings.
+
+Account deletion: Settings, Delete account, confirmed in an alert. It removes everything at once and ends the Sign in with Apple link.
