@@ -12,6 +12,8 @@ cp tools/local_stack/config.toml "$WORK/supabase/config.toml"
 rm -rf "$WORK/supabase/migrations" "$WORK/supabase/functions"
 cp -R supabase/migrations supabase/functions "$WORK/supabase/"
 cp js/money/money.js "$WORK/supabase/functions/mcp/money.js"
+# The connector names its deployed address in discovery; in this copy it names this one.
+sed -i.bak 's#https://qucsmmazfalbyduxlavl.supabase.co#http://127.0.0.1:54321#' "$WORK/supabase/functions/mcp/index.ts"
 export SUPABASE_TELEMETRY_DISABLED=1
 SB=(npx --yes supabase@2 --workdir "$WORK")
 "${SB[@]}" start -x studio,imgproxy,logflare,vector,mailpit,realtime,postgres-meta,supavisor

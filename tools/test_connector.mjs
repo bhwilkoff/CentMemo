@@ -26,7 +26,8 @@ const rmUrl = (www.match(/resource_metadata="([^"]+)"/) || [])[1];
 const rm = await (await fetch(rmUrl)).json();
 ok(rm.resource && rm.authorization_servers?.length, `protected resource metadata names an authorization server`);
 const asBase = rm.authorization_servers[0];
-const asMeta = await (await fetch(PROJECT + '/.well-known/oauth-authorization-server/auth/v1')).json();
+// The local server answers under /auth/v1 only; the hosted one also at the root, where Claude looks.
+const asMeta = await (await fetch(PROJECT + (LOCAL ? '/auth/v1/.well-known/oauth-authorization-server' : '/.well-known/oauth-authorization-server/auth/v1'))).json();
 ok(asMeta.issuer?.startsWith(asBase.replace(/\/$/, '')) || asMeta.issuer === asBase, `authorization server metadata (${asMeta.issuer})`);
 ok((asMeta.code_challenge_methods_supported || []).includes('S256'), 'PKCE S256 supported');
 
