@@ -1,0 +1,26 @@
+# For one night only (December 29, 2026): the pictures of a finished run, saved on the branch's newest commit.
+name: Keep a run's pictures
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/keep-pictures.yml']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52471404877
+          github-token: ${{ github.token }}
+          pattern: iPhone-*
+          merge-multiple: true
+          path: build/seen
+      - run: tools/local_stack/pictures.sh build/seen iPhone
