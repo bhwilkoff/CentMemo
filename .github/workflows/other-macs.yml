@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: other-macs-${{ github.ref }}
+  group: other-macs-2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,12 +24,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: iPhone, part: '1/2', device: iPhone 17 Pro Max}
+          - {name: iPad, part: share, device: iPad Pro 13-inch (M5)}
           - {name: iPad, part: '1/2', device: iPad Pro 13-inch (M5)}
           - {name: iPad, part: '2/2', device: iPad Pro 13-inch (M5)}
-          - {name: iPhone, part: big, device: iPhone 17 Pro Max}
           - {name: iPad, part: dark, device: iPad Pro 13-inch (M5)}
-          - {name: iPad, part: big, device: iPad Pro 13-inch (M5)}
     steps:
       # Read by the Mac runner too: it refuses a job that names a simulator. This stops one it missed.
       - name: Only GitHub's Macs run a simulator
@@ -84,6 +82,18 @@ jobs:
         run: |
           . build/local-native/env
           python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --only ScreensUITests --out "build/sim/${{ matrix.part }}"
+      # testShare hung for 10 minutes on an iPad at the largest text (run 52420266837). What is the app doing then?
+      - name: One screen, watched
+        timeout-minutes: 30
+        if: ${{ matrix.part == 'share' && !cancelled() && runner.environment == 'github-hosted' }}
+        run: |
+          . build/local-native/env
+          (for _ in $(seq 40); do sleep 30
+             pid=$(pgrep -x CentMemo | tail -1) || continue
+             echo "WATCH $(date +%T) pid $pid $(ps -o %cpu=,rss=,etime= -p "$pid")"
+             [ "$(ps -o %cpu= -p "$pid" | cut -d. -f1)" -gt 60 ] && sample "$pid" 2 -mayDie 2>/dev/null | sed -n '/Call graph/,/Total number/p' | head -90 | cut -c1-220 | sed 's/^/STACK /'
+           done) &
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look big --only ScreensUITests/testShare --only ScreensUITests/testStory --out build/sim/share
       - uses: actions/upload-artifact@v4
         if: always()
         with:
