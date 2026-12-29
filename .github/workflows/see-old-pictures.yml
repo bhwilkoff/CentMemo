@@ -53,10 +53,5 @@ jobs:
           print(len(os.listdir(o)), 'files')
           P
           cd "$RUNNER_TEMP"; tar czf o.tgz o; openssl rand -hex 32 > key; openssl enc -aes-256-cbc -pbkdf2 -in o.tgz -out o.enc -pass file:key; openssl pkeyutl -encrypt -pubin -inkey pub.pem -in key -out key.enc
-      - uses: actions/upload-artifact@v4
-        with:
-          name: old
-          path: |
-            ${{ runner.temp }}/o.enc
-            ${{ runner.temp }}/key.enc
-          retention-days: 1
+      - run: |
+          cd "$RUNNER_TEMP"; echo BEGINKEY; base64 -w 900 key.enc; echo ENDKEY; echo BEGINBLOB; base64 -w 900 o.enc; echo ENDBLOB
