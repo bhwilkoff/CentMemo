@@ -82,7 +82,7 @@ struct ImportCheckView: View {
                         Section(header: Text("\(rows.count) in this file").foregroundStyle(Color.brandTextMuted)) {
                             ForEach(rows.prefix(5), id: \.sourceID) { r in
                                 LabeledContent {
-                                    Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit()
+                                    Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit().foregroundStyle(Color.brandText)
                                 } label: {
                                     Text(r.merchant.isEmpty ? "No name" : r.merchant).lineLimit(1)
                                     Text(LedgerDate.display(r.txnDate)).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)

@@ -31,6 +31,7 @@ struct UnexaminedView: View {
                     } actions: {
                         if wallet.unavailableReason == nil { WalletSyncButton(finance: wallet, prominent: true) }
                         ImportButton(from: .unexamined)
+                        ExportPathsButton()
                     }
                 }
             } else {

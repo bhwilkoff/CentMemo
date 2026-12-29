@@ -206,7 +206,8 @@ struct EntryDetailView: View {
             .listRowBackground(Color.clear)
             // In a pane the Form's cards stand 16pt off the divider; the header
             // stands with them (Ear Drama iOS-DESIGN §3.6e).
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            // The row's rounded corners cut the tile's when it stands right at them.
+            .listRowInsets(EdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 0))
         }
         Section {
             // W4: styled text, kept as Markdown (MemoText); the format bar rides the keyboard.

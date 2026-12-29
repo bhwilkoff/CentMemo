@@ -14,7 +14,7 @@ final class ShareUITests: DeviceTestCase {
         XCTAssertTrue(app.segmentedControls["share-kind"].waitForExistence(timeout: 5), "Picture or Link")
         XCTAssertTrue(app.segmentedControls["share-kind"].buttons["Picture"].isSelected, "a picture first")
         XCTAssertTrue(text(app, matching: "Nothing is kept online").exists, "what a picture keeps")
-        XCTAssertTrue(text(app, matching: "card: First cold Sunday").waitForExistence(timeout: 5), "the card holds the memo")
+        XCTAssertTrue(text(app, matching: "card: First cold day").waitForExistence(timeout: 5), "the card holds the memo")
         shot(app, "share-page")
         let first = app.buttons["share-word-13"], last = app.buttons["share-word-16"]
         XCTAssertTrue(reach(app, first, swipes: 4), "the memo's words")
@@ -27,8 +27,8 @@ final class ShareUITests: DeviceTestCase {
         setting.tap()
         XCTAssertTrue(reach(app, app.buttons["Tall"].firstMatch, swipes: 4))
         app.buttons["Tall"].firstMatch.tap()
-        for _ in 0..<6 where !text(app, matching: "Setting card: First cold Sunday").exists { app.swipeDown(velocity: .slow) }
-        XCTAssertTrue(text(app, matching: "Setting card: First cold Sunday").waitForExistence(timeout: 5), "the look changes the card")
+        for _ in 0..<6 where !text(app, matching: "Setting card: First cold day").exists { app.swipeDown(velocity: .slow) }
+        XCTAssertTrue(text(app, matching: "Setting card: First cold day").waitForExistence(timeout: 5), "the look changes the card")
         XCTAssertFalse(text(app, matching: "Show the amount").exists, "an amount is never offered")
         XCTAssertFalse(text(app, matching: "Setting card: ").label.contains("$"), "and none is on the card")
         shot(app, "share-setting-tall")

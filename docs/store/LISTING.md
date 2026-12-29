@@ -40,14 +40,16 @@ WHAT YOU CAN DO
   from Apple Card, Venmo, PayPal, or Cash App. If the file leaves something out,
   CentMemo asks you instead of guessing.
 - Connect Apple Wallet on your iPhone for Apple Card, Apple Cash, and Savings, where
-  Apple offers them.
+  Apple offers them. If you take that access back, CentMemo deletes those purchases and
+  the memos you wrote on them.
 - Name your own themes, because what you value is yours to name. Then read a month, or a
   theme, as one story.
 - Add a photo, a file, or a drawing to a memo. A photo stays in your library unless you
   choose to keep a copy in CentMemo.
 - Share a memo as a picture or a link. It never shows the amount, and you can turn a
   link off.
-- Write on your iPhone, your iPad, or at centmemo.com. Your memos follow you.
+- Write on your iPhone, your iPad, or at centmemo.com. Your purchases and memos are kept
+  in your CentMemo account, on our server, so they are there on all of them.
 
 WHAT IT WILL NOT DO
 
@@ -61,7 +63,7 @@ You can let your own Claude read your purchases and memos, and help you to under
 your money. But, it can only read. It can never write or change anything, because the
 story is yours to tell. It reads Apple Wallet purchases only if you turn that on, and
 you can turn it off again. What it reads is sent to Anthropic, the company that makes
-Claude.
+Claude, and what it has already read stays in your conversations.
 
 What do your last ten purchases say that you value?
 
@@ -79,5 +81,6 @@ Macs, 1320x2868 for iPhone and 2064x2752 for iPad 13-inch, put in
 2. That purchase with its memo and themes
 3. Story: the memos read together
 4. Narrative: the month
-5. A bank's CSV being checked, since import is the way in for most of the world
-6. Settings, where Claude is connected, with the Apple Wallet choice turned on
+5. That memo as a card to share
+6. A bank's CSV being checked, since import is the way in for most of the world
+7. Settings, where Claude is connected, with the Apple Wallet choice turned on

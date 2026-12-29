@@ -216,7 +216,8 @@ struct TwoPane<List: View>: View {
                         if let r = pane.route {
                             EntryDetailView(entryID: r.id).id(r.id)
                         } else {
-                            ContentUnavailableView("Choose a purchase", systemImage: "square.and.pencil")
+                            // Only while the list loads, or when it holds nothing: it opens its first purchase.
+                            Color.brandBackground.ignoresSafeArea()
                         }
                     }
                     .environment(\.inPane, true)

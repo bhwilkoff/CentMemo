@@ -15,6 +15,11 @@ final class EmptyStateUITests: DeviceTestCase {
         XCTAssertTrue(app.buttons["wallet-sync"].exists || text(app, matching: "Import a CSV from").exists, "Wallet first, where there is one")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Import'")).firstMatch.exists, "with the import action")
         shot(app, "empty-unexamined")
+        // A person with no file yet learns where their bank keeps one, without leaving.
+        app.buttons["export-paths-first"].tap()
+        XCTAssertTrue(app.staticTexts["Your bank"].waitForExistence(timeout: 5), "where to get a CSV")
+        shot(app, "empty-export-paths")
+        app.buttons["Done"].tap()
         app.terminate()
 
         // Control: the owner (back on the next launch) sees purchases, not the empty state.

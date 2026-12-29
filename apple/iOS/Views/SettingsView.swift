@@ -115,7 +115,7 @@ struct SettingsView: View {
             } else {
                 Form {
                     ForEach(SettingsPane.allCases) { p in
-                        section(p)
+                        section(p).listRowBackground(Color.brandSurface)
                         problem(p)
                     }
                 }
@@ -128,6 +128,15 @@ struct SettingsView: View {
         .modifier(RemoveWalletAlert(removal: $walletRemoval) { await removeWallet($0) })
         .task(id: session.dataVersion) { await load() }
         .task(id: session.dataVersion) { await loadWallet() }
+    }
+
+    /// An iPad never has Wallet's data, and shows what the iPhone sent.
+    private var onPad: Bool {
+        #if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad
+        #else
+        false
+        #endif
     }
 
     /// Something to choose about: this device can read Wallet, or the account already holds its purchases.
@@ -202,18 +211,14 @@ struct SettingsView: View {
                 // Ben: "share the documented path for each of the csv pathways to
                 // allow for easier import." Same words as the web's Import page.
                 DisclosureGroup("Where to get a CSV") {
-                    ForEach(ExportPath.all, id: \.name) { p in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(p.name).font(TypeRamp.bodyStrong)
-                            Text(p.steps).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                        }
-                    }
+                    ExportPathRows()
                 }
                 .accessibilityIdentifier("export-paths")
                 if let reason = finance.unavailableReason {
                     VStack(alignment: .leading, spacing: Spacing.s1) {
                         Text("Apple Wallet")
-                        Text(reason).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                        Text(onPad ? "Connect Apple Wallet in CentMemo on your iPhone, and your purchases appear here too." : reason)
+                            .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                     }
                     .accessibilityElement(children: .combine)
                 } else {
@@ -461,6 +466,38 @@ struct ExportPath {
         ExportPath(name: "PayPal", steps: "On paypal.com (the app can't export): open Activity, tap the download icon, choose Custom, pick up to 12 months and CSV. Big reports can take a while; PayPal emails you."),
         ExportPath(name: "Cash App", steps: "On cash.app/account (the app gives PDFs only): open Activity and tap the CSV button next to search."),
     ]
+}
+
+struct ExportPathRows: View {
+    var body: some View {
+        ForEach(ExportPath.all, id: \.name) { p in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.name).font(TypeRamp.bodyStrong)
+                Text(p.steps).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+            }
+        }
+    }
+}
+
+/// The same paths from an empty Unexamined, where a person has no file yet.
+struct ExportPathsButton: View {
+    @State private var shown = false
+    var body: some View {
+        Button("Where to get a CSV") { shown = true }
+            .accessibilityIdentifier("export-paths-first")
+            .sheet(isPresented: $shown) {
+                NavigationStack {
+                    Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+                        .grounded()
+                        .navigationTitle("Where to get a CSV")
+                        .inlineTitle()
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shown = false } } }
+                }
+                #if os(macOS)
+                .frame(minWidth: 460, minHeight: 420)
+                #endif
+            }
+    }
 }
 
 /// Where an import was asked for: its questions open over that screen.

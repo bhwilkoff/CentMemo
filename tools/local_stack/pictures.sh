@@ -21,7 +21,7 @@ echo "$n pictures"; [ "$n" -gt 0 ] || exit 1
 case "$NAME" in iPhone) STORE=iphone-6.9 ;; iPad) STORE=ipad-13 ;; *) STORE= ;; esac
 if [ -n "$STORE" ] && find "$FROM" \( -path "*/all/shots/*" -o -path "*/again/shots/*" \) -name screen-purchase.png | grep -q .; then
   i=0; rm -rf "branding/store-screenshots/$STORE"; mkdir -p "branding/store-screenshots/$STORE"
-  for s in screen-unexamined screen-purchase screen-story screen-narrative import-check claude-wallet-on; do
+  for s in screen-unexamined screen-purchase screen-story screen-narrative screen-share import-check claude-wallet-on; do
     i=$((i + 1)); f=$(find "$FROM" \( -path "*/all/shots/*" -o -path "*/again/shots/*" \) -name "$s.png" | sort | head -1)
     [ -n "$f" ] || { echo "no $s for the store"; continue; }
     convert "$f" -background white -alpha remove -alpha off -strip "branding/store-screenshots/$STORE/0$i-${s#screen-}.png"

@@ -49,7 +49,7 @@ const vid = Object.fromEntries(vals.map(v => [v.name, v.id]));
 const txns = await rest('transactions?select=id,merchant,txn_date', 'GET');
 const find = (m, d) => txns.find(t => t.merchant === m && t.txn_date === d);
 const memos = [
-  ['Denver Zoo', '2026-11-16', 'First cold Sunday of the year. The kids raced to the penguins and we stayed until closing.', ['Time with my kids', 'Being outside']],
+  ['Denver Zoo', '2026-11-16', 'First cold day of the year. The kids raced to the penguins and we stayed until closing.', ['Time with my kids', 'Being outside']],
   ['Blue Pan Pizza', '2026-11-18', 'Birthday dinner. Ordered two pies because nobody could agree.', ['Great meals', 'Time with my kids']],
   ['Water Grill', '2026-11-07', 'Anniversary. Worth every cent; we should do this more than once a year.', ['Great meals']],
   ['Snowbird', '2026-11-08', 'Opening weekend lift ticket. Three runs before the wind closed the top.', ['Being outside']],
