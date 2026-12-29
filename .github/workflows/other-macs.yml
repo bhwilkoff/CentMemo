@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: other-macs-6-${{ github.ref }}
+  group: other-macs-7-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: iPad, part: '2/2', device: iPad Pro 13-inch (M5)}
+          - {name: iPad, part: story as it was, device: iPad Pro 13-inch (M5)}
+          - {name: iPad, part: story, device: iPad Pro 13-inch (M5)}
     steps:
       # Read by the Mac runner too: it refuses a job that names a simulator. This stops one it missed.
       - name: Only GitHub's Macs run a simulator
@@ -79,12 +80,16 @@ jobs:
         run: |
           . build/local-native/env
           python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --only ScreensUITests --out "build/sim/${{ matrix.part }}"
-      - name: The bank file, on the iOS where it failed
-        timeout-minutes: 30
-        if: ${{ matrix.part == 'import' && !cancelled() && runner.environment == 'github-hosted' }}
+      - name: The Story, which froze on this iOS
+        timeout-minutes: 60
+        if: ${{ startsWith(matrix.part, 'story') && !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
-          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --only ImportUITests --only TabSmokeUITests --out build/sim/import
+          [ "${{ matrix.part }}" != story ] || sed -i '' 's/  LazyVStack(alignment: .leading, spacing: Spacing.s8) {/  VStack(alignment: .leading, spacing: Spacing.s8) {/' apple/iOS/Views/StoryViews.swift
+          git diff --stat
+          python3 tools/story_probe.py --device "${{ matrix.device }}" --times 5 --only ScreensUITests/testStory --out build/sim/story || rc=1
+          python3 tools/story_probe.py --device "${{ matrix.device }}" --no-build --look big --times 3 --only ScreensUITests/testStory --out build/sim/storybig || rc=1
+          exit ${rc:-0}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
