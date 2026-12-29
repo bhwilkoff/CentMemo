@@ -8,11 +8,13 @@ are only seen on one. It runs in cloud CI only (docs/AGENT-RULES.md).
     . build/local-native/env && python3 tools/sim_uitest.py --device "iPhone 17 Pro Max" [--only Class ...] [--look dark|big]
 """
 import argparse
+import datetime
 import json
 import os
 import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -46,6 +48,25 @@ def build(log):
         ent = sh("codesign", "-d", "--entitlements", ":-", str(app), check=False)
         f = DERIVED / (app.stem + ".ent"); f.write_text(ent)
         sh("codesign", "--force", "--sign", "-", *(["--entitlements", str(f)] if ent.strip() else []), str(app))
+
+
+def watch(stop, out):
+    """A page that keeps the app's main thread busy makes a tap test time out and says nothing
+    of why (2026-12-29: Settings, and Share on an iPad). Busy twice running, 20 seconds apart,
+    is written down with what it was doing."""
+    before, shown = None, 0
+    while not stop.wait(20):
+        pid = subprocess.run(["pgrep", "-x", "CentMemo"], capture_output=True, text=True).stdout.split()[-1:]
+        cpu = float(subprocess.run(["ps", "-o", "%cpu=", "-p", pid[0]], capture_output=True, text=True).stdout.strip() or 0) if pid else 0
+        busy = bool(pid) and cpu > 70
+        if busy and before == pid and shown < 6:
+            shown += 1
+            f = out / f"busy-{shown}.txt"
+            subprocess.run(["sample", pid[0], "2", "-file", str(f)], capture_output=True)
+            text = f.read_text(errors="replace") if f.exists() else ""
+            lines = [ln for ln in text.split("Call graph:")[-1].split("Total number in stack")[0].splitlines() if "Thread_" in ln or "(in CentMemo" in ln or "AttributeGraph" in ln or "UICore" in ln]
+            print(f"BUSY {datetime.datetime.now():%H:%M:%S} {cpu:.0f}% " + "\n".join("BUSY   " + ln[:230] for ln in lines[:45]), flush=True)
+        before = pid if busy else None
 
 
 def main():
@@ -101,11 +122,14 @@ def main():
            "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "600", "-maximum-test-execution-time-allowance", "600"]
     cmd += [f"-only-testing:CentMemoUITests/{t}" for t in a.only] + [f"-skip-testing:CentMemoUITests/{t}" for t in a.skip]
     # Each result as it comes: a run that is stopped has still said how far it got.
+    stop = threading.Event()
+    threading.Thread(target=watch, args=(stop, out), daemon=True).start()
     with (out / "test.log").open("w") as fh, subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, cwd=REPO) as p:
         for ln in p.stdout:
             fh.write(ln)
             if ln.startswith("Test Case ") and "started" not in ln:
-                print(ln.strip(), flush=True)
+                print(f"{datetime.datetime.now():%H:%M:%S} {ln.strip()}", flush=True)
+    stop.set()
     log = (out / "test.log").read_text(errors="replace")
     tests = []
     r = sh("xcrun", "xcresulttool", "get", "test-results", "tests", "--path", str(bundle), check=False)
@@ -117,6 +141,10 @@ def main():
     for ln in log.splitlines():
         if ln.startswith(("A11Y ", "PICKER ")) or ": error: -[" in ln:
             print(ln[-1600:])
+    # What was on the screen when an element could not be found, in its own words.
+    for f in sorted((out / "shots").glob("Debug description*")):
+        words = list(dict.fromkeys(re.findall(r"label: '([^']{1,80})'", f.read_text(errors="replace"))))
+        print(f"SEEN {f.name}: " + " / ".join(words)[:1800])
     bad = [n for n, res in tests if res == "Failed"]
     (out / "failed.txt").write_text("\n".join(dict.fromkeys("/".join(m) for m in re.findall(r"^Test Case '-\[CentMemoUITests\.(\w+) (\w+)\]' failed", log, re.M))))
     subprocess.run(["xcrun", "simctl", "delete", udid], capture_output=True)

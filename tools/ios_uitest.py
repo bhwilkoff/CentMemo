@@ -112,6 +112,8 @@ def export_shots(bundle, dest):
                 # xcresulttool names files by UUID; keep a readable copy beside it
                 # ("setting-renamed_0_<uuid>.png" -> "setting-renamed.png").
                 short = re.sub(r"_\d+_[0-9A-F-]{36}(?=\.\w+$)", "", human)
+                # GitHub refuses a whole upload over one name with a quote in it (2026-12-29).
+                short = re.sub(r'[":<>|*?/\\\r\n]', "", short)
                 if short and exported and (dest / exported).is_file():
                     shutil.copyfile(dest / exported, dest / short)
     # A test that fails before its first shot leaves only the failure recording. Its

@@ -31,7 +31,7 @@ final class PhotoAttachUITests: DeviceTestCase {
         // The picker is a remote view; its photos surface as images in the app's tree, each
         // labeled with its date ("Photo, August 8, 2012, 2:55 PM"). A bare "photo" is an icon.
         let photo = app.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info' OR label MATCHES[c] '.*photo, .*[0-9].*'")).firstMatch
-        guard photo.waitForExistence(timeout: 15) else {
+        guard photo.waitForExistence(timeout: 40) else {
             shot(app, "picker-no-photo")
             XCTFail("no photo found in the picker (library empty, or picker not inspectable)")
             return

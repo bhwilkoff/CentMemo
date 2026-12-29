@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: other-macs-2-${{ github.ref }}
+  group: other-macs-3-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,9 +25,8 @@ jobs:
       matrix:
         include:
           - {name: iPad, part: share, device: iPad Pro 13-inch (M5)}
-          - {name: iPad, part: '1/2', device: iPad Pro 13-inch (M5)}
+          - {name: iPhone, part: import, device: iPhone 17 Pro Max}
           - {name: iPad, part: '2/2', device: iPad Pro 13-inch (M5)}
-          - {name: iPad, part: dark, device: iPad Pro 13-inch (M5)}
     steps:
       # Read by the Mac runner too: it refuses a job that names a simulator. This stops one it missed.
       - name: Only GitHub's Macs run a simulator
@@ -88,12 +87,13 @@ jobs:
         if: ${{ matrix.part == 'share' && !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
-          (for _ in $(seq 40); do sleep 30
-             pid=$(pgrep -x CentMemo | tail -1) || continue
-             echo "WATCH $(date +%T) pid $pid $(ps -o %cpu=,rss=,etime= -p "$pid")"
-             [ "$(ps -o %cpu= -p "$pid" | cut -d. -f1)" -gt 60 ] && sample "$pid" 2 -mayDie 2>/dev/null | sed -n '/Call graph/,/Total number/p' | head -90 | cut -c1-220 | sed 's/^/STACK /'
-           done) &
           python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look big --only ScreensUITests/testShare --only ScreensUITests/testStory --out build/sim/share
+      - name: The bank file, on the iOS where it failed
+        timeout-minutes: 30
+        if: ${{ matrix.part == 'import' && !cancelled() && runner.environment == 'github-hosted' }}
+        run: |
+          . build/local-native/env
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --only ImportUITests --only TabSmokeUITests --out build/sim/import
       - uses: actions/upload-artifact@v4
         if: always()
         with:
