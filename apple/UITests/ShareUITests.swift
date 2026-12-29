@@ -64,10 +64,8 @@ final class ShareUITests: DeviceTestCase {
     func testMakeALinkThenTurnItOff() {
         let app = launch(["APP_START_ITEM": Fixture.withMemo, "APP_START_SHARE": "link"])
         XCTAssertTrue(app.segmentedControls["share-kind"].waitForExistence(timeout: 25), "the one Share, opened on Link")
-        // The door may open on Picture on a slow Mac. A person presses Link, and so does this.
-        let link = app.segmentedControls["share-kind"].buttons["Link"]
-        if !link.isSelected { link.tap() }
-        XCTAssertTrue(link.isSelected)
+        XCTAssertTrue(app.segmentedControls["share-kind"].buttons["Link"].isSelected, "opened on Link")
+        XCTAssertTrue(text(app, matching: "A page at centmemo.com").waitForExistence(timeout: 5), "and the page shown is the link's, not: \(app.staticTexts["share-kind-fact"].label)")
         XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'penguins'")).firstMatch.waitForExistence(timeout: 15), "the reader's page, live")
         XCTAssertFalse(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS '$'")).firstMatch.exists, "no amount on it")
         let first = app.buttons["share-word-13"], last = app.buttons["share-word-16"]

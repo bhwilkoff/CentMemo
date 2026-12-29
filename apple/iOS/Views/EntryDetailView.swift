@@ -35,8 +35,7 @@ struct EntryDetailView: View {
     @State private var captioning: APIClient.Attachment?
     @State private var captionText = ""
     @Environment(\.openURL) private var openURL
-    @State private var sharing = false
-    @State private var shareKind: ShareKind = .picture
+    @State private var sharing: ShareKind?
     @State private var room: CGFloat = 0
     /// D15: the Setting's confirmed place, if the person confirmed one.
     @State private var place: APIClient.SettingPlace?
@@ -101,7 +100,7 @@ struct EntryDetailView: View {
                 if let e = entry, let body = e.memo?.body, !body.isEmpty {
                     // W6: one Share; a picture or a link is chosen inside it.
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Share", systemImage: "square.and.arrow.up") { shareKind = .picture; sharing = true }
+                        Button("Share", systemImage: "square.and.arrow.up") { sharing = .picture }
                             .accessibilityIdentifier("share-memo")
                     }
                 }
@@ -118,9 +117,9 @@ struct EntryDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $sharing) {
+        .sheet(item: $sharing) { start in
             if let e = entry, let body = e.memo?.body ?? Self.standInMemo {
-                OneShareSheet(kind: $shareKind) {
+                OneShareSheet(start: start) {
                     ShareMemoSheet(entry: e, memo: MemoText.plain(body), attachments: photos)
                 } page: {
                     MakeLinkSheet(entry: e, memo: MemoText.plain(body), attachments: photos)
@@ -390,8 +389,8 @@ struct EntryDetailView: View {
             if let key = entry?.settingKey { place = (try? await APIClient.shared.loadSettingPlaces())?[key] }
             #if DEBUG
             // DEBUG door APP_START_SHARE=1: the share studio, for captures where nothing can tap (iPad, Duo).
-            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "1", entry?.memo != nil || Self.standInMemo != nil { sharing = true }
-            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "link", entry?.memo != nil || Self.standInMemo != nil { shareKind = .link; sharing = true }
+            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "1", entry?.memo != nil || Self.standInMemo != nil { sharing = .picture }
+            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "link", entry?.memo != nil || Self.standInMemo != nil { sharing = .link }
             #endif
             #if DEBUG && os(iOS)
             // DEBUG door APP_ATTACH_SAMPLE_PHOTO=1: a photo kept in CentMemo (the bench declines

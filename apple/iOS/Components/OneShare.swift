@@ -4,7 +4,7 @@ import SwiftUI
 /// W6 (Decision 069): one Share. Ben, 2026-11-26: "Why are "share" and "make a link"
 /// different things?" Inside it, the person chooses what goes out: a picture they send
 /// (nothing kept online) or a page at centmemo.com they can turn off.
-enum ShareKind: String, CaseIterable { case picture, link }
+enum ShareKind: String, CaseIterable, Identifiable { case picture, link; var id: Self { self } }
 
 private struct ShareKindKey: EnvironmentKey { static let defaultValue: Binding<ShareKind>? = nil }
 extension EnvironmentValues {
@@ -15,21 +15,25 @@ extension EnvironmentValues {
 }
 
 struct OneShareSheet<Picture: View, Page: View>: View {
-    @State private var own: ShareKind = .picture
-    /// The opener's choice when it keeps one (a memo, so a test door can open Link).
-    var kind: Binding<ShareKind>?
-    @ViewBuilder let picture: () -> Picture
-    @ViewBuilder let page: () -> Page
+    /// Held here, not by the page that opened it: a sheet can show what its opener held a moment before.
+    @State private var kind: ShareKind
+    private let picture: () -> Picture
+    private let page: () -> Page
+
+    init(start: ShareKind = .picture, @ViewBuilder picture: @escaping () -> Picture, @ViewBuilder page: @escaping () -> Page) {
+        _kind = State(initialValue: start)
+        self.picture = picture
+        self.page = page
+    }
 
     var body: some View {
-        let k = kind ?? $own
         Group {
-            switch k.wrappedValue {
+            switch kind {
             case .picture: picture()
             case .link: page()
             }
         }
-        .environment(\.shareKind, k)
+        .environment(\.shareKind, $kind)
     }
 }
 
