@@ -64,7 +64,10 @@ final class InkUITests: DeviceTestCase {
             editor.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.9)).tap()
             editor.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: left.count + 2))
         }
+        // An emptied memo is sent when the person leaves it. Beside a list (an iPad) there is no way
+        // back from the page, and closing the app is leaving it.
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        if editor.waitForExistence(timeout: 3) { XCUIDevice.shared.press(.home) }
         for _ in 0..<20 where Self.status(of: code) == 200 { sleep(1) }
         XCTAssertNotEqual(Self.status(of: code), 200, "removing the memo took the link's picture away")
 
