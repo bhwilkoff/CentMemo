@@ -1,0 +1,145 @@
+diff --git a/apple/Core/Store/NewestChoice.swift b/apple/Core/Store/NewestChoice.swift
+new file mode 100644
+index 0000000..b7933b4
+--- /dev/null
++++ b/apple/Core/Store/NewestChoice.swift
+@@ -0,0 +1,14 @@
++/// Keeps what a person just pressed from being replaced by an answer the server gave before it
++/// heard about the press. A load takes `asked` first, and shows its answer only while `stands`.
++struct NewestChoice {
++    private var made = 0
++    private var saving = 0
++
++    var asked: Int { made }
++    /// False once a choice was made after the load began, and while one is still being saved:
++    /// a load that began during the save can bring back the old choice.
++    func stands(_ asked: Int) -> Bool { saving == 0 && made == asked }
++
++    mutating func begin() { made += 1; saving += 1 }
++    mutating func end() { made += 1; saving -= 1 }
++}
+diff --git a/apple/Core/Store/SessionStore.swift b/apple/Core/Store/SessionStore.swift
+index 14defbc..1695a11 100644
+--- a/apple/Core/Store/SessionStore.swift
++++ b/apple/Core/Store/SessionStore.swift
+@@ -16,9 +16,8 @@ final class SessionStore {
+     private(set) var ground = Ground(rawValue: UserDefaults.standard.string(forKey: "ground") ?? "") ?? .aqua
+ 
+     func loadGround() async {
+-        let asked = choices
+-        // A color pressed while this was on its way is the newer answer.
+-        guard let g = try? await APIClient.shared.ground(), choices == asked else { return }
++        let asked = colorChoice.asked
++        guard let g = try? await APIClient.shared.ground(), colorChoice.stands(asked) else { return }
+         setLocal(g)
+     }
+ 
+@@ -28,10 +27,10 @@ final class SessionStore {
+         _ = try? await APIClient.shared.values()
+     }
+ 
+-    @ObservationIgnored private var choices = 0
++    @ObservationIgnored private var colorChoice = NewestChoice()
+     func choose(_ g: Ground) async throws {
+-        choices += 1
+-        defer { choices += 1 }
++        colorChoice.begin()
++        defer { colorChoice.end() }
+         setLocal(g)
+         try await APIClient.shared.setGround(g)
+     }
+diff --git a/apple/Tests/NewestChoiceTests.swift b/apple/Tests/NewestChoiceTests.swift
+new file mode 100644
+index 0000000..2f501aa
+--- /dev/null
++++ b/apple/Tests/NewestChoiceTests.swift
+@@ -0,0 +1,36 @@
++import Testing
++
++/// A color or the Claude switch, pressed while its page is loading (NewestChoice.swift).
++struct NewestChoiceTests {
++    // MEASURES (function): a load that began before the press can't undo it
++    // IF RED (1): fix NewestChoice before the build ships
++    // SEEN RED: apple/Core/Store/NewestChoice.swift: `made += 1; saving += 1` -> `saving += 1`, and the same in end()
++    @Test func aLoadFromBeforeThePressIsDropped() {
++        var c = NewestChoice()
++        let asked = c.asked
++        c.begin(); c.end()
++        #expect(!c.stands(asked))
++    }
++
++    // MEASURES (function): a load that began while the press was being saved can't undo it, answered
++    // before the save or after it
++    // IF RED (1): fix NewestChoice before the build ships
++    // SEEN RED: apple/Core/Store/NewestChoice.swift: `saving == 0 && made == asked` -> `made == asked`
++    @Test func aLoadFromDuringTheSaveIsDropped() {
++        var c = NewestChoice()
++        c.begin()
++        let asked = c.asked
++        #expect(!c.stands(asked))
++        c.end()
++        #expect(!c.stands(asked))
++    }
++
++    // MEASURES (function): once everything is saved, the server's answer shows again
++    // IF RED (2): fix NewestChoice before the build ships
++    // SEEN RED: apple/Core/Store/NewestChoice.swift: `saving -= 1` -> nothing
++    @Test func aLaterLoadIsShown() {
++        var c = NewestChoice()
++        c.begin(); c.begin(); c.end(); c.end()
++        #expect(c.stands(c.asked))
++    }
++}
+diff --git a/apple/UITests/GroundUITests.swift b/apple/UITests/GroundUITests.swift
+index dd4f2b3..ebdd47a 100644
+--- a/apple/UITests/GroundUITests.swift
++++ b/apple/UITests/GroundUITests.swift
+@@ -16,8 +16,11 @@ final class GroundUITests: DeviceTestCase {
+         let sky2 = again.buttons["ground-sky"]
+         XCTAssertTrue(sky2.waitForExistence(timeout: 25))
+         XCTAssertTrue(sky2.isSelected, "sky still selected after relaunch")
+-        again.buttons["ground-aqua"].tap()
++        let aqua = again.buttons["ground-aqua"]
++        aqua.tap()
++        // The two ways this can fail need different fixes: a press that did nothing, or a color undone.
++        let took = aqua.isSelected
+         sleep(2)
+-        XCTAssertTrue(again.buttons["ground-aqua"].isSelected, "restored aqua")
++        XCTAssertTrue(aqua.isSelected, took ? "aqua was chosen, then undone" : "the press on aqua did nothing")
+     }
+ }
+diff --git a/apple/iOS/Views/SettingsView.swift b/apple/iOS/Views/SettingsView.swift
+index f4868d2..f07153b 100644
+--- a/apple/iOS/Views/SettingsView.swift
++++ b/apple/iOS/Views/SettingsView.swift
+@@ -17,7 +17,7 @@ struct SettingsView: View {
+     @State private var walletAccounts: [WalletAccount] = []
+     @State private var unshared: Set<String> = []
+     @State private var claudeWallet = APIClient.ClaudeWallet()
+-    @State private var claudeChoices = 0
++    @State private var claudeChoice = NewestChoice()
+     @State private var walletRemoval: WalletRemoval?
+     private let finance = FinanceSources.current
+     @FocusState private var naming: String?
+@@ -291,17 +291,16 @@ struct SettingsView: View {
+         } catch { failed(.themes, error) }
+     }
+     private func loadWallet() async {
+-        let asked = claudeChoices
+-        // The switch pressed while this was on its way is the newer answer.
+-        if let found = try? await APIClient.shared.claudeWallet(), claudeChoices == asked { claudeWallet = found }
++        let asked = claudeChoice.asked
++        if let found = try? await APIClient.shared.claudeWallet(), claudeChoice.stands(asked) { claudeWallet = found }
+         cardImported = (try? await APIClient.shared.hasImportedAppleCard()) ?? cardImported
+         guard let held = try? await APIClient.shared.walletAccounts() else { return }
+         unshared = held.isEmpty ? [] : await finance.unshared(since: Shared.financeToken(FinanceSources.tokenKey(session.email)))
+         walletAccounts = held
+     }
+     private func letClaude(_ on: Bool) async {
+-        claudeChoices += 1
+-        defer { claudeChoices += 1 }
++        claudeChoice.begin()
++        defer { claudeChoice.end() }
+         let before = claudeWallet.allowed
+         claudeWallet.allowed = on
+         do { try await APIClient.shared.setClaudeWallet(on); if errorAt == .claude { error = nil } }

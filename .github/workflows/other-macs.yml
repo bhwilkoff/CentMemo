@@ -1,0 +1,92 @@
+# For one evening only (December 28, 2026): GitHub had almost no Xcode 27 Macs free, and jobs waiting
+# more than 15 minutes for one were turned away. The same tap tests, on GitHub's larger pool of Macs.
+name: Screens on the other Macs
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/other-macs.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: other-macs-8-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  choice:
+    name: The choice rule goes red
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          git apply tools/choice_probe.patch
+          swift --version
+          mkdir -p /tmp/p/Sources/Choice /tmp/p/Tests/ChoiceTests && cd /tmp/p
+          printf '%s\n' '// swift-tools-version:6.0' 'import PackageDescription' 'let package = Package(name: "Choice", targets: [.target(name: "Choice"), .testTarget(name: "ChoiceTests", dependencies: ["Choice"])])' > Package.swift
+          (echo '@testable import Choice'; cat "$GITHUB_WORKSPACE/apple/Tests/NewestChoiceTests.swift") > Tests/ChoiceTests/T.swift
+          F="$GITHUB_WORKSPACE/apple/Core/Store/NewestChoice.swift"; D=Sources/Choice/C.swift
+          t() { echo "== $1"; swift test 2>&1 | grep -E "✘ Test|✔ Test|Test run|error:" ; }
+          cp "$F" $D; t "as written"
+          sed 's/made += 1; //' "$F" > $D; t "without counting"
+          sed 's/saving == 0 \&\& //' "$F" > $D; t "without the save"
+          sed 's/; saving -= 1//' "$F" > $D; t "never done saving"
+  screens:
+    name: ${{ matrix.name }} ${{ matrix.part }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    # One after another, the tap tests took 48 minutes on an iPhone. In shares, about 25.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: iPhone, part: color as it was, device: iPhone 17 Pro Max}
+          - {name: iPhone, part: color, device: iPhone 17 Pro Max}
+    steps:
+      # Read by the Mac runner too: it refuses a job that names a simulator. This stops one it missed.
+      - name: Only GitHub's Macs run a simulator
+        if: ${{ runner.environment != 'github-hosted' }}
+        run: exit 1
+      - uses: actions/checkout@v5
+      - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
+      # sim_uitest.py loads frame_blind.py, which without its library restarts itself without end.
+      - run: xcodebuild -version && xcrun simctl list runtimes && xcrun simctl list devices available | grep -E 'iPhone 17 Pro Max|13-inch .M5'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          python3 -m pip install --quiet pillow
+          for t in xcodegen postgresql@17 postgrest; do brew list "$t" >/dev/null 2>&1 || brew install "$t"; done
+          echo "PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
+          xcodegen generate
+      - name: The color, as it was or with the fix
+        if: ${{ runner.environment == 'github-hosted' }}
+        run: |
+          [ "${{ matrix.part }}" = color ] && git apply tools/choice_probe.patch || git apply --include='apple/UITests/*' tools/choice_probe.patch
+          git status --short
+          xcodegen generate
+      - name: Start the server
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
+        run: |
+          mkdir -p build
+          nohup node tools/local_stack/native.mjs > build/native.log 2>&1 & echo $! > build/native.pid
+          for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
+          tail -5 build/native.log; [ -f build/local-native/env ]
+      - name: The color, eight times
+        timeout-minutes: 45
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
+        run: |
+          . build/local-native/env
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --times 8 --only GroundUITests --out build/sim/color
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}-${{ strategy.job-index }}
+          path: |
+            build/sim/*/shots/*.png
+            build/sim/*/shots/*.txt
+            build/sim/*/*.log
+            build/native.log
