@@ -51,13 +51,13 @@ final class ImportUITests: DeviceTestCase {
         if !day.waitForExistence(timeout: 8) { app.buttons["import-order"].tap() }
         XCTAssertTrue(day.waitForExistence(timeout: 8), "the two dates it could be")
         day.tap()
-        XCTAssertTrue(text(app, matching: "2 in this file").waitForExistence(timeout: 5), "the file's own purchases show")
+        XCTAssertTrue(text(app, matching: "7 in this file").waitForExistence(timeout: 5), "the file's own purchases show")
         shot(app, "import-check")
         XCTAssertTrue(go.isEnabled)
         go.tap()
         let result = app.staticTexts["import-result"]
         XCTAssertTrue(result.waitForExistence(timeout: 30), "the import reports back")
-        XCTAssertEqual(result.label, "Everyday: 2 new.")
+        XCTAssertEqual(result.label, "Everyday: 7 new.")
     }
 
     /// S1 on a device: a Venmo statement through the same import lands in its own account.

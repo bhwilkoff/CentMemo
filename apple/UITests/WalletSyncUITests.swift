@@ -35,7 +35,7 @@ final class WalletSyncUITests: DeviceTestCase {
         XCTAssertTrue(app.staticTexts["wallet-result"].waitForExistence(timeout: 20))
         app.terminate()
 
-        app = launch(env.merging(["APP_START_PANE": "claude"]) { $1 })
+        app = launch(env.merging(["APP_START_PANE": "claude", "APP_HIDE_ADDRESS": "1"]) { $1 })
         let choice = app.switches["claude-wallet"]
         XCTAssertTrue(reach(app, choice), "the choice is offered")
         XCTAssertEqual(choice.value as? String, "0", "off until the person turns it on")
@@ -44,14 +44,20 @@ final class WalletSyncUITests: DeviceTestCase {
         choice.switches.firstMatch.exists ? choice.switches.firstMatch.tap() : choice.tap()
         sleep(3)
         XCTAssertEqual(choice.value as? String, "1")
-        // The store shows this frame, so the account's address below is moved off the iPhone's screen.
-        let address = text(app, matching: "Signed in as|@centmemo\\.com")
-        for _ in 0..<6 where address.exists && address.frame.minY < app.frame.maxY {
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 60)), withVelocity: .slow, thenHoldForDuration: 0.4)
-            sleep(1)
+        // The store shows this frame, so the switch and every word beside it are above the iPhone's tab bar.
+        let words = text(app, matching: "For Claude, that is Anthropic"), bar = app.tabBars.firstMatch
+        if bar.exists, bar.frame.minY > app.frame.midY {
+            for _ in 0..<6 {
+                let over = words.frame.maxY - (bar.frame.minY - 80)
+                if abs(over) < 20 { break }
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                let step = (over < 0 ? -1 : 1) * min(200, abs(over) + 12)
+                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -step)), withVelocity: .slow, thenHoldForDuration: 0.4)
+                sleep(1)
+            }
+            XCTAssertLessThan(words.frame.maxY, bar.frame.minY, "where it goes is on the screen with the switch")
         }
-        XCTAssertFalse(address.exists && address.frame.minY < app.frame.maxY, "the test account's address is off the screen")
+        XCTAssertFalse(text(app, matching: "@centmemo\\.com").exists, "no test address in the picture")
         shot(app, "claude-wallet-on")
         app.terminate()
 

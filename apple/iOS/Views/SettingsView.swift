@@ -274,13 +274,22 @@ struct SettingsView: View {
             }
         case .account:
             Section(header: Text("Account").foregroundStyle(Color.brandTextMuted)) {
-                if let email = session.email { LabeledContent("Signed in as", value: email) }
+                if let email = session.email, !Self.hidesAddress { LabeledContent("Signed in as", value: email) }
                 Button("Sign out") { Task { await signOut() } }
                 Button(deleting ? "Deleting…" : "Delete account", role: .destructive) { confirmDelete = true }.disabled(deleting)
             }
         case .about:
             AboutSection()
         }
+    }
+
+    /// The store's picture of this page shows no address (WalletSyncUITests). Never on in a release.
+    private static var hidesAddress: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["APP_HIDE_ADDRESS"] == "1"
+        #else
+        false
+        #endif
     }
 
     private func load() async {
@@ -644,6 +653,11 @@ struct ImportButton: View {
     Date,Amount,Description
     03/11/2026,-18.50,SURF SHOP
     04/11/2026,-6.00,FERRY
+    05/11/2026,-23.75,CORNER BAKERY
+    07/11/2026,-54.20,FARMERS MARKET
+    08/11/2026,-12.00,CITY MUSEUM
+    10/11/2026,-36.40,GARDEN SUPPLY
+    12/11/2026,-8.25,HARBOR COFFEE
     """
     static let sample = """
     Transaction Date,Clearing Date,Description,Merchant,Category,Type,Amount (USD),Purchased By
