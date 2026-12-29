@@ -59,6 +59,8 @@
     }
   ],
   "github_only": {
+    "again-ipad.yml": "simulators, which run only in cloud CI (for one night)",
+    "again-iphone.yml": "simulators, which run only in cloud CI (for one night)",
     "server-and-screens.yml": "it needs Docker for a server, and simulators, which run only in cloud CI"
   }
 }
