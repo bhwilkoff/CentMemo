@@ -266,8 +266,9 @@ struct StoryReading: View {
 
     var body: some View {
         ScrollView {
-            // Not lazy: on an iPad with iOS 26.5 the lazy one measured itself without end and the
-            // app froze (2026-12-29). A page of memos is short enough to lay out whole.
+            // Whole, not lazy: a page is 100 memos. The app once froze here on an iPad (iOS 26.5, while
+            // Apple's accessibility audit read the page, 2026-12-29). Neither way froze in 8 tries
+            // each afterward, so the cause isn't known; tools/sim_uitest.py now names it.
             VStack(alignment: .leading, spacing: Spacing.s8) {
                 VStack(alignment: .leading, spacing: Spacing.s1) {
                     if let name = model.themeName {
