@@ -168,7 +168,10 @@ jobs:
         if: ${{ contains(fromJSON('["dark", "big"]'), matrix.part) && !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
-          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --only ScreensUITests --out "build/sim/${{ matrix.part }}"
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --only ScreensUITests --out "build/sim/${{ matrix.part }}" && exit 0
+          [ -s "build/sim/${{ matrix.part }}/failed.txt" ] || exit 1
+          # These only look, so the same server does. The log says both results; two failures is red.
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --no-build --again "build/sim/${{ matrix.part }}/failed.txt" --out "build/sim/${{ matrix.part }}-again"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

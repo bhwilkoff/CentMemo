@@ -16,8 +16,11 @@ final class GroundUITests: DeviceTestCase {
         let sky2 = again.buttons["ground-sky"]
         XCTAssertTrue(sky2.waitForExistence(timeout: 25))
         XCTAssertTrue(sky2.isSelected, "sky still selected after relaunch")
-        again.buttons["ground-aqua"].tap()
+        let aqua = again.buttons["ground-aqua"]
+        aqua.tap()
+        // The two ways this can fail need different fixes: a press that did nothing, or a color undone.
+        let took = aqua.isSelected
         sleep(2)
-        XCTAssertTrue(again.buttons["ground-aqua"].isSelected, "restored aqua")
+        XCTAssertTrue(aqua.isSelected, took ? "aqua was chosen, then undone" : "the press on aqua did nothing")
     }
 }
