@@ -123,7 +123,7 @@ def main():
     bundle = out / "result.xcresult"
     run = next((DERIVED / "Build/Products").glob("*.xctestrun"))
     cmd = ["xcodebuild", "test-without-building", "-xctestrun", str(run), "-destination", f"id={udid}", "-resultBundlePath", str(bundle), "-parallel-testing-enabled", "NO",
-           "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "600", "-maximum-test-execution-time-allowance", "600"]
+           "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "600", "-maximum-test-execution-time-allowance", "900"]
     cmd += [f"-only-testing:CentMemoUITests/{t}" for t in a.only] + [f"-skip-testing:CentMemoUITests/{t}" for t in a.skip]
     # Each result as it comes: a run that is stopped has still said how far it got.
     stop, began = threading.Event(), [time.monotonic()]

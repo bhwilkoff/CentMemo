@@ -5,7 +5,8 @@ import XCTest
 /// tools/sim_uitest.py runs it light, dark, and at the largest text size.
 final class ScreensUITests: DeviceTestCase {
     private func screen(_ name: String, _ env: [String: String], _ ready: String, then: ((XCUIApplication) -> Void)? = nil) throws {
-        let app = launch(env)
+        executionTimeAllowance = 900
+        var app = launch(env)
         XCTAssertTrue(text(app, matching: ready).waitForExistence(timeout: 30), "\(name): /\(ready)/")
         then?(app)
         sleep(2)
@@ -17,9 +18,17 @@ final class ScreensUITests: DeviceTestCase {
             found.append("\(issue.compactDescription) | \(issue.element?.elementType.rawValue ?? 0) | \(issue.element?.label.prefix(60) ?? "-") | \(issue.element?.identifier ?? "")")
             return true
         } }
-        // A shared Mac can run out the audit's own clock (5 minutes), and a second try ran out the
-        // test's (2026-12-29, a different page each time). The log then says the page went unaudited.
-        do { try audit() } catch { print("A11Y \(name): NOT AUDITED, \(error.localizedDescription)") }
+        // Apple's audit can lock up inside the app it looks at (2026-12-29: its AXBinaryMonitor waiting
+        // on the loader, our main thread idle) and give up after 5 minutes. A new launch frees it.
+        do { try audit() } catch {
+            print("A11Y \(name): the audit locked up, \(error.localizedDescription). Once more, in a new launch")
+            app.terminate()
+            app = launch(env)
+            XCTAssertTrue(text(app, matching: ready).waitForExistence(timeout: 30), "\(name) again: /\(ready)/")
+            then?(app)
+            sleep(2)
+            try audit()
+        }
         let list = XCTAttachment(string: found.joined(separator: "\n"))
         list.name = "audit-" + name; list.lifetime = .keepAlways
         add(list)

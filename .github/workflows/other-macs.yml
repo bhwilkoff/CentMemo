@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: other-macs-4-${{ github.ref }}
+  group: other-macs-5-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: iPhone, part: import, device: iPhone 17 Pro Max}
+          - {name: iPad, part: '1/2', device: iPad Pro 13-inch (M5)}
           - {name: iPad, part: '2/2', device: iPad Pro 13-inch (M5)}
     steps:
       # Read by the Mac runner too: it refuses a job that names a simulator. This stops one it missed.
