@@ -76,6 +76,21 @@ mode 600, outside the repo). Tests that change data put it back.
 the Mac (`tools/mac_uitest.py`). A simulator result is never verification. When a device
 is blocked (Screen Time, locked), say so and try again later; never substitute a simulator.
 
+## With no Mac and no device to hand: `server-and-screens.yml`
+
+`tools/local_stack/up.sh` starts Supabase's own server with this repository's migrations
+and functions, on Docker, with made-up people and a random password. `test.sh` then runs
+privacy, sharing, sign-out, the Claude connector, and the web states on it, so none of
+them touches the live project. On GitHub, `server-and-screens.yml` does that on every push
+to a `claude/` branch, and drives the iPhone and iPad app on GitHub's Macs
+(`tools/sim_uitest.py`) with an accessibility audit and a picture of each screen. On the iPad
+the audit leaves out its text-size half, which can loop without end in Apple's own code.
+
+Those app runs are simulators, which `docs/AGENT-RULES.md` allows only in cloud CI. They
+find crashes, clipped text, and missing labels. **They verify nothing on a device**: Wallet,
+Apple sign-in, the photo library, haptics, and glass still wait for a real one, and a row in
+`PARITY.md` never says "verified" because of them.
+
 ## On this Mac
 
 - **Tap tier**: `/usr/bin/python3 tools/mac_uitest.py [--only part-of-a-name]` after a

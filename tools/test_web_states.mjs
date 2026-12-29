@@ -11,13 +11,11 @@
 // Needs ~/.centmemo/test-users.json. Run: node tools/test_web_states.mjs
 import { spawn } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROJECT as P, KEY as K, STORAGE_KEY, serveSite, users } from './test_server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const P = 'https://qucsmmazfalbyduxlavl.supabase.co', K = 'sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT';
-const STORAGE_KEY = 'sb-qucsmmazfalbyduxlavl-auth-token';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = 8794, DEVTOOLS = 9294, SITE = `http://127.0.0.1:${PORT}/`;
 const OUT = path.join(ROOT, 'build/qa', 'web-states-' + new Date().toISOString().slice(0, 10));
@@ -27,14 +25,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
 const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) failures++; };
 
-const users = JSON.parse(readFileSync(homedir() + '/.centmemo/test-users.json', 'utf8'));
 async function sessionFor(who) {
   const s = await (await fetch(P + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: K, 'content-type': 'application/json' }, body: JSON.stringify(users[who]) })).json();
   if (!s.access_token) throw new Error('sign-in failed for ' + who);
   return s;
 }
 
-const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+const server = serveSite(ROOT, PORT);
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${DEVTOOLS}`, '--force-device-scale-factor=2',
   '--window-size=375,812', '--no-first-run', '--user-data-dir=' + path.join(OUT, 'profile'), 'about:blank'], { stdio: 'ignore' });
 const cleanup = () => { try { chrome.kill(); } catch (_) {} try { server.kill(); } catch (_) {} };
@@ -162,7 +159,7 @@ await openAs('owner', '#/unexamined');
 ok(await waitFor('document.querySelectorAll(".row").length > 0'), 'owner sees rows on Unexamined');
 ok(!(await evaluate('!!document.querySelector(".state-empty")')), 'and no empty state');
 ok(await waitFor('document.querySelectorAll("#view-unexamined .suggestion").length > 0'), 'Unexamined suggests moments worth a memo (D7)');
-ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-reason")].every(r => /First time here|Biggest this month|Your busiest day|A year ago you wrote/.test(r.textContent))'), 'each suggestion says why it was picked');
+ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-reason")].every(r => /First time here|A big one still waiting|A busy day|A year ago you wrote/.test(r.textContent))'), 'each suggestion says why it was picked');
 ok(await evaluate('document.querySelectorAll("#view-unexamined .suggestion").length === 1'), 'one invitation at a time, not a list of cards (Ben, 2026-11-23)');
 ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-act")].every(a => /Write a memo|Read it again/.test(a.textContent))'), 'the card ends on the act of writing');
 if (await evaluate('!!document.querySelector("#view-unexamined [data-another]")')) {
@@ -219,6 +216,9 @@ console.log('Narrative thread (D10): written memos are marks with the memo as he
   ok(await evaluate('getComputedStyle(document.querySelector(".trow.is-written .trow-mark")).backgroundColor !== getComputedStyle(document.querySelector(".trow.is-waiting .trow-mark")).backgroundColor'), 'written and waiting marks differ');
   ok(await evaluate('document.querySelectorAll("#view-ledger .strip-bar span").length >= 2 && document.querySelectorAll("#view-ledger .strip-legend li").length === document.querySelectorAll("#view-ledger .strip-bar span").length'), 'the month strip has a part per theme, each named in the legend (D11)');
   await shot('narrative-thread');
+  // The month can be finished: a card payment on it is never counted as waiting for a memo.
+  ok(await evaluate(`(() => { const [w, all] = document.querySelector('#view-ledger .totals div:nth-child(3) dd').innerText.split(' of ').map(Number);
+    const rows = document.querySelectorAll('#view-ledger .trow').length; return w > 0 && all > w && all < rows; })()`), 'Memos counts only what asks for one');
   // K1: the month by category, beside the month before; a press shows those purchases.
   await evaluate('document.querySelector("#view-ledger .by-category summary").click(); true');
   ok(await waitFor('/ in October/.test(document.querySelector("#view-ledger .categories").innerText)'), 'By category shows the month before');
@@ -674,7 +674,7 @@ console.log('import (stranger, through the real file input)');
     // A failed import keeps the preview and offers the same press again.
     await intercept(({ request, pass, fail }) => (request.method === 'GET' ? pass() : fail()));
     await clickImport();
-    ok(await waitFor('document.querySelector("#view-import .actions button")?.textContent === "Try again" && !document.querySelector("#view-import .actions button").disabled') && await evaluate('!!document.querySelector("#view-import .totals") && document.querySelectorAll("#view-import [data-body] button").length === 1 && document.getElementById("import-file").files.length === 0 && /couldn.t reach its server/.test(document.querySelector("#view-import [role=status]").textContent)'), 'a failed import keeps the totals and one Try again, and the file input is clear');
+    ok(await waitFor('document.querySelector("#view-import .actions button")?.textContent === "Try again" && !document.querySelector("#view-import .actions button").disabled') && await evaluate('!!document.querySelector("#view-import .totals") && document.querySelectorAll("#view-import [data-body] button").length === 1 && document.getElementById("import-file").files.length === 0 && /couldn.t reach its server/.test(document.querySelector("#view-import .banner-error:not([hidden])")?.textContent || "")'), 'a failed import keeps the totals and one Try again, and the file input is clear');
     await shot('import-failed');
     sent.length = 0;
     await evaluate('document.querySelector("#view-import .actions button").click(); true');
@@ -707,8 +707,8 @@ console.log('import (stranger, through the real file input)');
     // S1: a Venmo statement through the same file input lands in its own account, with its notes.
     await evaluate('location.hash = "#/import"; true');
     await waitFor('!document.getElementById("view-import").hidden');
-    ok(await evaluate('[...document.querySelectorAll("[data-export-paths] summary")].map(s => s.textContent).join() === "Apple Card,Venmo,PayPal,Cash App"'), 'the import page shows each source\'s documented export path');
-    await evaluate('document.querySelectorAll("[data-export-paths] details")[1].open = true; true');
+    ok(await evaluate('[...document.querySelectorAll("[data-export-paths] summary")].map(s => s.textContent).join() === "Your bank,Apple Card,Venmo,PayPal,Cash App"'), 'the import page shows each source\'s documented export path');
+    await evaluate('document.querySelectorAll("[data-export-paths] details")[2].open = true; true');
     await shot('import-paths');
     await evaluate('document.getElementById("import-file").value = ""; true');
     {
@@ -721,6 +721,30 @@ console.log('import (stranger, through the real file input)');
     ok(await waitFor(`(${lines}).some(l => l.trim() === "3 new.")`, 20000), 'Venmo import: 3 new');
     const venmo = await (await fetch(P + '/rest/v1/transactions?select=description,accounts(display_name)&source_id=like.venmo*', { headers: hdr })).json();
     ok(venmo.length === 3 && venmo.every((t) => t.accounts?.display_name === 'Venmo') && venmo.some((t) => /Pizza night/.test(t.description)), 'in the Venmo account, with the person\'s notes');
+    // Decision 078: a bank's file that leaves its dates and currency open is asked about first.
+    await evaluate('location.hash = "#/unexamined"; true');
+    await evaluate('location.hash = "#/import"; true');
+    await waitFor('!document.getElementById("view-import").hidden');
+    {
+      const doc = await cdp('DOM.getDocument', { depth: -1 });
+      const q = await cdp('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '#import-file' });
+      await cdp('DOM.setFileInputFiles', { nodeId: q.result.nodeId, files: [path.join(ROOT, 'tests/fixtures/bank-sample.csv')] });
+    }
+    ok(await waitFor('/Check this file/.test(document.querySelector("#view-import [data-body]").innerText)'), 'a bank\'s file is checked with the person first');
+    ok(await evaluate('[...document.querySelectorAll("#view-import [data-body] button")].every((b) => b.disabled && b.textContent === "Import 2 purchases") && /SURF SHOP/.test(document.querySelector("#view-import [data-body]").innerText)'), 'beside its own lines, and nothing can be imported until the questions are answered');
+    ok(await evaluate('[...document.querySelectorAll("#bank-order option")].map((o) => o.textContent).join("|") === "Choose|Nov 3, 2026|Mar 11, 2026"'), 'the date that reads two ways is shown both ways');
+    ok(await evaluate('document.getElementById("bank-currency").getBoundingClientRect().bottom < innerHeight'), 'every question is on the first screen');
+    await shot('import-check-open');
+    const set = (id, v, type) => evaluate(`(() => { const e = document.getElementById("${id}"); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("${type}")); return true; })()`);
+    await set('bank-account', 'Everyday', 'input'); await set('bank-order', 'dmy', 'change'); await set('bank-currency', 'AUD', 'change');
+    ok(await waitFor(`[...document.querySelectorAll("${VIS}button")].some(b => b.textContent === "Import 2 purchases" && !b.disabled)`), 'answered, it shows the file\'s own purchases and Import 2 purchases');
+    ok(await evaluate('/SURF SHOP|Surf Shop/.test(document.querySelector("#view-import [data-body]").innerText) && /AUD 18\\.50/.test(document.querySelector("#view-import [data-body]").innerText)'), 'in the currency chosen');
+    await shot('import-check');
+    ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'the check step never scrolls sideways');
+    await evaluate(`[...document.querySelectorAll("${VIS}button")].find(b => b.textContent === "Import 2 purchases").click(); true`);
+    ok(await waitFor(`(${lines}).some(l => l.trim() === "2 new.")`, 20000), 'bank import: 2 new');
+    const bankRows = await (await fetch(P + '/rest/v1/transactions?select=txn_date,amount_minor,currency,accounts!inner(display_name)&accounts.display_name=eq.Everyday&order=txn_date', { headers: hdr })).json();
+    ok(JSON.stringify(bankRows.map((t) => [t.txn_date, t.amount_minor, t.currency])) === '[["2026-11-03",-1850,"AUD"],["2026-11-04",-600,"AUD"]]', `kept with the answers given (${JSON.stringify(bankRows)})`);
     // K2: what came from Apple Wallet is deleted here, files too; imported purchases stay.
     const post = async (table, row) => (await (await fetch(P + '/rest/v1/' + table, { method: 'POST', headers: { ...hdr, 'content-type': 'application/json', prefer: 'return=representation' }, body: JSON.stringify(row) })).json())[0];
     const count = async (q) => (await (await fetch(P + '/rest/v1/' + q, { headers: hdr })).json()).length;
@@ -735,6 +759,19 @@ console.log('import (stranger, through the real file input)');
     await evaluate('location.hash = "#/unexamined"; true');
     await evaluate('location.hash = "#/settings"; true');
     ok(await waitFor('/Apple Card \\(test\\)/.test(document.getElementById("wallet-box")?.innerText || "")'), 'Settings names the Wallet account');
+    // Decision 077: Claude reads Wallet only while the person's own switch is on.
+    const claudeAllowed = async () => (await (await fetch(P + '/rest/v1/rpc/claude_wallet', { method: 'POST', headers: { ...hdr, 'content-type': 'application/json' }, body: '{}' })).json())[0]?.allowed;
+    ok(await waitFor('document.getElementById("claude-wallet-on")?.checked === false') && await claudeAllowed() === false, 'Let Claude read Apple Wallet purchases is offered, and off');
+    await evaluate('document.getElementById("claude-wallet").scrollIntoView(); true');
+    await shot('settings-claude-wallet');
+    await intercept(({ request, pass, fail }) => (/set_claude_wallet/.test(request.url) ? fail() : pass()));
+    await evaluate('document.getElementById("claude-wallet-on").click(); true');
+    ok(await waitFor('!document.getElementById("claude-wallet-on").checked && document.querySelector("#claude-wallet [role=alert]").textContent.length > 0'), 'a refused change returns to off and says so');
+    await intercept(null);
+    await evaluate('document.getElementById("claude-wallet-on").click(); true');
+    ok(await waitFor('document.getElementById("claude-wallet-on").checked && !document.getElementById("claude-wallet-on").disabled') && await claudeAllowed() === true, 'turned on by the person, the server has it');
+    await evaluate('document.getElementById("claude-wallet-on").click(); true');
+    ok(await waitFor('!document.getElementById("claude-wallet-on").checked && !document.getElementById("claude-wallet-on").disabled') && await claudeAllowed() === false, 'and turned off again');
     await evaluate('document.getElementById("wallet-box").scrollIntoView(); document.querySelector("#wallet-box button").click(); true');
     ok(await evaluate('/also deletes the memos/.test(document.querySelector("dialog.ask[open]")?.innerText || "") && document.activeElement.textContent === "Keep them"') && await count('accounts?select=id&source=eq.financekit') === 1, 'the press only asks, says the memos go, and Keep them has focus');
     await shot('settings-wallet-delete');
@@ -880,6 +917,11 @@ console.log('Apple same-window return (the fallback when a popup is blocked)');
 console.log('reviewer sign-in (Decision 063): a real authorization, approved by the reviewer account');
 {
   const { createHash, randomBytes } = await import('node:crypto');
+  // The reviewer account gets one made-up Wallet account for this, and loses it below.
+  const rvSession = await sessionFor('reviewer');
+  const rv = { apikey: K, authorization: 'Bearer ' + rvSession.access_token, 'content-type': 'application/json' };
+  const rvWallet = (await fetch(P + '/rest/v1/accounts', { method: 'POST', headers: rv, body: JSON.stringify({ source: 'financekit', source_id: 'web-test-consent', kind: 'liability', display_name: 'Apple Card (test)' }) })).ok;
+  ok(rvWallet, 'a made-up Wallet account is in place');
   const b64 = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const REDIRECT = 'http://localhost:8799/callback';
   const reg = await (await fetch(P + '/auth/v1/oauth/clients/register', { method: 'POST', headers: { 'content-type': 'application/json' },
@@ -903,6 +945,12 @@ console.log('reviewer sign-in (Decision 063): a real authorization, approved by 
   await evaluate(`document.getElementById("rv-email").value = ${JSON.stringify(users.reviewer.email)}; document.getElementById("rv-password").value = ${JSON.stringify(users.reviewer.password)}; document.querySelector("[data-reviewer] button").click(); true`);
   ok(await waitFor('!document.querySelector("[data-state=ask]").hidden', 20000), 'the reviewer signs in and is asked whether to connect');
   ok(/review@centmemo\.com/.test(await evaluate('document.querySelector("[data-who]").textContent')), 'as the reviewer account');
+  if (rvWallet) {
+    ok(await evaluate('!document.querySelector("[data-wallet]").hidden && document.getElementById("consent-wallet").checked === false'), 'with Wallet accounts, the box for Apple Wallet is offered, unticked');
+    await evaluate('document.querySelector("[data-wallet]").scrollIntoView(); true');
+    await shot('consent-wallet');
+    await evaluate('document.getElementById("consent-wallet").click(); true');
+  }
   // The callback has no listener, so read the browser's own record of the request.
   const seen = [];
   const onMsg = (e) => { const m = JSON.parse(e.data); if (m.method === 'Network.requestWillBeSent') seen.push(m.params.request.url); };
@@ -911,6 +959,13 @@ console.log('reviewer sign-in (Decision 063): a real authorization, approved by 
   for (let t = 0; t < 20000 && !seen.some((u) => u.startsWith(REDIRECT)); t += 250) await sleep(250);
   ws.removeEventListener('message', onMsg);
   const back = seen.find((u) => u.startsWith(REDIRECT)) || '';
+  if (rvWallet) {
+    const kept = (await (await fetch(P + '/rest/v1/rpc/claude_wallet', { method: 'POST', headers: rv, body: '{}' })).json())[0];
+    ok(kept?.allowed === true, 'ticking the box lets Claude read Wallet, and only then');
+    await fetch(P + '/rest/v1/accounts?source=eq.financekit&source_id=eq.web-test-consent', { method: 'DELETE', headers: rv });
+    const gone = (await (await fetch(P + '/rest/v1/rpc/claude_wallet', { method: 'POST', headers: rv, body: '{}' })).json())[0];
+    ok(gone?.allowed === false, 'and the yes goes with the Wallet data');
+  }
   ok(/[?&]code=/.test(back) && back.includes('state=' + state), `approving returns to the client with a code and the same state (${back ? 'callback requested' : 'no callback'})`);
 }
 
@@ -938,8 +993,8 @@ for (const page of ['connect/', 'support/', 'privacy/', 'terms/']) {
   ok(/Newsreader/.test(face), `${page} heading in Newsreader (DESIGN T1)`);
   await shot('page-' + page.replace('/', ''));
 }
-ok(/never shared with Claude/.test(await (async () => { await cdp('Page.navigate', { url: SITE + 'connect/' }); await waitFor('!!document.querySelector("h1")'); return evaluate('document.body.innerText'); })()),
-  'connect/ states that Wallet purchases are never shared with Claude');
+ok(/reads purchases from Apple Wallet only if you turn that on/.test(await (async () => { await cdp('Page.navigate', { url: SITE + 'connect/' }); await waitFor('!!document.querySelector("h1")'); return evaluate('document.body.innerText'); })()),
+  'connect/ states that Claude reads Wallet purchases only by the person\'s choice');
 ok(await evaluate('/https:\\/\\/mcp\\.centmemo\\.com/.test(document.body.innerText)'), 'connect/ gives the public address');
 
 ok(await evaluate('document.documentElement.scrollWidth <= 375'), `no horizontal scroll at 375 (${await evaluate('document.documentElement.scrollWidth')})`);

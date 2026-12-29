@@ -263,7 +263,7 @@
   // The words for each rule; human-written, Ben approves them (as SuggestionWords).
   // The question fits the purchase's moment first (Ben, 2026-11-23: State Farm
   // Insurance asked "What was the day about?"), then the rule's own question.
-  const REASONS = { first_visit: 'First time here', biggest_month: 'Biggest this month', busy_day: 'Your busiest day this month', year_ago: 'A year ago you wrote' };
+  const REASONS = { first_visit: 'First time here', biggest_month: 'A big one still waiting', busy_day: 'A busy day', year_ago: 'A year ago you wrote' };
   const PROMPTS = { first_visit: 'What brought you here?', biggest_month: 'What was it for?', busy_day: 'What was the day about?' };
   const MOMENTS = { meal: 'What was the occasion?', groceries: 'What were you making?', trip: 'Where were you headed?',
     ride: 'Where were you going?', fuel: 'Where was the drive taking you?', car: 'What did the car need?', outing: 'What did you see?',
@@ -374,25 +374,15 @@
       || CentThemes.PALETTE[CentMoney.merchantHue(k, CentThemes.PALETTE.length)];
   };
   const themeHue = (name) => 'var(--color-theme-' + themeKey(name) + ')';
-  function themeStrip(rows) {
-    const sums = new Map();
-    for (const t of rows) {
-      if (t.skipped_at || t.amount_minor >= 0) continue;
-      const first = themesOf(t)[0];
-      if (first) sums.set(first, (sums.get(first) || 0) - t.amount_minor);
-    }
-    return [...sums].map(([theme, spent]) => ({ theme, spent }))
-      .sort((a, b) => b.spent - a.spent || a.theme.localeCompare(b.theme));
-  }
   function monthStrip(rows) {
-    const parts = themeStrip(rows);
+    const parts = CentMoney.byTheme(rows, themesOf);
     if (!parts.length) return '';
     const total = parts.reduce((a, p) => a + p.spent, 0);
     return h('div', { class: 'month-strip' },
       h('div', { class: 'strip-bar', 'aria-hidden': 'true' },
         parts.map((p) => h('span', { style: 'flex: ' + (p.spent / total) + '; background: ' + themeHue(p.theme) }))),
       h('ul', { class: 'strip-legend' }, parts.map((p) =>
-        h('li', {}, h('i', { style: 'background: ' + themeHue(p.theme) }), p.theme, ' ', h('span', { class: 'caption' }, money(p.spent))))));
+        h('li', {}, h('i', { style: 'background: ' + themeHue(p.theme) }), p.theme, ' ', h('span', { class: 'caption' }, money(p.spent, p.currency))))));
   }
 
   // DESIGN K1: the month by category beside the month before; a press shows those purchases.
@@ -402,12 +392,12 @@
     const last = stepMonth(ym, -1), lastName = monthName(last).split(' ')[0];
     const list = h('ul', { class: 'list categories' });
     let then = null;
-    const total = (parts) => parts.reduce((a, p) => a + p.spent, 0);
-    const row = (name, spent, before, category) => h('li', {}, h('button', { type: 'button', class: 'category-row', 'data-category': category, 'aria-pressed': String(filter.category === category),
+    const totals = (parts) => CentMoney.byCurrency(parts.map((p) => ({ currency: p.currency, amount_minor: p.spent })));
+    const row = (name, spent, before, category, currency) => h('li', {}, h('button', { type: 'button', class: 'category-row', 'data-category': category, 'aria-pressed': String(filter.category === category),
       onclick: () => { filter.category = category; draw(); } }, h('span', {}, name),
-      h('span', { class: 'category-money' }, h('strong', {}, money(spent)), before == null ? null : h('span', { class: 'caption' }, money(before) + ' in ' + lastName))));
-    const fillList = () => fill(list, row('All spending', total(now), then && total(then), ''),
-      ...now.map((p) => row(p.category, p.spent, then && (then.find((b) => b.category === p.category) || { spent: 0 }).spent, p.category)));
+      h('span', { class: 'category-money' }, h('strong', {}, money(spent, currency)), before == null ? null : h('span', { class: 'caption' }, money(before, currency) + ' in ' + lastName))));
+    const fillList = () => fill(list, ...totals(now).map((t) => row('All spending', t.minor, then && (totals(then).find((b) => b.currency === t.currency) || { minor: 0 }).minor, '', t.currency)),
+      ...now.map((p) => row(p.category, p.spent, then && (then.find((b) => b.category === p.category && b.currency === p.currency) || { spent: 0 }).spent, p.category, p.currency)));
     fillList();
     const box = h('details', { class: 'by-category' }, h('summary', {}, 'By category'), list);
     box.addEventListener('toggle', async () => {
@@ -482,25 +472,28 @@
     filter.category = '';
     loading(body);
     try {
-      const [rows, first, latest] = await Promise.all([API.month(ym), API.firstMonth().catch(() => null), API.latestMonth().catch(() => null)]);
+      const [rows, first, latest] = await Promise.all([API.month(ym), API.firstMonth().catch(() => null), API.latestMonth().catch(() => undefined)]);
       // The arrows stop at the first month with purchases, and at this month or the latest one.
       const low = first || thisMonth(), high = latest && latest > thisMonth() ? latest : thisMonth();
       const step = (n) => document.querySelector('[data-month-step="' + n + '"]');
       step(-1).disabled = ym <= low;
       step(1).disabled = ym >= high;
       if (!rows.length) return empty(body, 'Nothing recorded in ' + monthName(ym) + '.',
-        latest && latest !== ym ? h('a', { class: 'btn', href: '#/ledger/' + latest }, 'Go to ' + monthName(latest)) : null);
+        latest && latest !== ym ? h('a', { class: 'btn', href: '#/ledger/' + latest }, 'Go to ' + monthName(latest))
+          : latest === null ? h('a', { class: 'btn btn-primary', href: '#/import' }, 'Import a CSV') : null);
       const live = rows.filter((t) => t.status !== 'rejected');
       const sum = (keep) => CentMoney.byCurrency(live.filter(keep)).map((c) => money(Math.abs(c.minor), c.currency));
       const spent = sum((t) => t.amount_minor < 0), received = sum((t) => t.amount_minor > 0);
       const amounts = (list) => h('dd', {}, list.length ? list.map((x) => h('span', { class: 'total' }, x)) : money(0));
       const written = rows.filter((t) => t.memos && (Array.isArray(t.memos) ? t.memos.length : t.memos)).length;
+      // What Unexamined counts: a payment, a refund, or a skipped row never asks for a memo.
+      const waiting = rows.filter((t) => !(t.memos && (Array.isArray(t.memos) ? t.memos.length : t.memos)) && t.amount_minor < 0 && t.status !== 'rejected' && !t.skipped_at).length;
       const story = narrativeFilters(rows);
       fill(body, split([
         h('dl', { class: 'totals' },
           h('div', {}, h('dt', {}, 'Spent'), amounts(spent)),
           h('div', {}, h('dt', {}, 'Paid or credited'), amounts(received)),
-          h('div', {}, h('dt', {}, 'Memos'), h('dd', {}, written + ' of ' + rows.length))),
+          h('div', {}, h('dt', {}, 'Memos'), h('dd', {}, written + ' of ' + (written + waiting)))),
         monthStrip(rows),
         categoryBox(ym, rows, story.draw),
         story.controls], [
@@ -628,7 +621,7 @@
           await API.setSkipped(t.id, skip);
           t.skipped_at = skip ? new Date().toISOString() : null;
           skipBtn.textContent = skip ? 'Bring back' : 'Skip';
-        } catch (err) { memoProblem(unreachable(err) || (skip ? 'CentMemo couldn\u2019t skip that. Try again.' : 'CentMemo couldn\u2019t bring that back. Try again.')); }
+        } catch (err) { memoProblem((skip ? 'CentMemo couldn\u2019t skip that. ' : 'CentMemo couldn\u2019t bring that back. ') + (unreachable(err) || 'Try again.')); }
         skipBtn.disabled = false;
       });
       const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Themes' });
@@ -1139,6 +1132,8 @@
   async function storyView(scope) {
     const body = showView('story', 'story');
     const controls = STORY_CONTROLS, select = controls.querySelector('select');
+    // Nothing to choose from until the months are known.
+    if (!select.options.length) controls.remove();
     loading(body);
     try {
       const vals = await API.values();
@@ -1226,41 +1221,106 @@
   function importView() {
     // An earlier result or preview is not this visit's.
     fill(showView('import', 'import'));
+    paths(true);
   }
+  // How to get a file matters until there is one.
+  function paths(shown) { document.querySelector('[data-export-paths]').hidden = !shown; }
   $('import-file').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     const body = $('view-import').querySelector('[data-body]');
     if (!file) return;
-    loading(body);
-    let rows, kind;
+    loading(body); paths(false);
+    let opened;
     try {
-      const text = await file.text();
+      const text = M.fileText(await file.arrayBuffer());
       // Cleared once read, so choosing the same file again is a new choice.
       e.target.value = '';
-      ({ kind, rows } = await M.parseAnyExport(text));
-    } catch (err) { e.target.value = ''; return failed(body, err); }
+      opened = await M.openFile(text);
+      if (opened.kind === 'bank' && !opened.first) { paths(true); return empty(body, 'That file has no purchases in it.'); }
+      if (Object.keys(opened.ask).length) return checkFile(body, opened, file.name);
+      await previewImport(body, opened.kind, await opened.rows({}), file.name);
+    } catch (err) { e.target.value = ''; paths(true); return failed(body, err); }
+  });
+
+  // Decision 078: what a bank's file leaves open is asked beside its own purchases, before
+  // anything is kept.
+  function checkFile(body, opened, filename) {
+    const ask = opened.ask, answers = {}, first = opened.first, fields = [];
+    const field = (id, label, input) => fields.push(h('div', {}, h('label', { class: 'field-label', for: id }, label), input));
+    const select = (id, options, chosen, set) => {
+      const el = h('select', { id, class: 'field-input' }, options.map(([v, t]) => h('option', { value: v, selected: v === chosen }, t)));
+      el.addEventListener('change', () => { set(el.value); show(); });
+      return el;
+    };
+    const preview = h('div', { 'data-preview': '' });
+    if (ask.account) {
+      const name = h('input', { id: 'bank-account', class: 'field-input', type: 'text', maxlength: '120', autocomplete: 'off', placeholder: 'Name of the account' });
+      name.addEventListener('input', () => { answers.account = name.value; show(); });
+      field('bank-account', 'Account', name);
+    }
+    if (ask.order) {
+      const days = ['dmy', 'mdy'].map((o) => { try { return [o, niceDate(M.bankDate(ask.order, o))]; } catch (_) { return null; } }).filter(Boolean);
+      field('bank-order', ask.order + ' is', select('bank-order', [['', 'Choose'], ...days], '', (v) => { answers.order = v; }));
+    }
+    if (ask.currency) {
+      const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'currency' }) : null;
+      const codes = Intl.supportedValuesOf ? Intl.supportedValuesOf('currency') : ['AUD', 'BRL', 'CAD', 'CHF', 'CNY', 'DKK', 'EUR', 'GBP', 'HKD', 'INR', 'JPY', 'KRW', 'MXN', 'NOK', 'NZD', 'PLN', 'SEK', 'SGD', 'USD', 'ZAR'];
+      field('bank-currency', 'Currency', select('bank-currency', [['', 'Choose'], ...codes.map((c) => [c, names ? c + ', ' + names.of(c) : c])], '', (v) => { answers.currency = v; }));
+    }
+    if (ask.spending != null) {
+      // "Minus means spent" is the bank's question; a person knows whether they bought the first thing.
+      const up = first.amount > 0;
+      answers.spending = ask.spending;
+      field('bank-spending', (first.name || 'The first amount') + ' is', select('bank-spending', [['spent', 'Money I spent'], ['got', 'Money I got']], (ask.spending === 1) === up ? 'spent' : 'got',
+        (v) => { answers.spending = (v === 'spent') === up ? 1 : -1; }));
+    }
+    // The file's own first lines, as it writes them, until the answers say how to read them.
+    const waiting = h('div', {}, h('ul', { class: 'list' }, (opened.records || []).slice(0, 5).map((r) => h('li', { class: 'row row-static' },
+      h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, r.name || 'No name'), h('span', { class: 'row-sub' }, r.date))))),
+    h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', disabled: true }, 'Import ' + opened.records.length + (opened.records.length === 1 ? ' purchase' : ' purchases'))));
+    let turn = 0;
+    async function show() {
+      const mine = ++turn;
+      if ((ask.account && !(answers.account || '').trim()) || (ask.order && !answers.order) || (ask.currency && !answers.currency)) return fill(preview, waiting);
+      try {
+        const rows = await opened.rows({ ...answers });
+        if (mine !== turn) return;
+        const bank = ask.account ? { name: answers.account, card: answers.spending === 1 } : null;
+        await previewImport(preview, opened.kind, rows, filename, bank, h('ul', { class: 'list' }, rows.slice(0, 5).map((r) => h('li', { class: 'row row-static' },
+          h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, r.merchant || 'No name'), h('span', { class: 'row-sub' }, niceDate(r.txn_date))),
+          h('span', { class: 'row-amount' }, money(r.amount_minor, r.currency))))), body);
+      } catch (err) { if (mine === turn) fill(preview, h('p', { class: 'row-error', role: 'alert' }, err.message)); }
+    }
+    fill(body, h('h2', { class: 'section-heading' }, 'Check this file'), h('div', {}, fields), preview);
+    show();
+  }
+
+  async function previewImport(body, kind, rows, filename, bank, sample, whole) {
     if (!rows.length) return empty(body, 'That export has no purchases in it.');
     const dates = rows.map((r) => r.txn_date).sort();
-    const spent = rows.filter((r) => r.amount_minor < 0).reduce((a, r) => a - r.amount_minor, 0);
+    const spent = M.byCurrency(rows.filter((r) => r.amount_minor < 0)).map((c) => money(-c.minor, c.currency)).join(', ') || money(0, rows[0].currency);
+    // The same line the apps show: nothing yet matches an export's purchases to Wallet's.
+    const twice = kind === 'applecard' && (await API.walletAccounts().catch(() => [])).length > 0;
     const go = h('button', { class: 'btn btn-primary' }, 'Import ' + rows.length + (rows.length === 1 ? ' purchase' : ' purchases'));
-    const status = h('p', { class: 'caption', role: 'status' });
+    const status = h('p', { class: 'caption', role: 'status' }), problem = h('div', { class: 'banner banner-error', role: 'alert', hidden: true });
     go.addEventListener('click', async () => {
-      go.disabled = true; status.textContent = 'Importing…';
+      go.disabled = true; problem.hidden = true; status.textContent = 'Importing…';
       try {
-        const r = await API.importExport(kind, rows, file.name);
-        fill(body, h('div', { class: 'state' },
+        const r = await API.importExport(kind, rows, filename, bank);
+        fill(whole || body, h('div', { class: 'state' },
           h('p', {}, r.inserted + ' new' + (r.skipped ? ', ' + r.skipped + ' already in CentMemo.' : '.')),
           h('a', { class: 'btn btn-primary', href: '#/unexamined' }, 'Start writing')));
-      } catch (err) { go.disabled = false; go.textContent = 'Try again'; status.textContent = unreachable(err) || 'CentMemo couldn\u2019t import that. Try again.'; }
+      } catch (err) { go.disabled = false; go.textContent = 'Try again'; status.textContent = ''; problem.textContent = unreachable(err) || 'CentMemo couldn\u2019t import that. Try again.'; problem.hidden = false; }
     });
-    fill(body, 
+    fill(body, sample || null,
       h('dl', { class: 'totals' },
         h('div', {}, h('dt', {}, 'Purchases'), h('dd', {}, String(rows.length))),
         h('div', {}, h('dt', {}, 'From'), h('dd', {}, niceDate(dates[0]))),
         h('div', {}, h('dt', {}, 'To'), h('dd', {}, niceDate(dates[dates.length - 1]))),
-        h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, money(spent)))),
-      h('div', { class: 'actions' }, go, status));
-  });
+        h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, spent))),
+      twice ? h('p', { class: 'caption' }, 'Use Apple Wallet or an Apple Card export, not both. A purchase in both shows twice.') : null,
+      problem, h('div', { class: 'actions' }, go, status));
+  }
 
   /* ---- Ground ---- */
   function applyGround(id) {
@@ -1376,14 +1436,37 @@
         linksBox(),
         walletBox(),
         h('h2', { class: 'section-heading' }, 'Connect Claude'),
-        h('p', {}, 'Claude can read the purchases you imported and your memos on them, but can never change them. It never sees purchases from Apple Wallet. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
+        h('p', {}, 'Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on, here, once you have connected Wallet on your iPhone. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
         h('div', { class: 'inline-form' }, h('code', { class: 'code-line' }, API.MCP_URL), copy),
+        claudeWalletBox(),
         h('h2', { class: 'section-heading' }, 'Account'),
         h('p', {}, session && session.user ? session.user.email : ''),
         h('div', { class: 'actions' }, signOutBtn, del),
         delNote,
         h('p', { class: 'caption legal' }, h('a', { href: 'privacy/' }, 'Privacy'), ' · ', h('a', { href: 'terms/' }, 'Terms'), ' · ', h('a', { href: 'support/' }, 'Support'))]));
     } catch (err) { failed(body, err, settingsView); }
+  }
+
+  // Decision 077: Claude reads what came from Apple Wallet only while this is on. Nothing
+  // from Wallet, or the choice withdrawn for everyone, nothing shown.
+  function claudeWalletBox() {
+    const box = h('div', { id: 'claude-wallet', class: 'choice' });
+    (async () => {
+      const [choice, held] = await Promise.all([API.claudeWallet(), API.walletAccounts()]);
+      if (!choice.offered || !held.length) return;
+      const input = h('input', { type: 'checkbox', id: 'claude-wallet-on', checked: choice.allowed });
+      const note = h('p', { class: 'caption row-error', role: 'alert' });
+      input.addEventListener('change', async () => {
+        const on = input.checked;
+        input.disabled = true; note.textContent = '';
+        try { await API.setClaudeWallet(on); }
+        catch (err) { input.checked = !on; note.textContent = unreachable(err) || 'CentMemo couldn\u2019t change that. Try again.'; }
+        input.disabled = false;
+      });
+      fill(box, h('div', { class: 'share-opts' }, h('label', {}, input, 'Let Claude read Apple Wallet purchases')),
+        h('p', { class: 'caption' }, API.WALLET_CHOICE), note);
+    })().catch(() => {});
+    return box;
   }
 
   // What CentMemo holds from Apple Wallet, deleted without the iPhone or the account

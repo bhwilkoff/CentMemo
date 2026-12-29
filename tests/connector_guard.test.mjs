@@ -1,6 +1,6 @@
-// The Claude connector must never read FinanceKit rows until Apple permits
-// it (FinanceKit APIs Addendum 3.2). Every data read in the MCP function
-// must go through guarded()/txns(), and the switch must stay off.
+// The Claude connector reads Apple Wallet rows only for a person who turned that on
+// (Decision 077; FinanceKit APIs Addendum 3.2). Every data read in the MCP function
+// must go through guarded()/txns(), which ask what this person chose.
 // Run: node --test tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ const src = readFileSync(new URL('../supabase/functions/mcp/index.ts', import.me
 // table, view, embed, or function has to be added here by a person who checked it.
 const WALLET = ['transactions', 'accounts', 'balances'];
 const PLAIN = ['memos', 'memo_values', 'life_values', 'setting_names'];
-const FUNCTIONS = ['spending_summary'];
+const FUNCTIONS = ['spending_summary', 'claude_wallet'];
 
 export function unguardedReads(code) {
   const bad = [];
@@ -34,8 +34,9 @@ export function unguardedReads(code) {
   return bad;
 }
 
-test('FinanceKit sharing switch is off', () => {
-  assert.match(src, /const SHARE_FINANCEKIT = false;/);
+test('Wallet rows need the switch and the person\'s own yes, and no answer is a no', () => {
+  assert.match(src, /const shares = SHARE_FINANCEKIT && choice\.data\?\.\[0\]\?\.allowed === true;/);
+  assert.match(src, /const guarded = \(q: any, column = 'source'\) => shares \? q : q\.neq\(column, 'financekit'\);/);
 });
 
 test('every transactions/accounts/balances read is guarded', () => {
@@ -43,7 +44,7 @@ test('every transactions/accounts/balances read is guarded', () => {
 });
 
 test('spending_summary asks the database to exclude FinanceKit', () => {
-  assert.match(src, /exclude_financekit: !SHARE_FINANCEKIT/);
+  assert.match(src, /exclude_financekit: !shares/);
 });
 
 test('negative control: an unguarded read is caught', () => {

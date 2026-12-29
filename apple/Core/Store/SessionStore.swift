@@ -16,7 +16,8 @@ final class SessionStore {
     private(set) var ground = Ground(rawValue: UserDefaults.standard.string(forKey: "ground") ?? "") ?? .aqua
 
     func loadGround() async {
-        guard let g = try? await APIClient.shared.ground() else { return }
+        let asked = colorChoice.asked
+        guard let g = try? await APIClient.shared.ground(), colorChoice.stands(asked) else { return }
         setLocal(g)
     }
 
@@ -26,7 +27,10 @@ final class SessionStore {
         _ = try? await APIClient.shared.values()
     }
 
+    @ObservationIgnored private var colorChoice = NewestChoice()
     func choose(_ g: Ground) async throws {
+        colorChoice.begin()
+        defer { colorChoice.end() }
         setLocal(g)
         try await APIClient.shared.setGround(g)
     }

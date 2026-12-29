@@ -31,6 +31,8 @@ final class SettingPlaceModel {
     private let nearbyHelps = false
     #endif
     var findingNearby = false
+    /// A search near the person found nothing.
+    var foundNothing = false
 
     func load(setting: String, shownName: String, entries: [LedgerEntry]) async {
         place = (try? await APIClient.shared.loadSettingPlaces())?[setting]
@@ -47,6 +49,7 @@ final class SettingPlaceModel {
         guesses = await PlaceGuess.search(setting: shownName, entries: entries, near: [], here: here)
         index = 0
         findingNearby = false
+        foundNothing = guesses.isEmpty
         canSearchNearby = nearbyHelps && guesses.isEmpty
     }
 
@@ -101,15 +104,10 @@ struct SettingPlaceSection: View {
                 Text("Is this the place?").font(TypeRamp.bodyStrong)
                 PlaceMap(name: item.name ?? shownName, address: SettingPlaceModel.address(item),
                          lat: item.location.coordinate.latitude, lon: item.location.coordinate.longitude)
-                HStack {
-                    Button {
-                        Task { await run { try await model.confirm(item, setting: setting, shownName: shownName) } }
-                    } label: { Text("That's it").foregroundStyle(Color.brandOnPrimary) }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("place-confirm")
-                    Button(model.index + 1 < model.guesses.count ? "Another" : "Not here") { model.index += 1 }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("place-next")
+                // Side by side while each stays on one line, else one under the other.
+                ViewThatFits(in: .horizontal) {
+                    HStack { choices(item) }.lineLimit(1)
+                    VStack(alignment: .leading) { choices(item) }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -130,6 +128,9 @@ struct SettingPlaceSection: View {
                 Button("Find on the map", systemImage: "mappin.and.ellipse") { model.findingNearby = true }
                     .font(TypeRamp.caption)
                     .accessibilityIdentifier("place-find")
+                if model.foundNothing {
+                    Text("No match near you.").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                }
             }
             #endif
         }
@@ -144,10 +145,25 @@ struct SettingPlaceSection: View {
                     await model.searchNear(here, setting: setting, shownName: shownName, entries: entries)
                     return
                 }
+                if update.authorizationDenied || update.authorizationDeniedGlobally {
+                    failure = "Location is off for CentMemo. You can change this in Settings, Privacy & Security, Location Services."
+                    return
+                }
             }
         } catch { failure = session.handle(error) }
     }
     #endif
+
+    @ViewBuilder private func choices(_ item: MKMapItem) -> some View {
+        Button {
+            Task { await run { try await model.confirm(item, setting: setting, shownName: shownName) } }
+        } label: { Text("That's it").foregroundStyle(Color.brandOnPrimary) }
+        .buttonStyle(.borderedProminent)
+        .accessibilityIdentifier("place-confirm")
+        Button(model.index + 1 < model.guesses.count ? "Another" : "Not here") { model.index += 1 }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("place-next")
+    }
 
     private func run(_ work: () async throws -> Void) async {
         do { try await work(); failure = nil; Haptic.success() }

@@ -41,10 +41,10 @@ struct ShareMemoSheet: View {
         Section {
             ShareWords(words: content.words, mark: $design.mark, prefix: nil)
         } header: {
-            Text("Mark the words that matter")
+            Text("Mark the words that matter").foregroundStyle(Color.brandTextMuted)
         }
         if design.look != .words { PencilPicker(pencil: $design.pencil) }
-        Section("Look") {
+        Section(header: Text("Look").foregroundStyle(Color.brandTextMuted)) {
             Picker("Look", selection: $design.look) {
                 Text("Page").tag(ShareDesign.Look.page)
                 Text("Setting").tag(ShareDesign.Look.setting)
@@ -55,7 +55,7 @@ struct ShareMemoSheet: View {
             .accessibilityIdentifier("share-look")
         }
         SharePaperAndShape(paper: $design.paper, shape: $design.shape, hasTheme: !content.themes.isEmpty)
-        Section("Show") {
+        Section(header: Text("Show").foregroundStyle(Color.brandTextMuted)) {
             Toggle("Where", isOn: $design.showSetting).accessibilityIdentifier("share-setting")
             Toggle("When", isOn: $design.showDate).accessibilityIdentifier("share-date")
             if !content.themes.isEmpty { Toggle("Themes", isOn: $design.showThemes).accessibilityIdentifier("share-themes") }
@@ -80,7 +80,7 @@ struct ShareStudio<Card: View, Choices: View, Send: View>: View {
                     HStack(spacing: 0) {
                         preview(maxWidth: room - StudioRoom.choices(room) - PaneEdges.pane * 2, maxHeight: 560)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        Form { choices() }.cardForm().padding(.leading, StudioRoom.gap).frame(width: StudioRoom.choices(room))
+                        Form { choices().listRowBackground(Color.brandSurface) }.cardForm().padding(.leading, StudioRoom.gap).frame(width: StudioRoom.choices(room))
                     }
                 } else {
                     Form {
@@ -90,7 +90,7 @@ struct ShareStudio<Card: View, Choices: View, Send: View>: View {
                         }
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
-                        choices()
+                        choices().listRowBackground(Color.brandSurface)
                     }
                     .cardForm()
                 }
@@ -153,7 +153,7 @@ struct PencilPicker: View {
     @Binding var pencil: ShareDesign.Pencil
 
     var body: some View {
-        Section("Pencil") {
+        Section(header: Text("Pencil").foregroundStyle(Color.brandTextMuted)) {
             Picker("Pencil", selection: $pencil) {
                 ForEach(ShareDesign.Pencil.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -169,7 +169,7 @@ struct SharePaperAndShape: View {
     let hasTheme: Bool
 
     var body: some View {
-        Section("Paper") {
+        Section(header: Text("Paper").foregroundStyle(Color.brandTextMuted)) {
             Picker("Paper", selection: $paper) {
                 Text("Paper").tag(ShareDesign.Paper.paper)
                 Text("Night").tag(ShareDesign.Paper.night)
@@ -177,7 +177,7 @@ struct SharePaperAndShape: View {
             }
             .pickerStyle(.segmented).labelsHidden()
         }
-        Section("Shape") {
+        Section(header: Text("Shape").foregroundStyle(Color.brandTextMuted)) {
             Picker("Shape", selection: $shape) {
                 Text("Square").tag(ShareDesign.Shape.square)
                 Text("Tall").tag(ShareDesign.Shape.tall)

@@ -535,6 +535,8 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
   border: 1.5px dashed var(--color-border); border-radius: var(--radius-card); cursor: pointer;
   color: var(--color-primary); font-weight: var(--type-body-strong-weight); position: relative;
 }
+.file-drop span { padding: 0 var(--space-4); }
+.choice { margin-top: var(--space-4); }
 .file-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .file-drop:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
@@ -620,7 +622,7 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 .doc-table { width: 100%; border-collapse: collapse; margin: var(--space-3, 12px) 0; }
 .doc-table th, .doc-table td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--color-border, rgba(0,0,0,.12)); }
 .doc-table th { font-weight: 700; }
-.doc-table td:first-child { white-space: nowrap; font-weight: 600; }
+.doc-table td:first-child { width: 32%; font-weight: 600; }
 .page ol { padding-left: 1.6em; }
 
 /* Consent page: the reviewer sign-in stays one quiet line until opened (Decision 063). */

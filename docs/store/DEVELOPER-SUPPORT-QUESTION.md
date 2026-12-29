@@ -8,6 +8,10 @@ subject field, so the subject goes on the first line. Why: `WALLET-IN-CONNECTOR.
 Reply 2026-12-09 (Saurabh): general FinanceKit eligibility and privacy rules, no answer
 on Section 3.2. A narrower follow-up is drafted in Gmail for Ben to send.
 
+Reply 2026-12-28: "We can't provide preapproval or guidance on ideas or concepts. After
+your submission, we'll provide feedback during the review process." So the question goes to
+App Review with the feature on (Decision 077).
+
 **Subject:** Written permission under FinanceKit APIs Addendum Section 3.2 (Team L2G756LY8N, referred by case 23676235)
 
 **Message:**

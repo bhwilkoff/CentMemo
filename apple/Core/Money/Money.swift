@@ -14,7 +14,7 @@ enum Money {
             case .notADate(let s): "Not a date: \(s)"
             case .empty: "The file is empty."
             case .notAppleCard(let col): "This is not an Apple Card export: no \"\(col)\" column."
-            case .notAnExport: "This file is not an Apple Card, Venmo, PayPal, or Cash App export."
+            case .notAnExport: "CentMemo couldn’t find a date and an amount in this file. It reads CSV files from a bank, Apple Card, Venmo, PayPal, or Cash App."
             }
         }
     }
@@ -35,11 +35,13 @@ enum Money {
         let whole = (abs / 100).formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US")))
         let cents = String(format: "%02d", abs % 100)
         let symbol = currency == "USD" ? "$" : currency + " "
-        return "\(sign)\(symbol)\(whole).\(cents)"
+        // Every amount is kept in hundredths; a currency with no cents is shown without them.
+        return "\(sign)\(symbol)\(whole)" + (noCents.contains(currency) && cents == "00" ? "" : ".\(cents)")
     }
+    private static let noCents: Set<String> = ["JPY", "KRW", "VND", "CLP", "ISK", "PYG", "UGX", "RWF", "XAF", "XOF", "XPF"]
 
     /// RFC 4180 CSV: quoted fields, doubled quotes, CRLF or LF.
-    static func parseCSV(_ text: String) -> [[String]] {
+    static func parseCSV(_ text: String, delimiter: Unicode.Scalar = ",") -> [[String]] {
         var rows: [[String]] = [], row: [String] = [], field = ""
         var quoted = false
         // Scalars, as the web reads code units: Swift's Characters join "\r\n" into one,
@@ -56,7 +58,7 @@ enum Money {
             }
             switch c {
             case "\"": quoted = true
-            case ",": row.append(field); field = ""
+            case delimiter: row.append(field); field = ""
             case "\r": break
             case "\n": row.append(field); rows.append(row); row = []; field = ""
             default: field.unicodeScalars.append(c)
@@ -191,15 +193,28 @@ enum Money {
         }
     }
 
-    static func parsePayPalCSV(_ text: String) throws -> [ImportRow] {
+    /// PayPal writes dates and amounts the way the account's own country does. The order is
+    /// read from the file; one with only dollars in it is a US report when its dates don't
+    /// say. `undecided` is a date to ask about when nothing settles it.
+    static func payPalOrder(_ text: String) throws -> (order: BankFile.DateOrder?, undecided: String?) {
         let rows = parseCSV(text)
         let (i, col) = try header(rows, ["Date", "Gross", "Transaction ID"])
+        let body = rows.dropFirst(i + 1).filter { !cell($0, col, "Transaction ID").isEmpty }
+        let dates = body.map { cell($0, col, "Date") }
+        if let order = BankFile.dateOrder(dates) { return (order, nil) }
+        return body.allSatisfy { ["", "USD"].contains(cell($0, col, "Currency")) } ? (.mdy, nil) : (nil, dates.first)
+    }
+
+    static func parsePayPalCSV(_ text: String, order: BankFile.DateOrder? = nil) throws -> [ImportRow] {
+        let rows = parseCSV(text)
+        let (i, col) = try header(rows, ["Date", "Gross", "Transaction ID"])
+        let by = try order ?? payPalOrder(text).order ?? .mdy
         return try rows.dropFirst(i + 1).compactMap { r in
             let id = cell(r, col, "Transaction ID")
             guard !id.isEmpty, cell(r, col, "Balance Impact").lowercased() != "memo" else { return nil }
             let note = [cell(r, col, "Note"), cell(r, col, "Subject"), cell(r, col, "Item Title")].first { !$0.isEmpty } ?? ""
             let currency = cell(r, col, "Currency")
-            return row("paypal:" + id, try isoDate(cell(r, col, "Date")), try looseMinor(cell(r, col, "Gross")),
+            return row("paypal:" + id, try BankFile.date(cell(r, col, "Date"), by), try BankFile.amount(cell(r, col, "Gross")),
                        currency.isEmpty ? "USD" : currency, note: note, merchant: cell(r, col, "Name"),
                        type: cell(r, col, "Type"), booked: cell(r, col, "Status").lowercased() == "completed")
         }
@@ -295,6 +310,18 @@ enum Money {
         var h: UInt32 = 0x811c9dc5
         for b in name.lowercased().utf8 { h ^= UInt32(b); h = h &* 0x01000193 }
         return Int(h % UInt32(count))
+    }
+}
+
+/// The account an imported file goes into.
+struct ImportAccount: Sendable {
+    let sourceID: String, kind: String, displayName: String, institution: String, currency: String
+    init(_ k: Money.ExportKind) {
+        (sourceID, kind, displayName, institution, currency) = (k.rawValue, k.accountKind, k.displayName, k.institution, "USD")
+    }
+    init(bank name: String, rows: [ImportRow], card: Bool) {
+        let name = String(name.trimmingCharacters(in: .whitespaces).prefix(120))
+        (sourceID, kind, displayName, institution, currency) = (BankFile.accountID(name), card ? "liability" : "asset", name, "", rows.first?.currency ?? "USD")
     }
 }
 

@@ -38,7 +38,7 @@ struct SignInView: View {
             VStack(alignment: .leading, spacing: Spacing.s2) {
                 Text("CentMemo").font(DisplayType.title).foregroundStyle(Color.brandPrimary)
                 Text("Every cent tells a story.").font(TypeRamp.sectionHeader)
-                Text("Write the memo for each purchase on your Apple Card, and see what your money says you value.")
+                Text("Write the memo for each purchase, and see what your money says you value.")
                     .font(TypeRamp.body).foregroundStyle(Color.brandTextMuted)
             }
             VStack(alignment: .leading, spacing: Spacing.s3) {

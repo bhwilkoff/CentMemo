@@ -38,7 +38,7 @@ struct ShareThemeSheet: View {
     }
 
     @ViewBuilder private var choices: some View {
-        Section("Look") {
+        Section(header: Text("Look").foregroundStyle(Color.brandTextMuted)) {
             Picker("Look", selection: $design.look) {
                 Text("Cover").tag(ThemeShareDesign.Look.cover)
                 Text("Pages").tag(ThemeShareDesign.Look.pages)
@@ -48,7 +48,7 @@ struct ShareThemeSheet: View {
         }
         if design.look == .pages { PencilPicker(pencil: $design.pencil) }
         SharePaperAndShape(paper: $design.paper, shape: $design.shape, hasTheme: true)
-        Section("Show") {
+        Section(header: Text("Show").foregroundStyle(Color.brandTextMuted)) {
             Toggle("Where", isOn: $design.showSetting).accessibilityIdentifier("share-theme-place")
             Toggle("When", isOn: $design.showDate)
         }
@@ -63,7 +63,7 @@ struct ShareThemeSheet: View {
                 }
             }
         } header: {
-            Text("Mark the words that matter")
+            Text("Mark the words that matter").foregroundStyle(Color.brandTextMuted)
         }
     }
 }

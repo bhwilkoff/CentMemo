@@ -670,3 +670,52 @@ that no longer removes files itself.
 While a memo is being sent, or after a send failed, nothing written counts as
 already sent (`MemoDelivery`). The app tells the Wallet extension which purchases
 have an unsent memo, by id only (`Shared.unsentIDs`).
+
+## 077. A person can let their own Claude read their Apple Wallet purchases, and App Review is asked about it (2026-12-28)
+
+**Rule.** Claude reads what came from Apple Wallet only while the person's own switch is
+on. It is off by default, is a separate choice from connecting Claude and from connecting
+Wallet, and is offered in Settings (every platform) and, unticked, on the page where a
+person allows Claude. A connection made before this never widens by itself. Turning the
+switch off, deleting the Wallet data, or ending Wallet access closes it at the next
+request. Claude is never given balances, credit limits, photos, files, drawings, or
+places, and can never change anything. `private.wallet_sharing_open()` turns it off for
+everyone at once. This replaces Decision 066's wait for an answer and the part of 068
+that keeps Wallet out of the connector; both entries stay as they were written.
+
+**Why.** Apple, 2026-12-28, case 103023652799: "We can't provide preapproval or guidance
+on ideas or concepts. After your submission, we'll provide feedback during the review
+process." Ben, the same day: "The whole point of the email is saying that they cannot give
+advice about the feature unless I submit it with the feature turned on." Apple has not
+given permission under Addendum 3.2, so nothing may say that it has: the review notes
+describe the feature and ask.
+
+**How to apply.**
+- The database decides, not the tool list: `profiles.claude_wallet_at`, set only through
+  `set_claude_wallet`, which an assistant's own sign-in can't call. The policies read it
+  on every query.
+- Release order: pages and the switch first, then the migration, then the function, so no
+  page's promise is ever false. Undo in the reverse order.
+- The words beside the switch are the same in the app and on the web
+  (`tests/connector_policy.test.mjs`), name Anthropic, and say what is read.
+- If Apple objects: run the one line in `docs/store/WALLET-IN-CONNECTOR.md`, then change
+  the pages.
+
+## 078. Any bank's CSV can be imported, and what the file leaves open is asked first (2026-12-28)
+
+**Rule.** Import reads a CSV from any bank that has a date and an amount per row, in any
+currency and common date and number formats. What the file doesn't say (the account's name,
+the currency, which way a date reads, whether a plain number was spent) is asked on one
+"Check this file" step beside the file's own purchases, and nothing is kept until it is
+answered. A guess is never made silently. Apple Card, Venmo, PayPal, and Cash App files
+still import in one press.
+
+**Why.** Ben, 2026-12-28, on which countries CentMemo should be in: "The features still
+work without Apple wallet data (via import), so let's approve for all countries." Apple
+Wallet has these accounts only in some countries, so import has to be a real way in
+everywhere.
+
+**How to apply.** `js/money/money.js` (`openFile`) and `apple/Core/Money/BankFile.swift`
+are the same reader, held together by `tests/fixtures/bank-files.json`, which both test
+suites read; a new format goes there first. A bank account's source id comes from the name
+the person gave it, so the same file imported twice adds nothing.

@@ -1,0 +1,183 @@
+# The checks that need a CentMemo server, run beside one made for the run: the repository's
+# own migrations and functions, with synthetic people only (tools/local_stack). Nothing here
+# reaches the deployed project, and no test password is stored anywhere.
+#   server   the four suites and the web's states against Supabase's own images
+#   screens  the iPhone and iPad tap tests in simulators (never a real device's stand-in)
+name: Server and screens
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "server, screens, or all"
+        type: choice
+        options: [all, server, screens]
+        default: all
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'apple/**'
+      - 'supabase/**'
+      - 'js/**'
+      - 'css/**'
+      - '**.html'
+      - 'tools/local_stack/**'
+      - 'tools/sim_uitest.py'
+      - 'tools/test_*.mjs'
+      - '.github/workflows/server-and-screens.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-and-screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    if: ${{ inputs.only != 'screens' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Start the server
+        run: tools/local_stack/up.sh
+      - name: Every suite that needs a server
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: tools/local_stack/test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web
+          path: |
+            build/qa/**/*.png
+            build/local-stack/*.log
+
+  # The pictures go on the branch, beside docs/seen's others, so whoever reviews the change
+  # opens them there. A docs-only push starts nothing.
+  web-pictures:
+    needs: server
+    if: ${{ !cancelled() && needs.server.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: build/seen
+      - run: tools/local_stack/pictures.sh build/seen web
+
+  app-pictures:
+    needs: screens
+    if: ${{ !cancelled() && needs.screens.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        name: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.name }}-*
+          merge-multiple: true
+          path: build/seen
+      - run: tools/local_stack/pictures.sh build/seen "${{ matrix.name }}"
+
+  runner:
+    if: ${{ inputs.only != 'server' }}
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-runner.yml@main
+
+  screens:
+    needs: runner
+    name: ${{ matrix.name }} ${{ matrix.part }}
+    runs-on: ${{ needs.runner.outputs.label }}
+    timeout-minutes: 75
+    # One after another, the tap tests took 48 minutes on an iPhone. In shares, about 25.
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        name: [iPhone, iPad]
+        part: ['1/2', '2/2', dark, big]
+        include:
+          - name: iPhone
+            device: iPhone 17 Pro Max
+          - name: iPad
+            device: iPad Pro 13-inch (M5)
+    steps:
+      # Read by the Mac runner too: it refuses a job that names a simulator. This stops one it missed.
+      - name: Only GitHub's Macs run a simulator
+        if: ${{ runner.environment != 'github-hosted' }}
+        run: exit 1
+      - uses: actions/checkout@v5
+      - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
+      # sim_uitest.py loads frame_blind.py, which without its library restarts itself without end.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          python3 -m pip install --quiet pillow
+          for t in xcodegen postgresql@17 postgrest; do brew list "$t" >/dev/null 2>&1 || brew install "$t"; done
+          echo "PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
+          xcodegen generate
+      - name: The app's own Swift tests
+        if: ${{ matrix.name == 'iPhone' && matrix.part == 'dark' }}
+        timeout-minutes: 15
+        run: |
+          mkdir -p build/sim/swift
+          xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS \
+            -derivedDataPath "$RUNNER_TEMP/dd-mac" CODE_SIGNING_ALLOWED=NO > build/sim/swift/test.log 2>&1 || rc=$?
+          grep -E "error:|✘|Test run|TEST (SUCCEEDED|FAILED)" build/sim/swift/test.log | tail -40
+          exit ${rc:-0}
+      - name: Start the server
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
+        run: |
+          mkdir -p build
+          nohup node tools/local_stack/native.mjs > build/native.log 2>&1 & echo $! > build/native.pid
+          for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
+          tail -5 build/native.log; [ -f build/local-native/env ]
+      - name: Every tap test, in a simulator
+        timeout-minutes: 62
+        if: ${{ contains(matrix.part, '/') && !cancelled() && runner.environment == 'github-hosted' }}
+        run: |
+          . build/local-native/env
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --part "${{ matrix.part }}" --out build/sim/all && exit 0
+          [ -s build/sim/all/failed.txt ] || exit 1
+          # One failure leaves its purchase half written, and the tests after it trip on that. So what
+          # failed runs once more, with a new server. The log says both results; two failures is red.
+          kill "$(cat build/native.pid)"; sleep 3; rm -f build/local-native/env
+          nohup node tools/local_stack/native.mjs > build/native.log 2>&1 & echo $! > build/native.pid
+          for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
+          . build/local-native/env
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --no-build --again build/sim/all/failed.txt --out build/sim/again
+      - name: The simulator's screens in the dark, or at the largest text
+        timeout-minutes: 45
+        if: ${{ contains(fromJSON('["dark", "big"]'), matrix.part) && !cancelled() && runner.environment == 'github-hosted' }}
+        run: |
+          . build/local-native/env
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --only ScreensUITests --out "build/sim/${{ matrix.part }}" && exit 0
+          [ -s "build/sim/${{ matrix.part }}/failed.txt" ] || exit 1
+          # These only look, so the same server does. The log says both results; two failures is red.
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --no-build --again "build/sim/${{ matrix.part }}/failed.txt" --out "build/sim/${{ matrix.part }}-again"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}-${{ strategy.job-index }}
+          path: |
+            build/sim/*/shots/*.png
+            build/sim/*/shots/*.txt
+            build/sim/*/*.log
+            build/native.log

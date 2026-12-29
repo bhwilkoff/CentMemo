@@ -1,0 +1,67 @@
+# The local stand-in for the CentMemo project (tools/local_stack/up.sh): the same
+# migrations, functions, auth hooks, and OAuth server as the deployed one, with
+# synthetic people only. Never linked to, or pushed to, the real project.
+project_id = "centmemo-local"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[local_smtp]
+enabled = false
+
+[storage]
+file_size_limit = "50MiB"
+
+[analytics]
+enabled = false
+
+[auth]
+site_url = "https://centmemo.com"
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.rate_limit]
+token_refresh = 1000
+sign_in_sign_ups = 1000
+token_verifications = 1000
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+# Decision 073: the hooks the real project has on in its dashboard.
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/private/only_apple_accounts"
+
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/private/only_apple_sessions"
+
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consent"
+allow_dynamic_registration = true
+
+[functions.mcp]
+verify_jwt = false
+[functions.delete-account]
+verify_jwt = false
+[functions.apple-return]
+verify_jwt = false

@@ -32,6 +32,8 @@ struct LedgerEntry: Decodable, Identifiable, Hashable, Sendable {
     /// "deposit" and "interest"): details, hidden from the Narrative by default
     /// (Ben, 2026-11-22); the filters will show them on request.
     var isQuietDetail: Bool { txnType == "deposit" || txnType == "interest" }
+    /// Spending that waits for a memo, as the Unexamined list counts it (unexamined_transactions).
+    var asksForMemo: Bool { memo == nil && amountMinor < 0 && status != "rejected" && !isSkipped }
 
     struct Memo: Decodable, Hashable, Sendable {
         let body: String
@@ -130,9 +132,9 @@ enum LedgerDate {
         return d.formatted(style)
     }
     /// "2026-11" -> "November 2026"
-    static func monthName(_ ym: String) -> String {
+    static func monthName(_ ym: String, short: Bool = false) -> String {
         guard let d = date(ym + "-01") else { return ym }
-        var style = Date.FormatStyle.dateTime.month(.wide).year()
+        var style = Date.FormatStyle.dateTime.month(short ? .abbreviated : .wide).year()
         style.timeZone = TimeZone(identifier: "UTC")!
         return d.formatted(style)
     }

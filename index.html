@@ -32,7 +32,7 @@
   <link rel="canonical" href="https://centmemo.com/">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/fonts.css?v=20261209a">
-  <link rel="stylesheet" href="css/styles.css?v=20261224a">
+  <link rel="stylesheet" href="css/styles.css?v=20261228c">
   <link rel="stylesheet" href="css/story-page.css?v=20261127a">
   <script>try{var g=localStorage.getItem("cm_ground");if(g)document.documentElement.setAttribute("data-ground",g)}catch(e){}</script>
 </head>
@@ -59,7 +59,7 @@
     <main class="auth-card" aria-labelledby="auth-title">
       <h1 id="auth-title" class="wordmark">CentMemo</h1>
       <p class="auth-lede">Every cent tells a story.</p>
-      <p class="auth-body">Write the memo for each purchase on your Apple Card, and see what your money says you value.</p>
+      <p class="auth-body">Write the memo for each purchase, and see what your money says you value.</p>
       <div class="auth-actions">
         <button type="button" class="btn btn-apple btn-full" id="auth-apple"><svg class="apple-logo" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.2 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4zM11.7 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.5-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3.1-1.4z"/></svg><span>Sign in with Apple</span></button>
         <div id="auth-error" class="banner banner-error" hidden role="alert"></div>
@@ -115,10 +115,11 @@
       <section id="view-import" class="view" aria-labelledby="h-import" hidden>
         <h1 id="h-import" class="view-heading">Import</h1>
         <label class="file-drop" for="import-file">
-          <input type="file" id="import-file" accept=".csv,text/csv">
-          <span>Choose a CSV from Apple Card, Venmo, PayPal, or Cash App</span>
+          <input type="file" id="import-file" accept=".csv,.tsv,.txt,text/csv">
+          <span>Choose a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App</span>
         </label>
         <div class="export-paths" data-export-paths>
+          <details><summary>Your bank</summary><p>On your bank's website, open the account and look for Export or Download, then choose CSV. CentMemo asks about anything the file leaves out.</p></details>
           <details><summary>Apple Card</summary><p>In Wallet, open Apple Card, then Card Balance, then Export Transactions (CSV). Or export from card.apple.com.</p></details>
           <details><summary>Venmo</summary><p>In Venmo, tap Me, then the gear, then Statements. Pick a month and download it, once for each month you want.</p></details>
           <details><summary>PayPal</summary><p>On paypal.com (the app can't export): open Activity, tap the download icon, choose Custom, pick up to 12 months and CSV. Big reports can take a while; PayPal emails you.</p></details>
@@ -140,14 +141,14 @@
 
   <script src="js/vendor/supabase-2.117.2.js"></script>
   <script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
-  <script src="js/money/money.js?v=20261223a"></script>
+  <script src="js/money/money.js?v=20261228c"></script>
   <script src="js/money/themes.js?v=20261123n"></script>
   <script src="js/money/memo-text.js?v=20261126a"></script>
   <script src="js/money/share-card.js?v=20261124g"></script>
   <script src="js/money/story-page.js?v=20261127a"></script>
   <script src="js/outbox.js?v=20261224a"></script>
   <script src="js/attach.js?v=20261223a"></script>
-  <script src="js/api.js?v=20261224a"></script>
-  <script src="js/app.js?v=20261224b"></script>
+  <script src="js/api.js?v=20261228c"></script>
+  <script src="js/app.js?v=20261228c"></script>
 </body>
 </html>

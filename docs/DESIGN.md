@@ -211,6 +211,17 @@ purchases on every platform that shows them. An account no longer shared is name
 with its own delete; CentMemo never deletes it alone, because the memos go too. Each asks
 first and says the memos go.
 
+**K3. Claude and Wallet are two choices (2026-12-28, Decision 077).** Connecting Claude never
+lets it read Apple Wallet. That is one switch under Connect Claude, off until the person
+turns it on, with what is read, where it goes, and how it ends said under it. On the page
+where a person allows Claude it is an unticked box. A refused change goes back and says so.
+Where there is nothing to choose about yet (an iPad, and no Wallet purchases in the account),
+the switch waits and the words above it say when it comes.
+**K4. A file is checked with the person, not guessed at (Decision 078).** When a bank's file
+leaves something open, one step asks only that, in a person's words ("Money I spent", a date
+written out), beside the file's own purchases, which change with the answers. Import stays
+off until the answers are in. A file that says everything imports in one press.
+
 ## Q. Asking, refusing, and leaving (design audit, 2026-12-24)
 
 **Q1. What can't be undone is asked in the platform's own dialog** (an alert on Apple, a

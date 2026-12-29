@@ -60,6 +60,7 @@ struct StarterThemeChips: View {
                         .padding(.horizontal, Spacing.s3).padding(.vertical, Spacing.s1)
                         .overlay(Capsule().strokeBorder(ThemeHue.swatch(s.color), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
                         .foregroundStyle(Color.brandText)
+                        .tapTarget()
                     }
                     .buttonStyle(.plain)
                     .disabled(adding != nil)

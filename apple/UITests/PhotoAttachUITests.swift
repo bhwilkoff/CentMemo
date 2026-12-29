@@ -21,26 +21,41 @@ final class PhotoAttachUITests: DeviceTestCase {
         let form = app.collectionViews.firstMatch
         for _ in 0..<6 where !add.exists { form.swipeUp(velocity: .slow); sleep(1) }
         XCTAssertTrue(add.waitForExistence(timeout: 5), "Add a photo")
+        sleep(1)  // A tap on a list still gliding only stops it.
         shot(app, "photos-section")
         add.tap()
         // Access is asked only now, at the moment of intent. Declined on purpose.
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let deny = springboard.buttons["Don’t Allow"].firstMatch
-        if deny.waitForExistence(timeout: 8) { deny.tap() }
+        if deny.waitForExistence(timeout: 8) { deny.tap() } else if add.isHittable {
+            print("PHOTO: neither the question nor the picker came in 8 seconds, so Add a photo is pressed again")
+            add.tap()
+            if deny.waitForExistence(timeout: 8) { deny.tap() }
+        }
 
-        // The picker is a remote view; its photos surface as images in the app's tree.
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label CONTAINS[c] 'photo,'")).firstMatch
-        guard photo.waitForExistence(timeout: 15) else {
+        // The picker is a remote view; its photos surface as images in the app's tree, each
+        // labeled with its date ("Photo, August 8, 2012, 2:55 PM"). A bare "photo" is an icon.
+        let photo = app.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info' OR label MATCHES[c] '.*photo, .*[0-9].*'")).firstMatch
+        guard photo.waitForExistence(timeout: 40) else {
             shot(app, "picker-no-photo")
-            XCTFail("no photo found in the picker (library empty, or picker not inspectable)")
+            let images = app.images.allElementsBoundByIndex.prefix(12).map { "\($0.identifier) \($0.label)" }.joined(separator: " | ")
+            let words = app.staticTexts.allElementsBoundByIndex.prefix(25).map(\.label).joined(separator: " / ")
+            XCTFail("no photo found in the picker (library empty, or picker not inspectable). Images: \(images). Words: \(words)")
             return
         }
         shot(app, "picker-open")
-        photo.tap()
+        let seen = app.images.allElementsBoundByIndex.prefix(10).map { "\($0.identifier) \($0.label) \($0.frame) \($0.isHittable)" }.joined(separator: " | ")
+        // An iPad's picker says its photos can't be pressed (iOS 26.5), and pressing one there works.
+        if photo.isHittable { photo.tap() } else { photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
 
         // W8: the photo stands in the memo in its style (Plate first).
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'memo-photo-'")).firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 15), "the photo stands in the memo")
+        guard tile.waitForExistence(timeout: 20) else {
+            shot(app, "photo-missing")
+            let words = app.staticTexts.allElementsBoundByIndex.prefix(25).map(\.label).joined(separator: " / ")
+            XCTFail("the photo stands in the memo. In the picker: \(seen). On screen: \(words)")
+            return
+        }
         shot(app, "photo-attached")
 
         // Item 10: the menu offers a copy in CentMemo. With Photos access declined

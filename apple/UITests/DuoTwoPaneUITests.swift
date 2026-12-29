@@ -14,13 +14,15 @@ final class DuoTwoPaneUITests: DeviceTestCase {
         }
         let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Nov'"))
         XCTAssertGreaterThan(rows.count, 2, "the list's rows are buttons at regular width")
-        let second = rows.element(boundBy: 1)
+        // One with a memo: two purchases with none look the same on the right.
+        let written = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", Fixture.withMemoTitle)).firstMatch
+        XCTAssertTrue(reach(app, written), "a purchase with a memo is in the list")
         let before = detail.value as? String
-        second.tap()
+        written.tap()
         XCTAssertTrue(text(app, matching: "Spent|Paid or credited").waitForExistence(timeout: 5), "the list is still on screen (no push)")
-        let changed = NSPredicate { _, _ in (app.textViews.firstMatch.value as? String) != before }
-        expectation(for: changed, evaluatedWith: nil)
-        waitForExpectations(timeout: 10)
+        var after = before
+        for _ in 0..<20 where after == before { sleep(1); after = app.textViews.firstMatch.value as? String }
+        XCTAssertNotEqual(after, before, "the right side shows the purchase that was pressed")
         XCTAssertEqual(app.state, .runningForeground)
     }
 }

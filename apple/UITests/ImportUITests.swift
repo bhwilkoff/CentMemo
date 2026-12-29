@@ -30,6 +30,36 @@ final class ImportUITests: DeviceTestCase {
         shot(app, "import-again")
     }
 
+    /// Decision 078: a bank's file that leaves its dates and currency open is asked about first,
+    /// and nothing is kept until the person has answered.
+    func testBankFileAsksFirst() {
+        let runner = ProcessInfo.processInfo.environment
+        guard let email = runner["APP_TEST_STRANGER_EMAIL"], let password = runner["APP_TEST_STRANGER_PASSWORD"] else {
+            XCTFail("stranger credentials not handed to the runner"); return
+        }
+        let app = launch(["APP_TEST_EMAIL": email, "APP_TEST_PASSWORD": password, "APP_IMPORT_SAMPLE": "bank", "APP_START_TAB": "settings", "APP_START_PANE": "moneyIn"])
+        for _ in 0..<8 where !app.navigationBars["Check this file"].waitForExistence(timeout: 4) { app.swipeUp() }
+        XCTAssertTrue(app.navigationBars["Check this file"].waitForExistence(timeout: 40), "the file is checked first")
+        let go = app.buttons["import-go"]
+        XCTAssertFalse(go.isEnabled, "nothing to import until the questions are answered")
+        shot(app, "import-check-open")
+        let name = app.textFields["import-account"]
+        name.tap()
+        name.typeText("Everyday\n")
+        app.buttons["import-order"].tap()
+        let day = app.buttons["Nov 3, 2026"].firstMatch
+        if !day.waitForExistence(timeout: 8) { app.buttons["import-order"].tap() }
+        XCTAssertTrue(day.waitForExistence(timeout: 8), "the two dates it could be")
+        day.tap()
+        XCTAssertTrue(text(app, matching: "7 in this file").waitForExistence(timeout: 5), "the file's own purchases show")
+        shot(app, "import-check")
+        XCTAssertTrue(go.isEnabled)
+        go.tap()
+        let result = app.staticTexts["import-result"]
+        XCTAssertTrue(result.waitForExistence(timeout: 30), "the import reports back")
+        XCTAssertEqual(result.label, "Everyday: 7 new.")
+    }
+
     /// S1 on a device: a Venmo statement through the same import lands in its own account.
     func testVenmoImport() {
         let runner = ProcessInfo.processInfo.environment

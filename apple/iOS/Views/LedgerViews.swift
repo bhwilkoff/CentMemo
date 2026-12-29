@@ -5,9 +5,9 @@ import SwiftUI
 struct UnexaminedView: View {
     private let wallet = FinanceSources.current
     #if os(macOS)
-    private static let emptyWords = "Connect Apple Wallet in CentMemo on your iPhone, or import an export from Apple Card, Venmo, PayPal, or Cash App here."
+    private static let emptyWords = "Connect Apple Wallet in CentMemo on your iPhone, or import a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App here."
     #else
-    private static let emptyWords = "Import an export from Apple Card, Venmo, PayPal, or Cash App to start writing."
+    private static let emptyWords = "Import a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App to start writing."
     #endif
     @Environment(SessionStore.self) private var session
     @State private var entries: [LedgerEntry] = []
@@ -30,7 +30,8 @@ struct UnexaminedView: View {
                         Text(LocalizedStringKey(wallet.unavailableReason == nil ? ConnectorPolicy.walletNotice : Self.emptyWords))
                     } actions: {
                         if wallet.unavailableReason == nil { WalletSyncButton(finance: wallet, prominent: true) }
-                        ImportButton()
+                        ImportButton(from: .unexamined)
+                        ExportPathsButton()
                     }
                 }
             } else {
@@ -40,7 +41,7 @@ struct UnexaminedView: View {
                     if !picked.isEmpty {
                         let (s, e) = picked[shown % picked.count]
                         Section {
-                            EntryLink(id: e.id) { SuggestionCard(suggestion: s, entry: e) }
+                            EntryLink(id: e.id, highlights: false) { SuggestionCard(suggestion: s, entry: e) }
                                 // The card ends on "Write a memo", so no chevron; without one
                                 // the link is exactly the card, and its corner is the card's.
                                 .navigationLinkIndicatorVisibility(.hidden)
@@ -49,14 +50,16 @@ struct UnexaminedView: View {
                                 // the card as well"). An overlay, not a child, so it never opens the event.
                                 .overlay(alignment: .topTrailing) {
                                     if picked.count > 1 {
-                                        Button("Another suggestion", systemImage: "arrow.clockwise") {
+                                        Button {
                                             shown += 1
                                             Haptic.selection()
+                                        } label: {
+                                            Image(systemName: "arrow.clockwise")
+                                                .frame(width: 44, height: 44).contentShape(Rectangle())
                                         }
-                                        .labelStyle(.iconOnly)
                                         .buttonStyle(.borderless)
                                         .font(TypeRamp.bodyStrong).foregroundStyle(Color.brandPrimary)
-                                        .frame(width: 44, height: 44)
+                                        .accessibilityLabel("Another suggestion")
                                         .padding(.top, Spacing.s1).padding(.trailing, Spacing.s1)
                                         .accessibilityIdentifier("suggestion-another")
                                     }
@@ -78,6 +81,7 @@ struct UnexaminedView: View {
         .columnTitle("Unexamined")
         .grounded()
         .columnBar("Unexamined")
+        .asksAboutImports(from: .unexamined)
         .refreshable { await load() }
         .task(id: session.dataVersion) { await load() }
     }
@@ -136,6 +140,8 @@ struct LedgerView: View {
     /// The first and latest months with purchases: where the arrows stop.
     @State private var first: String?
     @State private var latest: String?
+    /// Nothing has ever been brought in, as the server said: the way in is offered here too.
+    @State private var none = false
     /// The month on screen, and whether the person chose it.
     @State private var loaded: String?
     @State private var stepped = false
@@ -144,7 +150,8 @@ struct LedgerView: View {
     @State private var error: String?
 
     var body: some View {
-        LoadState(isLoading: loading && entries.isEmpty, error: error, holds: !entries.isEmpty, retry: load) {
+        // The month and its arrows stay through an error, so there is a way back.
+        LoadState(isLoading: loading && month == nil, error: error, holds: month != nil, retry: load) {
             List {
                 if let month {
                     // The month bar is a row, so it stands on the same edges as every
@@ -162,18 +169,22 @@ struct LedgerView: View {
                     }
                     .buttonStyle(.borderless)
                     .onGround().listRowSeparator(.hidden).columnRowInsets()
-                    totals.onGround().columnRowInsets()
+                    if !entries.isEmpty || loaded == month { totals.onGround().columnRowInsets() }
                     let parts = ThemeStrip.parts(entries)
                     if !parts.isEmpty {
                         MonthStrip(parts: parts).onGround().listRowSeparator(.hidden).columnRowInsets()
                     }
                     if entries.contains(where: CategorySpending.counts) { categories(month) }
                 }
-                if entries.isEmpty {
+                if entries.isEmpty, loaded != month {
+                    if loading { ProgressView().frame(maxWidth: .infinity).onGround().listRowSeparator(.hidden) }
+                } else if entries.isEmpty {
                     Text("Nothing recorded this month.").foregroundStyle(Color.brandTextMuted).onGround()
                     if let latest, latest != month, !loading {
                         Button("Go to \(LedgerDate.monthName(latest))") { go(to: latest) }
                             .buttonStyle(.bordered).onGround().listRowSeparator(.hidden)
+                    } else if none {
+                        ImportButton(from: .narrative).onGround().listRowSeparator(.hidden)
                     }
                 } else {
                     if filter.apply(entries).isEmpty && (filter.show != .all || filter.theme != nil || filter.category != nil) {
@@ -194,7 +205,7 @@ struct LedgerView: View {
                     if quiet > 0 {
                         Button { withAnimation { filter.details.toggle() } } label: {
                             Text(filter.details ? "Hide deposits and interest" : "\(quiet) deposits and interest hidden · Show")
-                                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
                         }
                         .buttonStyle(.plain).onGround().listRowSeparator(.hidden).columnRowInsets()
                         .accessibilityIdentifier("quiet-details")
@@ -213,7 +224,7 @@ struct LedgerView: View {
                         } header: {
                             Button { withAnimation { showSkipped.toggle() } } label: {
                                 Label("\(skipped.count) skipped", systemImage: showSkipped ? "chevron.down" : "chevron.right")
-                                    .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                                    .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
                             }
                             .textCase(nil)
                         }
@@ -226,6 +237,7 @@ struct LedgerView: View {
         .columnTitle("Narrative")
         .grounded()
         .columnBar("Narrative")
+        .asksAboutImports(from: .narrative)
         // D9: show only some kinds of events (a native filter menu).
         .toolbar {
             ToolbarItem(placement: .mainAction) {
@@ -259,7 +271,7 @@ struct LedgerView: View {
     @ViewBuilder private func categories(_ month: String) -> some View {
         Button { withAnimation { showCategories.toggle(); if !showCategories { filter.category = nil } } } label: {
             Label("By category", systemImage: showCategories ? "chevron.down" : "chevron.right")
-                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
         }
         .buttonStyle(.plain).onGround().listRowSeparator(.hidden).columnRowInsets()
         .accessibilityIdentifier("by-category")
@@ -273,14 +285,16 @@ struct LedgerView: View {
             let then = before?.month == last ? CategorySpending.parts(before?.entries ?? []) : nil
             let lastName = LedgerDate.monthName(last).split(separator: " ").first.map(String.init) ?? ""
             let now = CategorySpending.parts(entries)
-            categoryRow("All spending", now.reduce(0) { $0 + $1.spentMinor }, then.map { $0.reduce(0) { $0 + $1.spentMinor } }, lastName, category: nil)
-            ForEach(now, id: \.category) { p in
-                categoryRow(p.category, p.spentMinor, then.map { $0.first { $0.category == p.category }?.spentMinor ?? 0 }, lastName, category: p.category)
+            ForEach(CategorySpending.totals(now), id: \.currency) { t in
+                categoryRow("All spending", t.minor, then.map { CategorySpending.totals($0).first { $0.currency == t.currency }?.minor ?? 0 }, lastName, t.currency, category: nil)
+            }
+            ForEach(now, id: \.self) { p in
+                categoryRow(p.category, p.spentMinor, then.map { $0.first { $0.category == p.category && $0.currency == p.currency }?.spentMinor ?? 0 }, lastName, p.currency, category: p.category)
             }
         }
     }
 
-    private func categoryRow(_ name: String, _ spent: Int, _ then: Int?, _ lastName: String, category: String?) -> some View {
+    private func categoryRow(_ name: String, _ spent: Int, _ then: Int?, _ lastName: String, _ currency: String, category: String?) -> some View {
         let on = filter.category == category
         return Button { filter.category = category; Haptic.selection() } label: {
             HStack(alignment: .firstTextBaseline) {
@@ -288,8 +302,8 @@ struct LedgerView: View {
                 if on { Image(systemName: "checkmark").font(TypeRamp.caption).foregroundStyle(Color.brandPrimary).accessibilityHidden(true) }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(Money.format(spent)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
-                    if let then { Text("\(Money.format(then)) in \(lastName)").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted) }
+                    Text(Money.format(spent, currency: currency)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
+                    if let then { Text("\(Money.format(then, currency: currency)) in \(lastName)").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted) }
                 }
                 .monospacedDigit()
             }
@@ -314,7 +328,7 @@ struct LedgerView: View {
         return layout {
             fact("Spent", total(live.filter { $0.amountMinor < 0 }))
             fact("Paid or credited", total(live.filter { $0.amountMinor > 0 }))
-            fact("Memos", "\(written) of \(entries.count)")
+            fact("Memos", "\(written) of \(written + entries.filter(\.asksForMemo).count)")
         }
     }
 
@@ -353,9 +367,11 @@ struct LedgerView: View {
                 return
             }
             let asked = month!
-            if loaded != asked, let held = await APIClient.shared.kept({ try await APIClient.shared.month(asked) }), !held.isEmpty {
-                entries = held
-                LaunchTrace.mark("Narrative shows \(held.count) kept")
+            if loaded != asked {
+                // Never one month's purchases under another month's name, even offline.
+                entries = await APIClient.shared.kept({ try await APIClient.shared.month(asked) }) ?? []
+                loaded = nil
+                if !entries.isEmpty { LaunchTrace.mark("Narrative shows \(entries.count) kept") }
             }
             // A month that began since this device last looked.
             async let newest = APIClient.shared.latestMonth()
@@ -368,6 +384,7 @@ struct LedgerView: View {
             first = await oldest
             let recent = try await newest
             latest = recent
+            none = recent == nil && rows.isEmpty
             if let recent, recent != asked, !stepped { month = recent; return }
         } catch { if !Task.isCancelled { self.error = session.handle(error) } }
         loading = false

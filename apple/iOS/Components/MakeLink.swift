@@ -130,9 +130,9 @@ struct MakeLinkSheet: View {
                     .accessibilityIdentifier("link-url")
                 Button(copied ? "Copied" : "Copy link") { Clipboard.copy(made.url.absoluteString); copied = true; Haptic.selection() }
             } header: {
-                Text("Your link is ready")
+                Text("Your link is ready").foregroundStyle(Color.brandTextMuted)
             } footer: {
-                if !isMade { Text("This link keeps the page as it was when you made it. Make another for your changes.") }
+                if !isMade { Text("This link keeps the page as it was when you made it. Make another for your changes.").foregroundStyle(Color.brandTextMuted) }
             }
         }
         if let error { Section { Text(error).foregroundStyle(Color.semanticError) } }
@@ -152,36 +152,36 @@ struct MakeLinkSheet: View {
                 }
             }
         } header: {
-            Text("Mark the words that matter")
+            Text("Mark the words that matter").foregroundStyle(Color.brandTextMuted)
         } footer: {
             if draft.items.contains(where: \.wallet) {
                 Text("For Apple Card purchases, Where and When start empty. Apple’s rules don’t let CentMemo publish the store or the date, so you write them.")
             }
         }
         if draft.kind == .memo { SharePictureRow(choices: pictures) }
-        Section("Pencil") {
+        Section(header: Text("Pencil").foregroundStyle(Color.brandTextMuted)) {
             Picker("Pencil", selection: $draft.pencil) { ForEach(StoryLinkDraft.Pencil.allCases, id: \.self) { Text($0.title).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden()
         }
-        Section("Color") {
+        Section(header: Text("Color").foregroundStyle(Color.brandTextMuted)) {
             Picker("Color", selection: $draft.paper) { ForEach(StoryLinkDraft.Paper.allCases, id: \.self) { Text($0.title).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden()
         }
         if draft.kind == .memo {
-            Section("What leads") {
+            Section(header: Text("What leads").foregroundStyle(Color.brandTextMuted)) {
                 Picker("What leads", selection: $draft.lead) {
                     ForEach(StoryLinkDraft.Lead.allCases.filter { $0 != .theme || draft.theme != nil }, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented).labelsHidden()
             }
         } else {
-            Section("Parts of the page") {
+            Section(header: Text("Parts of the page").foregroundStyle(Color.brandTextMuted)) {
                 Toggle("Cover", isOn: $draft.cover)
                 Toggle("Lines", isOn: $draft.lines)
                 Toggle("Each memory", isOn: $draft.mems)
             }
         }
-        Section("Show") {
+        Section(header: Text("Show").foregroundStyle(Color.brandTextMuted)) {
             Toggle("Where", isOn: $draft.showPlace)
             Toggle("When", isOn: $draft.showWhen)
             if draft.kind == .memo, draft.theme != nil { Toggle("Theme", isOn: $draft.showTheme) }
@@ -189,7 +189,7 @@ struct MakeLinkSheet: View {
         Section {
             line("Shared by", "link-from", $draft.sharedBy, hint: "Your name, or nothing", max: 60)
         } footer: {
-            Text(draft.problem ?? "Anyone with the link can read this page. It isn’t listed anywhere, and you can turn it off in Settings.")
+            Text(draft.problem ?? "Anyone with the link can read this page. It isn’t listed anywhere, and you can turn it off in Settings.").foregroundStyle(Color.brandTextMuted)
         }
     }
 
@@ -286,14 +286,14 @@ struct YourLinksSection: View {
                 Button("Try again") { Task { await load() } }
             }
         } header: {
-            Text("Your links")
+            Text("Your links").foregroundStyle(Color.brandTextMuted)
         }
         .task { await load() }
     }
 
     private func load() async {
         error = nil
-        do { links = try await APIClient.shared.shares() } catch { self.error = session.handle(error) }
+        do { links = try await APIClient.shared.shares() } catch { if !Task.isCancelled { self.error = session.handle(error) } }
     }
     private func turnOff(_ l: StoryLink) async {
         do { try await APIClient.shared.turnOffShare(l.code); off.insert(l.code); error = nil; Haptic.success() }

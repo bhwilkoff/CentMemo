@@ -1,11 +1,7 @@
 // Story links (N4) on the deployed project: what a stranger, a signed-out reader and
 // the Claude connector can and cannot do, and that nothing hidden is published.
 // Runs as the two synthetic users; leaves nothing behind.
-import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-const src = readFileSync('tools/cleanup_stranger.mjs', 'utf8');
-const base = src.match(/https:[^']+/)[0], pub = src.match(/sb_publishable_[^']+/)[0];
-const users = JSON.parse(readFileSync(homedir() + '/.centmemo/test-users.json', 'utf8'));
+import { PROJECT as base, KEY as pub, users } from './test_server.mjs';
 let failures = 0;
 const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) failures++; };
 const call = (path, token, init = {}) => fetch(base + path, { ...init, headers: { apikey: pub, 'content-type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(init.headers || {}) } });

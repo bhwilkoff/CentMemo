@@ -9,7 +9,7 @@ final class WalletAvailabilityUITests: DeviceTestCase {
         let app = launch(["APP_START_TAB": "settings", "APP_START_PANE": "moneyIn"])
         XCTAssertTrue(text(app, matching: "^Color$|Connect Claude").waitForExistence(timeout: 25))
         let button = app.buttons["wallet-sync"]
-        let reason = text(app, matching: "isn't on this device|isn't available here")
+        let reason = text(app, matching: "isn't on this device|isn't available here|appear here too")
         let form = app.collectionViews.firstMatch
         for _ in 0..<6 where !button.exists && !reason.exists { form.swipeUp(velocity: .slow); sleep(1) }
         let offered = button.exists, explained = reason.exists

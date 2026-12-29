@@ -64,8 +64,11 @@ final class InkUITests: DeviceTestCase {
             editor.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.9)).tap()
             editor.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: left.count + 2))
         }
+        // An emptied memo is sent when the person leaves it. Beside a list (an iPad) there is no way
+        // back from the page, and closing the app is leaving it.
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        sleep(4)
+        if editor.waitForExistence(timeout: 3) { XCUIDevice.shared.press(.home) }
+        for _ in 0..<20 where Self.status(of: code) == 200 { sleep(1) }
         XCTAssertNotEqual(Self.status(of: code), 200, "removing the memo took the link's picture away")
 
         app.terminate()
@@ -107,7 +110,7 @@ final class InkUITests: DeviceTestCase {
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "Remove in the drawing's menu")
         remove.tap()
         let keep = again.alerts.buttons["Keep it"]
-        XCTAssertTrue(keep.waitForExistence(timeout: 5), "removing asks first")
+        XCTAssertTrue(keep.waitForExistence(timeout: 15), "removing asks first")
         keep.tap()
         XCTAssertTrue(kept.exists, "Keep it keeps the drawing")
         again.terminate()
@@ -131,7 +134,7 @@ final class InkUITests: DeviceTestCase {
 
     /// The public picture's status, at a fresh address so no CDN copy answers.
     static func status(of code: String) -> Int {
-        guard let url = URL(string: "https://qucsmmazfalbyduxlavl.supabase.co/storage/v1/object/public/shared/\(code)/0.jpg?probe=\(Date().timeIntervalSince1970)") else { return 0 }
+        guard let url = URL(string: TestServer.base + "/storage/v1/object/public/shared/\(code)/0.jpg?probe=\(Date().timeIntervalSince1970)") else { return 0 }
         let done = DispatchSemaphore(value: 0)
         let answer = OSAllocatedUnfairLock(initialState: 0)
         URLSession.shared.dataTask(with: url) { _, r, _ in

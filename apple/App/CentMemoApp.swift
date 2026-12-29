@@ -120,6 +120,7 @@ struct RootView: View {
                     store.forgetPerson()
                     #if os(iOS) || os(macOS)
                     ImportStatus.shared.text = nil
+                    ImportStatus.shared.checking = nil
                     #endif
                 }
             }

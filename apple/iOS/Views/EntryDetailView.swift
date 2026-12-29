@@ -35,8 +35,7 @@ struct EntryDetailView: View {
     @State private var captioning: APIClient.Attachment?
     @State private var captionText = ""
     @Environment(\.openURL) private var openURL
-    @State private var sharing = false
-    @State private var shareKind: ShareKind = .picture
+    @State private var sharing: ShareKind?
     @State private var room: CGFloat = 0
     /// D15: the Setting's confirmed place, if the person confirmed one.
     @State private var place: APIClient.SettingPlace?
@@ -51,7 +50,7 @@ struct EntryDetailView: View {
                             .cardForm()
                             .modifier(PaneMargins(on: true))
                             .frame(maxWidth: Room.measure + PaneEdges.pane * 2)
-                        Form { belongings(e) }
+                        Form { belongings(e).listRowBackground(Color.brandSurface) }
                             .cardForm()
                             .modifier(PaneMargins(on: true))
                             .frame(width: Room.aside)
@@ -61,7 +60,7 @@ struct EntryDetailView: View {
                 } else {
                     Form {
                         writing(e)
-                        belongings(e)
+                        belongings(e).listRowBackground(Color.brandSurface)
                     }
                     .cardForm()
                     .modifier(PaneMargins(on: inPane))
@@ -79,6 +78,7 @@ struct EntryDetailView: View {
                     Image(systemName: "exclamationmark.circle").foregroundStyle(Color.semanticError)
                     Text(error).font(TypeRamp.caption).foregroundStyle(Color.brandText).frame(maxWidth: .infinity, alignment: .leading)
                     Button("Dismiss", systemImage: "xmark") { self.error = nil }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .padding(Spacing.s3)
                 .background(Color.brandSurface, in: RoundedRectangle(cornerRadius: Radius.card / 2))
@@ -86,7 +86,7 @@ struct EntryDetailView: View {
                 .padding(.horizontal, PaneEdges.box).padding(.bottom, Spacing.s2)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("memo-error")
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(.opacity)
             }
         }
         .animation(.default, value: error)
@@ -100,7 +100,7 @@ struct EntryDetailView: View {
                 if let e = entry, let body = e.memo?.body, !body.isEmpty {
                     // W6: one Share; a picture or a link is chosen inside it.
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Share", systemImage: "square.and.arrow.up") { shareKind = .picture; sharing = true }
+                        Button("Share", systemImage: "square.and.arrow.up") { sharing = .picture }
                             .accessibilityIdentifier("share-memo")
                     }
                 }
@@ -117,9 +117,9 @@ struct EntryDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $sharing) {
+        .sheet(item: $sharing) { start in
             if let e = entry, let body = e.memo?.body ?? Self.standInMemo {
-                OneShareSheet(kind: $shareKind) {
+                OneShareSheet(start: start) {
                     ShareMemoSheet(entry: e, memo: MemoText.plain(body), attachments: photos)
                 } page: {
                     MakeLinkSheet(entry: e, memo: MemoText.plain(body), attachments: photos)
@@ -175,9 +175,10 @@ struct EntryDetailView: View {
                 .ignoresSafeArea()
         }
         .onChange(of: picked) { _, item in
-            guard let ref = item?.itemIdentifier else { return }
+            guard let item else { return }
             picked = nil
             picking = false
+            guard let ref = item.itemIdentifier else { error = "CentMemo couldn't find that photo in your library."; Haptic.error(); return }
             Task { await attach(ref) }
         }
     }
@@ -205,7 +206,8 @@ struct EntryDetailView: View {
             .listRowBackground(Color.clear)
             // In a pane the Form's cards stand 16pt off the divider; the header
             // stands with them (Ear Drama iOS-DESIGN §3.6e).
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            // The row's rounded corners cut the tile's when it stands right at them.
+            .listRowInsets(EdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 0))
         }
         Section {
             // W4: styled text, kept as Markdown (MemoText); the format bar rides the keyboard.
@@ -213,12 +215,12 @@ struct EntryDetailView: View {
                 .overlay(alignment: .topLeading) {
                     if memo.isEmpty {
                         Text("What do you want to remember?").font(DisplayType.memo)
-                            .foregroundStyle(Color.brandTextMuted.opacity(0.7))
+                            .foregroundStyle(Color.brandTextMuted)
                             .padding(.top, 8).padding(.leading, 5).allowsHitTesting(false)
                     }
                 }
         } header: {
-            Text("Memo")
+            Text("Memo").foregroundStyle(Color.brandTextMuted)
         } footer: {
             #if DEBUG
             // DEBUG door APP_SHOW_MARKDOWN=1: the memo as the server holds it, for the tap tier (W4).
@@ -233,6 +235,7 @@ struct EntryDetailView: View {
                     .accessibilityIdentifier("memo-unsent")
             }
         }
+        .listRowBackground(Color.brandSurface)
         // W5: ink is a memo part, after the words. Drawn on iPhone and iPad; the Mac shows it.
         let inks = photos.filter { $0.kind == "ink" }
         #if os(iOS)
@@ -260,8 +263,9 @@ struct EntryDetailView: View {
                 .accessibilityIdentifier("add-ink")
                 #endif
             } header: {
-                Text("Drawing")
+                Text("Drawing").foregroundStyle(Color.brandTextMuted)
             }
+            .listRowBackground(Color.brandSurface)
         }
         // W8: photos stand in the memo, each in its style, after the words and the ink.
         Section {
@@ -284,13 +288,14 @@ struct EntryDetailView: View {
             }
             .accessibilityIdentifier("add-photo")
         } header: {
-            Text("Photos")
+            Text("Photos").foregroundStyle(Color.brandTextMuted)
         }
+        .listRowBackground(Color.brandSurface)
     }
 
     /// What belongs to the memo: themes, photos, files, the place, the bank's facts.
     @ViewBuilder private func belongings(_ e: LedgerEntry) -> some View {
-        Section("Themes") {
+        Section(header: Text("Themes").foregroundStyle(Color.brandTextMuted)) {
             if values.isEmpty && valuesLoaded {
                 StarterThemeChips { s in await addStarter(s) }
             }
@@ -322,9 +327,9 @@ struct EntryDetailView: View {
             Button { choosingFile = true } label: { Label("Add a file", systemImage: "doc.badge.plus") }
                 .accessibilityIdentifier("add-file")
         } header: {
-            Text("Files")
+            Text("Files").foregroundStyle(Color.brandTextMuted)
         } footer: {
-            Text("Files you add are kept in CentMemo, privately.")
+            Text("Files you add are kept in CentMemo, privately.").foregroundStyle(Color.brandTextMuted)
         }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf, .image]) { result in
             if case .success(let url) = result { Task { await addFile(url) } }
@@ -385,8 +390,8 @@ struct EntryDetailView: View {
             if let key = entry?.settingKey { place = (try? await APIClient.shared.loadSettingPlaces())?[key] }
             #if DEBUG
             // DEBUG door APP_START_SHARE=1: the share studio, for captures where nothing can tap (iPad, Duo).
-            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "1", entry?.memo != nil || Self.standInMemo != nil { sharing = true }
-            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "link", entry?.memo != nil || Self.standInMemo != nil { shareKind = .link; sharing = true }
+            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "1", entry?.memo != nil || Self.standInMemo != nil { sharing = .picture }
+            if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "link", entry?.memo != nil || Self.standInMemo != nil { sharing = .link }
             #endif
             #if DEBUG && os(iOS)
             // DEBUG door APP_ATTACH_SAMPLE_PHOTO=1: a photo kept in CentMemo (the bench declines
@@ -411,7 +416,7 @@ struct EntryDetailView: View {
             }
             #endif
             error = nil
-        } catch { self.error = session.handle(error) }
+        } catch { if !Task.isCancelled { self.error = session.handle(error) } }
         loading = false
     }
 

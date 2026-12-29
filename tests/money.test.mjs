@@ -105,6 +105,16 @@ test('a month by category adds up to its spending (shared with Swift)', () => {
   assert.deepEqual(M.byCategory(f.rows).map((p) => [p.category, p.spent]), f.parts);
 });
 
+// MEASURES (function): a trip's euros are not added to dollars in By category or the theme bar
+// IF RED (1): fix byCategory or byTheme (and Swift's CategorySpending, ThemeStrip) before merging
+// SEEN RED: js/money/money.js: `key = currency + category` -> `key = category`
+test('categories and themes keep each currency apart', () => {
+  const t = (amount_minor, currency, theme) => ({ amount_minor, currency, category: 'Restaurants', status: 'booked', themes: [theme] });
+  const rows = [t(-1000, 'USD', 'Great meals'), t(-500, 'USD', 'Great meals'), t(-9000, 'EUR', 'Great meals')];
+  assert.deepEqual(M.byCategory(rows).map((p) => [p.category, p.spent, p.currency]), [['Restaurants', 9000, 'EUR'], ['Restaurants', 1500, 'USD']]);
+  assert.deepEqual(M.byTheme(rows, (r) => r.themes), [{ theme: 'Great meals', spent: 1500, currency: 'USD' }]);
+});
+
 // MEASURES (function): a 100 euro purchase is not told to them as 100 dollars
 // IF RED (1): fix byCurrency before merging
 // SEEN RED: js/money/money.js: `sums.set(t.currency || 'USD', (sums.get(t.currency || 'USD')` -> `sums.set('USD', (sums.get('USD')`

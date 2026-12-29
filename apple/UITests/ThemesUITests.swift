@@ -10,7 +10,7 @@ final class ThemesUITests: DeviceTestCase {
         XCTAssertTrue(text(app, matching: "penguins").waitForExistence(timeout: 10), "the month's memos show first")
         meals.tap()
         XCTAssertTrue(text(app, matching: "Anniversary").waitForExistence(timeout: 10), "a Great meals memo")
-        XCTAssertFalse(text(app, matching: "penguins").exists, "a memo from another theme is not in this collection")
+        XCTAssertTrue(text(app, matching: "penguins").waitForNonExistence(timeout: 5), "a memo from another theme is not in this collection")
         shot(app, "theme-great-meals")
         app.buttons["every-memo"].tap()
         XCTAssertTrue(text(app, matching: "penguins").waitForExistence(timeout: 10), "Every memo goes back")

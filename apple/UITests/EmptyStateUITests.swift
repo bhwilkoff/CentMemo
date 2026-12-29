@@ -11,15 +11,20 @@ final class EmptyStateUITests: DeviceTestCase {
         }
         let app = launch(["APP_TEST_EMAIL": email, "APP_TEST_PASSWORD": password, "APP_START_TAB": "unexamined"])
         XCTAssertTrue(app.staticTexts["Nothing in your Narrative yet"].waitForExistence(timeout: 30), "empty Unexamined says so")
-        XCTAssertTrue(text(app, matching: "Import an export|reads your Apple Card").exists, "and says what to do, or what Wallet would read")
-        XCTAssertTrue(app.buttons["wallet-sync"].exists || text(app, matching: "Import an export").exists, "Wallet first, where there is one")
+        XCTAssertTrue(text(app, matching: "Import a CSV from|reads your Apple Card").exists, "and says what to do, or what Wallet would read")
+        XCTAssertTrue(app.buttons["wallet-sync"].exists || text(app, matching: "Import a CSV from").exists, "Wallet first, where there is one")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Import'")).firstMatch.exists, "with the import action")
         shot(app, "empty-unexamined")
+        // A person with no file yet learns where their bank keeps one, without leaving.
+        app.buttons["export-paths-first"].tap()
+        XCTAssertTrue(app.staticTexts["Your bank"].waitForExistence(timeout: 5), "where to get a CSV")
+        shot(app, "empty-export-paths")
+        app.buttons["Done"].tap()
         app.terminate()
 
         // Control: the owner (back on the next launch) sees purchases, not the empty state.
         let owner = launch(["APP_START_TAB": "unexamined"])
-        XCTAssertTrue(text(owner, matching: "Biggest this month|First time here|Your busiest day|A year ago you wrote").waitForExistence(timeout: 30),
+        XCTAssertTrue(text(owner, matching: "A big one still waiting|First time here|A busy day|A year ago you wrote").waitForExistence(timeout: 30),
                       "the owner sees purchases again (the door switched back)")
         XCTAssertFalse(owner.staticTexts["Nothing in your Narrative yet"].exists)
     }

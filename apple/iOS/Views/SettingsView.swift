@@ -7,11 +7,17 @@ struct SettingsView: View {
     @Environment(SessionStore.self) private var session
     @State private var values: [LifeValue] = []
     @State private var error: String?
+    /// Where it happened: it shows under that part of Settings.
+    @State private var errorAt = SettingsPane.account
+    @State private var deleting = false
+    @State private var cardImported = false
     @State private var confirmDelete = false
     @State private var copied = false
     @State private var removing: LifeValue?
     @State private var walletAccounts: [WalletAccount] = []
     @State private var unshared: Set<String> = []
+    @State private var claudeWallet = APIClient.ClaudeWallet()
+    @State private var claudeChoice = NewestChoice()
     @State private var walletRemoval: WalletRemoval?
     private let finance = FinanceSources.current
     @FocusState private var naming: String?
@@ -30,6 +36,7 @@ struct SettingsView: View {
 
     var body: some View {
         panes
+            .asksAboutImports(from: .settings)
             .onChange(of: naming) { old, _ in if let old { Task { await rename(old) } } }
             .onDisappear { for v in values { Task { await rename(v.id) } } }
             .alert(unsentAtSignOut == 1 ? "1 memo isn’t sent yet" : "\(unsentAtSignOut) memos aren’t sent yet", isPresented: $confirmSignOut) {
@@ -54,8 +61,8 @@ struct SettingsView: View {
             ForEach(SettingsPane.allCases) { p in
                 Tab(p.title, systemImage: p.symbol, value: p) {
                     Form {
-                        section(p)
-                        if let error { Section { Text(error).foregroundStyle(Color.semanticError) } }
+                        section(p).listRowBackground(Color.brandSurface)
+                        problem(p)
                     }
                     .cardForm()
                     .grounded()
@@ -98,8 +105,8 @@ struct SettingsView: View {
                     Divider()
                     // W5: the choices keep a reading width beside the list, and start at the divider.
                     Form {
-                        section(pane)
-                        if let error { Section { Text(error).foregroundStyle(Color.semanticError) } }
+                        section(pane).listRowBackground(Color.brandSurface)
+                        problem(pane)
                     }
                     .modifier(PaneMargins(on: true))
                     .frame(maxWidth: Room.measure + PaneEdges.pane * 2)
@@ -108,8 +115,8 @@ struct SettingsView: View {
             } else {
                 Form {
                     ForEach(SettingsPane.allCases) { p in
-                        section(p)
-                        if p == .account, let error { Section { Text(error).foregroundStyle(Color.semanticError) } }
+                        section(p).listRowBackground(Color.brandSurface)
+                        problem(p)
                     }
                 }
             }
@@ -123,13 +130,36 @@ struct SettingsView: View {
         .task(id: session.dataVersion) { await loadWallet() }
     }
 
+    /// An iPad never has Wallet's data, and shows what the iPhone sent.
+    private var onPad: Bool {
+        #if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad
+        #else
+        false
+        #endif
+    }
+
+    /// Something to choose about: this device can read Wallet, or the account already holds its purchases.
+    private var offersClaudeWallet: Bool {
+        ConnectorPolicy.sharesWallet && claudeWallet.offered && (finance.unavailableReason == nil || !walletAccounts.isEmpty)
+    }
+
+    @ViewBuilder private func problem(_ p: SettingsPane) -> some View {
+        if let error, errorAt == p { Section { Text(error).foregroundStyle(Color.semanticError) } }
+    }
+    /// A load this page itself dropped, for a newer one, is not a failure to show.
+    private func failed(_ p: SettingsPane, _ e: Error) {
+        guard !Task.isCancelled, (e as? URLError)?.code != .cancelled else { return }
+        error = session.handle(e); errorAt = p
+    }
+
     @ViewBuilder private func section(_ p: SettingsPane) -> some View {
         switch p {
         case .look:
-            Section("Color") {
+            Section(header: Text("Color").foregroundStyle(Color.brandTextMuted)) {
                 FlowLayout(spacing: Spacing.s3) {
                     ForEach(Ground.allCases) { g in
-                        Button { Task { do { try await session.choose(g) } catch { self.error = session.handle(error) } } } label: {
+                        Button { Task { do { try await session.choose(g); error = nil } catch { failed(.look, error) } } } label: {
                             VStack(spacing: Spacing.s1) {
                                 Circle().fill(g.color).frame(width: 40, height: 40)
                                     .overlay(Circle().strokeBorder(session.ground == g ? Color.brandPrimary : Color.brandBorder,
@@ -147,7 +177,7 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity)
             }
         case .themes:
-            Section("Themes") {
+            Section(header: Text("Themes").foregroundStyle(Color.brandTextMuted)) {
                 if values.isEmpty {
                     Text("Add a starter theme below, or name one on any memo.").foregroundStyle(Color.brandTextMuted)
                 }
@@ -171,28 +201,33 @@ struct SettingsView: View {
             // color it would take.
             let held = Set(values.map { Themes.key($0.name) })
             if Themes.starters.contains(where: { !held.contains(Themes.key($0.name)) }) {
-                Section("Starter themes") {
+                Section(header: Text("Starter themes").foregroundStyle(Color.brandTextMuted)) {
                     StarterThemeRows(held: values) { s in await addStarter(s) }
                 }
             }
         case .moneyIn:
             Section {
-                ImportButton()
+                ImportButton(from: .settings)
                 // Ben: "share the documented path for each of the csv pathways to
                 // allow for easier import." Same words as the web's Import page.
                 DisclosureGroup("Where to get a CSV") {
-                    ForEach(ExportPath.all, id: \.name) { p in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(p.name).font(TypeRamp.bodyStrong)
-                            Text(p.steps).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                        }
-                    }
+                    ExportPathRows()
                 }
                 .accessibilityIdentifier("export-paths")
                 if let reason = finance.unavailableReason {
-                    LabeledContent("Apple Wallet") { Text(reason).font(TypeRamp.caption).multilineTextAlignment(.trailing) }
+                    VStack(alignment: .leading, spacing: Spacing.s1) {
+                        Text("Apple Wallet")
+                        Text(onPad ? "Connect Apple Wallet in CentMemo on your iPhone, and your purchases appear here too." : reason)
+                            .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                    }
+                    .accessibilityElement(children: .combine)
                 } else {
                     WalletSyncButton(finance: finance)
+                    if cardImported || !walletAccounts.isEmpty {
+                        Text("Use Apple Wallet or an Apple Card export, not both. A purchase in both shows twice.")
+                            .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                            .accessibilityIdentifier("wallet-and-export")
+                    }
                 }
                 ForEach(walletAccounts.filter { unshared.contains($0.sourceID) }) { a in
                     VStack(alignment: .leading, spacing: Spacing.s1) {
@@ -206,12 +241,12 @@ struct SettingsView: View {
                         .accessibilityIdentifier("wallet-delete")
                 }
             } header: {
-                Text("Bring in purchases")
+                Text("Bring in purchases").foregroundStyle(Color.brandTextMuted)
             } footer: {
                 // FinanceKit Addendum 3.3: what is read, how it is used, and the policy,
                 // shown before the person is asked for access.
                 if finance.unavailableReason == nil {
-                    Text(LocalizedStringKey(ConnectorPolicy.walletNotice))
+                    Text(LocalizedStringKey(ConnectorPolicy.walletNotice)).foregroundStyle(Color.brandTextMuted)
                 }
             }
         case .links:
@@ -224,24 +259,42 @@ struct SettingsView: View {
                     copied = true
                 }
             } header: {
-                Text("Connect Claude")
+                Text("Connect Claude").foregroundStyle(Color.brandTextMuted)
             } footer: {
-                Text("\(ConnectorPolicy.claudeReads) In Claude, open Settings, then Connectors, then Add custom connector.")
+                let later = claudeWallet.offered && !offersClaudeWallet ? " " + ConnectorPolicy.switchComesLater : ""
+                Text(ConnectorPolicy.claudeReads + later + " In Claude, open Settings, then Connectors, then Add custom connector.").foregroundStyle(Color.brandTextMuted)
+            }
+            if offersClaudeWallet {
+                Section {
+                    Toggle("Let Claude read Apple Wallet purchases", isOn: Binding(get: { claudeWallet.allowed }, set: { on in Task { await letClaude(on) } }))
+                        .accessibilityIdentifier("claude-wallet")
+                } footer: {
+                    Text(ConnectorPolicy.walletChoice).foregroundStyle(Color.brandTextMuted)
+                }
             }
         case .account:
-            Section("Account") {
-                if let email = session.email { LabeledContent("Signed in as", value: email) }
+            Section(header: Text("Account").foregroundStyle(Color.brandTextMuted)) {
+                if let email = session.email, !Self.hidesAddress { LabeledContent("Signed in as", value: email) }
                 Button("Sign out") { Task { await signOut() } }
-                Button("Delete account", role: .destructive) { confirmDelete = true }
+                Button(deleting ? "Deleting…" : "Delete account", role: .destructive) { confirmDelete = true }.disabled(deleting)
             }
         case .about:
             AboutSection()
         }
     }
 
+    /// The store's picture of this page shows no address (WalletSyncUITests). Never on in a release.
+    private static var hidesAddress: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["APP_HIDE_ADDRESS"] == "1"
+        #else
+        false
+        #endif
+    }
+
     private func load() async {
         if values.isEmpty, let held = await APIClient.shared.kept({ try await APIClient.shared.values() }) { adopt(held) }
-        do { adopt(try await APIClient.shared.values()); error = nil } catch { self.error = session.handle(error) }
+        do { adopt(try await APIClient.shared.values()); if errorAt == .themes { error = nil } } catch { failed(.themes, error) }
     }
     private func addStarter(_ s: Themes.Starter) async {
         do {
@@ -249,12 +302,23 @@ struct SettingsView: View {
             adopt(try await APIClient.shared.values())
             session.didChangeData()
             Haptic.success()
-        } catch { self.error = session.handle(error) }
+        } catch { failed(.themes, error) }
     }
     private func loadWallet() async {
+        let asked = claudeChoice.asked
+        if let found = try? await APIClient.shared.claudeWallet(), claudeChoice.stands(asked) { claudeWallet = found }
+        cardImported = (try? await APIClient.shared.hasImportedAppleCard()) ?? cardImported
         guard let held = try? await APIClient.shared.walletAccounts() else { return }
         unshared = held.isEmpty ? [] : await finance.unshared(since: Shared.financeToken(FinanceSources.tokenKey(session.email)))
         walletAccounts = held
+    }
+    private func letClaude(_ on: Bool) async {
+        claudeChoice.begin()
+        defer { claudeChoice.end() }
+        let before = claudeWallet.allowed
+        claudeWallet.allowed = on
+        do { try await APIClient.shared.setClaudeWallet(on); if errorAt == .claude { error = nil } }
+        catch { claudeWallet.allowed = before; failed(.claude, error) }
     }
     private func removeWallet(_ r: WalletRemoval) async {
         do {
@@ -263,7 +327,7 @@ struct SettingsView: View {
             session.didChangeData()
             Haptic.success()
         } catch {
-            self.error = session.handle(error)
+            failed(.moneyIn, error)
             Haptic.error()
         }
     }
@@ -279,7 +343,7 @@ struct SettingsView: View {
         catch {
             savedNames[id] = old
             if let i = values.firstIndex(where: { $0.id == id }) { values[i].name = old }
-            self.error = session.handle(error)
+            failed(.themes, error)
         }
     }
     private func adopt(_ fresh: [LifeValue]) {
@@ -287,7 +351,7 @@ struct SettingsView: View {
         savedNames = Dictionary(fresh.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
     }
     private func remove(_ v: LifeValue) async {
-        do { try await APIClient.shared.deleteValue(v.id); session.didChangeData() } catch { self.error = session.handle(error) }
+        do { try await APIClient.shared.deleteValue(v.id); session.didChangeData() } catch { failed(.themes, error) }
     }
     private func deleteAccount() async {
         var code: String?
@@ -298,7 +362,9 @@ struct SettingsView: View {
             case .unavailable: break
             }
         }
-        do { try await session.deleteAccount(appleCode: code) } catch { self.error = session.handle(error) }
+        deleting = true
+        defer { deleting = false }
+        do { try await session.deleteAccount(appleCode: code) } catch { failed(.account, error) }
     }
 }
 
@@ -403,6 +469,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 struct ExportPath {
     let name: String, steps: String
     static let all = [
+        ExportPath(name: "Your bank", steps: "On your bank's website, open the account and look for Export or Download, then choose CSV. CentMemo asks about anything the file leaves out."),
         ExportPath(name: "Apple Card", steps: "In Wallet, open Apple Card, then Card Balance, then Export Transactions (CSV). Or export from card.apple.com."),
         ExportPath(name: "Venmo", steps: "In Venmo, tap Me, then the gear, then Statements. Pick a month and download it, once for each month you want."),
         ExportPath(name: "PayPal", steps: "On paypal.com (the app can't export): open Activity, tap the download icon, choose Custom, pick up to 12 months and CSV. Big reports can take a while; PayPal emails you."),
@@ -410,33 +477,138 @@ struct ExportPath {
     ]
 }
 
-/// Picks an Apple Card CSV export with the system file importer and imports
-/// it through the same idempotent path as the web (Decision 057).
-@Observable
+struct ExportPathRows: View {
+    var body: some View {
+        ForEach(ExportPath.all, id: \.name) { p in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.name).font(TypeRamp.bodyStrong)
+                Text(p.steps).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+            }
+        }
+    }
+}
+
+/// The same paths from an empty Unexamined, where a person has no file yet.
+struct ExportPathsButton: View {
+    @State private var shown = false
+    var body: some View {
+        Button("Where to get a CSV") { shown = true }
+            .accessibilityIdentifier("export-paths-first")
+            .sheet(isPresented: $shown) {
+                NavigationStack {
+                    Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+                        .grounded()
+                        .navigationTitle("Where to get a CSV")
+                        .inlineTitle()
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shown = false } } }
+                }
+                #if os(macOS)
+                .frame(minWidth: 460, minHeight: 420)
+                #endif
+            }
+    }
+}
+
+/// Where an import was asked for: its questions open over that screen.
+enum ImportPlace { case settings, unexamined, narrative }
+
+/// An import from the file to its answer. It outlives the button that began it: a list rebuilds
+/// its rows while an import runs, and the questions and the result must still appear (Decision 057).
+@Observable @MainActor
 final class ImportStatus {
     static let shared = ImportStatus()
     var text: String?
+    var checking: PendingImport?
+    private(set) var working = false
+
+    func open(_ picked: Result<URL, Error>, from place: ImportPlace, _ session: SessionStore) async {
+        do {
+            let url = try picked.get()
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            await read(BankFile.text(try Data(contentsOf: url)), filename: url.lastPathComponent, from: place, session)
+        } catch {
+            text = session.handle(error)
+            Haptic.error()
+        }
+    }
+
+    func read(_ csv: String, filename: String, from place: ImportPlace, _ session: SessionStore) async {
+        do {
+            let file = try OpenedFile(csv)
+            if file.asksAccount || file.askOrder != nil {
+                if file.asksAccount, file.first == nil { text = "No purchases found in this file."; Haptic.error(); return }
+                checking = PendingImport(file: file, filename: filename, place: place)
+            } else {
+                await keep(file, try file.rows(.init()), .init(), filename: filename, session)
+            }
+        } catch {
+            text = session.handle(error)
+            Haptic.error()
+        }
+    }
+
+    func keep(_ file: OpenedFile, _ rows: [ImportRow], _ answers: BankFile.Answers, filename: String, _ session: SessionStore) async {
+        working = true
+        defer { working = false }
+        let account: ImportAccount = switch file.kind {
+        case .known(let kind): ImportAccount(kind)
+        case .bank: ImportAccount(bank: answers.account, rows: rows, card: answers.plainIsSpent == true)
+        }
+        guard !rows.isEmpty else {
+            text = "No purchases found in this \(account.displayName) file."
+            Haptic.error()
+            return
+        }
+        do {
+            let r = try await APIClient.shared.importExport(account, rows, filename: filename)
+            text = "\(account.displayName): \(r.inserted) new" + (r.skipped > 0 ? ", \(r.skipped) already in CentMemo." : ".")
+            session.didChangeData()
+            Haptic.success()
+        } catch {
+            text = session.handle(error)
+            Haptic.error()
+        }
+    }
 }
 
+extension View {
+    /// Asks what a bank's file leaves out. It stands on the screen, not on the button: a row a
+    /// list rebuilds would take the open questions with it.
+    func asksAboutImports(from place: ImportPlace) -> some View { modifier(ImportQuestions(place: place)) }
+}
+
+private struct ImportQuestions: ViewModifier {
+    let place: ImportPlace
+    @Environment(SessionStore.self) private var session
+    private var status = ImportStatus.shared
+
+    init(place: ImportPlace) { self.place = place }
+
+    func body(content: Content) -> some View {
+        let mine = status.checking?.place == place ? status.checking : nil
+        content.sheet(item: Binding(get: { mine }, set: { if $0 == nil { status.checking = nil } })) { p in
+            ImportCheckView(p) { answers, rows in Task { await status.keep(p.file, rows, answers, filename: p.filename, session) } }
+        }
+    }
+}
+
+/// Picks a CSV export with the system file importer and imports it through the same idempotent path as the web (Decision 057).
 struct ImportButton: View {
+    let place: ImportPlace
     @Environment(SessionStore.self) private var session
     @State private var picking = false
-    /// The latest import's result outlives this view: Settings rebuilds its rows
-    /// while an import runs, and the answer must still appear when it arrives.
     private var status = ImportStatus.shared
-    private var result: String? {
-        get { status.text }
-        nonmutating set { status.text = newValue }
-    }
-    @State private var working = false
+
+    init(from place: ImportPlace) { self.place = place }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
-            Button(working ? "Importing…" : "Import a CSV") { picking = true }.disabled(working)
-            if let result { Text(result).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).accessibilityIdentifier("import-result") }
+            Button(status.working ? "Importing…" : "Import a CSV") { picking = true }.disabled(status.working)
+            if let result = status.text { Text(result).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).accessibilityIdentifier("import-result") }
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .plainText]) { picked in
-            Task { await importFile(picked) }
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText]) { picked in
+            Task { await status.open(picked, from: place, session) }
         }
         #if DEBUG
         // DEBUG door APP_IMPORT_SAMPLE=1: the same import, fed a three-row Apple Card
@@ -454,7 +626,7 @@ struct ImportButton: View {
                         try? await Task.sleep(for: .seconds(0.5))
                     }
                     guard session.isSignedIn, session.email?.lowercased() == who else { return }
-                    await importText(door == "venmo" ? Self.venmoSample : Self.sample, filename: "sample.csv")
+                    await status.read(door == "venmo" ? Self.venmoSample : door == "bank" ? Self.bankSample : Self.sample, filename: "sample.csv", from: place, session)
                 }
             }
         }
@@ -476,6 +648,17 @@ struct ImportButton: View {
     ,,,,,,,,,,,,,,,,,,,,,"In case of errors or questions about your
     electronic transfers, contact us."
     """#
+    /// A bank's file with dates that read both ways, and no currency.
+    static let bankSample = """
+    Date,Amount,Description
+    03/11/2026,-18.50,SURF SHOP
+    04/11/2026,-6.00,FERRY
+    05/11/2026,-23.75,CORNER BAKERY
+    07/11/2026,-54.20,FARMERS MARKET
+    08/11/2026,-12.00,CITY MUSEUM
+    10/11/2026,-36.40,GARDEN SUPPLY
+    12/11/2026,-8.25,HARBOR COFFEE
+    """
     static let sample = """
     Transaction Date,Clearing Date,Description,Merchant,Category,Type,Amount (USD),Purchased By
     11/18/2026,11/19/2026,"BLUE PAN PIZZA 3930 W 38TH AVE DENVER 80212 CO USA",Blue Pan Pizza,Restaurants,Purchase,64.37,Sample Person
@@ -483,40 +666,7 @@ struct ImportButton: View {
     11/14/2026,,"APPLE.COM/BILL ONE APPLE PARK WAY 866-712-7753 95014 CA USA",Apple Services,Other,Purchase,9.99,Sample Person
     """
     #endif
-
-    private func importFile(_ picked: Result<URL, Error>) async {
-        do {
-            let url = try picked.get()
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            await importText(try String(contentsOf: url, encoding: .utf8), filename: url.lastPathComponent)
-        } catch {
-            result = session.handle(error)
-            Haptic.error()
-        }
-    }
-
-    private func importText(_ text: String, filename: String) async {
-        working = true
-        defer { working = false }
-        do {
-            let (kind, rows) = try Money.parseAnyExport(text)
-            guard !rows.isEmpty else {
-                result = "No purchases found in this \(kind.displayName) file."
-                Haptic.error()
-                return
-            }
-            let r = try await APIClient.shared.importExport(kind, rows, filename: filename)
-            result = "\(kind.displayName): \(r.inserted) new" + (r.skipped > 0 ? ", \(r.skipped) already in CentMemo." : ".")
-            session.didChangeData()
-            Haptic.success()
-        } catch {
-            result = session.handle(error)
-            Haptic.error()
-        }
-    }
 }
-
 
 /// Connect Apple Wallet: asks FinanceKit for access, then syncs changes since
 /// the saved history token (Decision 057). DEBUG builds can use the sample
@@ -533,7 +683,8 @@ struct WalletSyncButton: View {
     private var tokenKey: String { FinanceSources.tokenKey(session.email) }
     /// What a sync did: some of these events may be ones the bank changed.
     static func said(_ n: Int, _ accounts: Int) -> String {
-        n == 0 ? "Nothing new in Apple Wallet."
+        accounts == 0 ? "No Apple Card, Apple Cash, or Savings account in Apple Wallet is shared with CentMemo."
+            : n == 0 ? "Nothing new in Apple Wallet."
             : "\(n.formatted()) new or changed event\(n == 1 ? "" : "s") from \(accounts) account\(accounts == 1 ? "" : "s")."
     }
     /// A saved history token means Wallet is connected and the tap brings what is new.

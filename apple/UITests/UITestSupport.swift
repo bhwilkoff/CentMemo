@@ -25,7 +25,7 @@ import XCTest
         let app = XCUIApplication()
         let runner = ProcessInfo.processInfo.environment
         var base = ["APP_MUTE": "1", "APP_SKIP_ONBOARD": "1"]
-        for key in ["APP_TEST_EMAIL", "APP_TEST_PASSWORD"] { base[key] = runner[key] }
+        for key in ["APP_TEST_EMAIL", "APP_TEST_PASSWORD", "APP_SERVER", "APP_SERVER_KEY"] { base[key] = runner[key] }
         app.launchEnvironment = base.merging(env) { $1 }
         app.launch()
         return app
@@ -57,6 +57,12 @@ import XCTest
         if bar.waitForExistence(timeout: 5) { bar.tap(); return }
         app.buttons[name].firstMatch.tap()
     }
+}
+
+/// The server the tests ask directly: the deployed project, or the stand-in the app was given.
+enum TestServer {
+    static let base = ProcessInfo.processInfo.environment["APP_SERVER"] ?? "https://qucsmmazfalbyduxlavl.supabase.co"
+    static let key = ProcessInfo.processInfo.environment["APP_SERVER_KEY"] ?? "sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT"
 }
 
 /// Synthetic purchases the tests open (tools/seed_demo.mjs).
