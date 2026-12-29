@@ -29,9 +29,11 @@
   glass tiers; iPad Pro glass tier only.
 - **Look**: paper, ink, sanguine pencil; the person's color as marks only
   (`docs/DESIGN.md`, Decision 060).
-- **App Store 1.0**: being submitted 2026-12-28 with Wallet reading offered, free, every
-  country but mainland China, released by Ben. Apple won't rule on Addendum 3.2 before
-  a submission (case 103023652799, 2026-12-28). Audit and open gaps: `docs/store/FINANCEKIT-COMPLIANCE.md`.
+- **App Store 1.0**: build 50 (1.0.49) submitted 2026-12-29 12:21 UTC with Wallet reading
+  offered; Waiting for Review; free, every country but mainland China; Ben releases it by hand.
+  App Review is asked about Addendum 3.2 (case 103023652799). To turn Wallet reading off for
+  everyone: the one line at the top of `20261228010000_claude_wallet_choice.sql`. Screenshots:
+  `branding/store-screenshots/` (6.9, 5.8, iPad 13). Open gaps: `docs/store/FINANCEKIT-COMPLIANCE.md`.
 - **Blocked on Ben**:
   - The Claude Duet test, once live and once in a scheduled task (Ben added the connector 2026-11-22; no later note says either ask was made).
   - iPad UI Automation (Settings > Developer): Verified: 2026-12-17, the last attempt on 2026-11-26 still needed the iPad's passcode ("Not seen: a real Apple Pencil (iPad needs its passcode for XCTest)") and nothing later says it was done.
