@@ -10,10 +10,13 @@ final class SkipUITests: DeviceTestCase {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers' AND identifier != 'every-visit'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10), "King Soopers waits in Unexamined")
         reveal(row)
-        let skip = app.buttons["Skip"]
+        // Not the bar's own Skip, which on an iPad is for the purchase open beside the list.
+        let skip = app.buttons.matching(NSPredicate(format: "label == 'Skip' AND identifier != 'skip-event'")).firstMatch
         XCTAssertTrue(skip.waitForExistence(timeout: 5), "the swipe offers Skip")
         skip.tap()
-        XCTAssertTrue(waitGone(row), "King Soopers left Unexamined")
+        let gone = waitGone(row)
+        let left = app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers'")).allElementsBoundByIndex.map { "\($0.identifier) \($0.label.prefix(60)) \($0.frame)" }.joined(separator: " | ")
+        XCTAssertTrue(gone, "King Soopers left Unexamined. Still here: \(left)")
         shot(app, "skipped-unexamined")
 
         openTab(app, "Narrative")
@@ -32,7 +35,7 @@ final class SkipUITests: DeviceTestCase {
         for _ in 0..<6 where !(skipped.isHittable && skipped.frame.maxY < clearY) { list.swipeUp(velocity: .slow); usleep(400_000) }
         reveal(skipped)
         shot(app, "narrative-after-reveal")
-        let back = app.buttons["Bring back"]
+        let back = app.buttons.matching(NSPredicate(format: "label == 'Bring back' AND identifier != 'skip-event'")).firstMatch
         XCTAssertTrue(back.waitForExistence(timeout: 5), "a skipped event swipes back")
         back.tap()
         shot(app, "brought-back")

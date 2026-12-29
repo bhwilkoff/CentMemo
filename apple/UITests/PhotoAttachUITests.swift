@@ -45,7 +45,8 @@ final class PhotoAttachUITests: DeviceTestCase {
         }
         shot(app, "picker-open")
         let seen = app.images.allElementsBoundByIndex.prefix(10).map { "\($0.identifier) \($0.label) \($0.frame) \($0.isHittable)" }.joined(separator: " | ")
-        photo.tap()
+        // An iPad's picker says its photos can't be pressed (iOS 26.5), and pressing one there works.
+        if photo.isHittable { photo.tap() } else { photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
 
         // W8: the photo stands in the memo in its style (Plate first).
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'memo-photo-'")).firstMatch

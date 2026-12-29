@@ -59,12 +59,20 @@ final class SettingUITests: DeviceTestCase {
         shot(app, "entry-place")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(saved.waitForExistence(timeout: 10))
-        // Under the map, on the place's name: a long press over the map is the map's on an iPad.
-        saved.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.92)).press(forDuration: 1.2)
-        let again = app.buttons["Choose a different place"].firstMatch
-        XCTAssertTrue(again.waitForExistence(timeout: 5))
-        again.tap()
-        XCTAssertTrue(guess.waitForExistence(timeout: 30), "forgotten: the guess returns")
+        // The same choice stands in the bar and in the place's own menu. With the menu open, a press
+        // on the bar's only closes the menu, so where the bar shows it, the bar's is pressed.
+        let inBar = app.navigationBars.buttons["Choose a different place"].firstMatch
+        if inBar.exists, inBar.isHittable {
+            inBar.tap()
+        } else {
+            // Under the map, on the place's name: a long press over the map is the map's on an iPad.
+            saved.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.92)).press(forDuration: 1.2)
+            let again = app.buttons["Choose a different place"].firstMatch
+            XCTAssertTrue(again.waitForExistence(timeout: 5))
+            again.tap()
+        }
+        let back = guess.waitForExistence(timeout: 30)
+        XCTAssertTrue(back, "forgotten: the guess returns. On screen: \(app.staticTexts.allElementsBoundByIndex.prefix(25).map(\.label).joined(separator: " / "))")
     }
 
     /// D15b: a Setting whose statement names no place ("MONTHLY INSTALLMENTS"
