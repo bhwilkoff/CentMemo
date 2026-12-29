@@ -25,7 +25,7 @@ jobs:
           OUT=branding/store-screenshots/ipad-13; rm -rf $OUT; mkdir -p $OUT docs/seen/1.0.49/iPad; i=0
           for s in screen-unexamined screen-purchase screen-story screen-narrative screen-share import-check claude-wallet-on; do
             i=$((i + 1)); from=build/new; [ $s = screen-narrative ] && from=build/old
-            f=$(find $from -path '*/all/*' -name "$s.png" | head -1); echo "$s: $f"; [ -n "$f" ]
+            f=$(find $from -path '*/all/*' -name "$s.png" | head -1); echo "$s: $f"; [ -n "$f" ] || continue
             convert "$f" -background white -alpha remove -alpha off -strip "$OUT/0$i-${s#screen-}.png"
           done
           find build/new build/old \( -name '*empty*.png' -o -name '*choose*.png' -o -name '*wallet*.png' \) | while read -r f; do convert "$f" -resize 900x -quality 80 "docs/seen/1.0.49/iPad/late-$(basename "${f%.png}").jpg"; done
