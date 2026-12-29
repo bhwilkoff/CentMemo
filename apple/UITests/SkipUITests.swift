@@ -6,8 +6,10 @@ final class SkipUITests: DeviceTestCase {
     func testSwipeSkipThenBringBack() {
         let app = launch(["APP_START_TAB": "unexamined"])
         XCTAssertTrue(text(app, matching: "A big one still waiting|First time here|A busy day|A year ago you wrote").waitForExistence(timeout: 30))
-        // Beside the list, an iPad may still show the purchase it had open: that heading is not the row.
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers' AND identifier != 'every-visit'")).firstMatch
+        // The one of Nov 17: an iPad is tall enough to show October's King Soopers below it. And beside
+        // the list it may still show the purchase it had open: that heading is not the row.
+        let king = NSPredicate(format: "label CONTAINS 'King Soopers' AND label CONTAINS 'Nov 17' AND identifier != 'every-visit'")
+        let row = app.buttons.matching(king).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10), "King Soopers waits in Unexamined")
         reveal(row)
         // Not the bar's own Skip, which on an iPad is for the purchase open beside the list.
@@ -22,7 +24,7 @@ final class SkipUITests: DeviceTestCase {
         openTab(app, "Narrative")
         let group = app.buttons.matching(NSPredicate(format: "label CONTAINS 'skipped'")).firstMatch
         // The group closes the month, below the rows: scroll to it.
-        XCTAssertTrue(text(app, matching: "Spent|Paid or credited").waitForExistence(timeout: 15))
+        XCTAssertTrue(text(app, matching: "Spent|Paid or credited").waitForExistence(timeout: 30))
         let list = app.collectionViews.firstMatch
         // Clear of the floating glass tab bar too: a tap at the bottom edge lands on
         // the bar (it once opened Story instead of the group).
@@ -30,7 +32,7 @@ final class SkipUITests: DeviceTestCase {
         for _ in 0..<14 where !(group.exists && group.isHittable && group.frame.maxY < clearY) { list.swipeUp(velocity: .slow); usleep(400_000) }
         XCTAssertTrue(group.exists, "the Narrative gathers it under \"skipped\"")
         group.tap()
-        let skipped = app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers'")).firstMatch
+        let skipped = app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers' AND identifier != 'every-visit'")).firstMatch
         XCTAssertTrue(skipped.waitForExistence(timeout: 5))
         for _ in 0..<6 where !(skipped.isHittable && skipped.frame.maxY < clearY) { list.swipeUp(velocity: .slow); usleep(400_000) }
         reveal(skipped)
@@ -41,7 +43,7 @@ final class SkipUITests: DeviceTestCase {
         shot(app, "brought-back")
 
         openTab(app, "Unexamined")
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers'")).firstMatch.waitForExistence(timeout: 15),
+        XCTAssertTrue(app.buttons.matching(king).firstMatch.waitForExistence(timeout: 15),
                       "King Soopers is back in Unexamined (fixture left as found)")
     }
 

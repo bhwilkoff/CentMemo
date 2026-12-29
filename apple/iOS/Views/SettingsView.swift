@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var walletAccounts: [WalletAccount] = []
     @State private var unshared: Set<String> = []
     @State private var claudeWallet = APIClient.ClaudeWallet()
+    @State private var claudeChoices = 0
     @State private var walletRemoval: WalletRemoval?
     private let finance = FinanceSources.current
     @FocusState private var naming: String?
@@ -290,13 +291,17 @@ struct SettingsView: View {
         } catch { failed(.themes, error) }
     }
     private func loadWallet() async {
-        claudeWallet = (try? await APIClient.shared.claudeWallet()) ?? claudeWallet
+        let asked = claudeChoices
+        // The switch pressed while this was on its way is the newer answer.
+        if let found = try? await APIClient.shared.claudeWallet(), claudeChoices == asked { claudeWallet = found }
         cardImported = (try? await APIClient.shared.hasImportedAppleCard()) ?? cardImported
         guard let held = try? await APIClient.shared.walletAccounts() else { return }
         unshared = held.isEmpty ? [] : await finance.unshared(since: Shared.financeToken(FinanceSources.tokenKey(session.email)))
         walletAccounts = held
     }
     private func letClaude(_ on: Bool) async {
+        claudeChoices += 1
+        defer { claudeChoices += 1 }
         let before = claudeWallet.allowed
         claudeWallet.allowed = on
         do { try await APIClient.shared.setClaudeWallet(on); if errorAt == .claude { error = nil } }
