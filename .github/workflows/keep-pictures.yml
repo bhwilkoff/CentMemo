@@ -17,15 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
-        with:
-          run-id: 52490695197
-          github-token: ${{ github.token }}
-          name: taps-1
-          path: build/seen
+        with: {run-id: 52471404877, github-token: '${{ github.token }}', name: iPad-4, path: build/new}
+      - uses: actions/download-artifact@v4
+        with: {run-id: 52477080027, github-token: '${{ github.token }}', pattern: iPad-*, merge-multiple: true, path: build/old}
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null
-          f=$(find build/seen -name claude-wallet-on.png | head -1); [ -n "$f" ]
-          convert "$f" -background white -alpha remove -alpha off -strip branding/store-screenshots/iphone-6.9/07-claude-wallet-on.png
+          OUT=branding/store-screenshots/ipad-13; rm -rf $OUT; mkdir -p $OUT docs/seen/1.0.49/iPad; i=0
+          for s in screen-unexamined screen-purchase screen-story screen-narrative screen-share import-check claude-wallet-on; do
+            i=$((i + 1)); from=build/new; [ $s = screen-narrative ] && from=build/old
+            f=$(find $from -path '*/all/*' -name "$s.png" | head -1); echo "$s: $f"; [ -n "$f" ]
+            convert "$f" -background white -alpha remove -alpha off -strip "$OUT/0$i-${s#screen-}.png"
+          done
+          find build/new build/old \( -name '*empty*.png' -o -name '*choose*.png' -o -name '*wallet*.png' \) | while read -r f; do convert "$f" -resize 900x -quality 80 "docs/seen/1.0.49/iPad/late-$(basename "${f%.png}").jpg"; done
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add branding; git commit -qm "The store's last iPhone picture, with made-up data"
+          git add branding docs/seen; git commit -qm "The store's iPad pictures, with made-up data"
           git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"
