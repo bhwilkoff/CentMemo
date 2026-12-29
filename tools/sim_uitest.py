@@ -51,6 +51,22 @@ def build(log):
         sh("codesign", "--force", "--sign", "-", *(["--entitlements", str(f)] if ent.strip() else []), str(app))
 
 
+def boiled(sample):
+    """A sample is a tree a thousand levels deep, cut off long before its names. This is its main
+    thread as one list: each function, and the most samples any one call of it held."""
+    held = {}
+    for ln in sample.split("Call graph:")[-1].split("Total number in stack")[0].splitlines()[1:]:
+        m = re.match(r"[\s+!:|]*(\d+) (.+?)  \(in ([^)]+)\)", ln)
+        if m:
+            name = f"{m[2]} ({m[3]})"
+            held[name] = max(held.get(name, 0), int(m[1]))
+        elif "Thread_" in ln and held:
+            break
+    ours = [n for n in held if "CentMemo" in n or re.search(r"Lazy|Stack|Layout|Flow|Fits|Geometry|List|Scroll|Dynamic|Text", n)]
+    top = sorted(ours, key=held.get, reverse=True)[:60]
+    return [f"{held[n]} {n[:200]}" for n in top]
+
+
 def watch(stop, out, began):
     """A page that keeps the app's main thread busy makes a tap test time out and says nothing
     of why (2026-12-29: Settings, and Share on an iPad). Busy twice running, 20 seconds apart,
@@ -68,8 +84,7 @@ def watch(stop, out, began):
             f = out / f"busy-{shown}.txt"
             subprocess.run(["sample", pid[0], "2", "-file", str(f)], capture_output=True)
             text = f.read_text(errors="replace") if f.exists() else ""
-            lines = [ln for ln in text.split("Call graph:")[-1].split("Total number in stack")[0].splitlines() if stuck or "Thread_" in ln or "(in CentMemo" in ln or "AttributeGraph" in ln or "UICore" in ln]
-            print(f"BUSY {datetime.datetime.now():%H:%M:%S} {cpu:.0f}% " + "\n".join("BUSY   " + ln[:230] for ln in lines[:45]), flush=True)
+            print(f"BUSY {datetime.datetime.now():%H:%M:%S} {cpu:.0f}% " + "\n".join("BUSY   " + ln for ln in boiled(text)), flush=True)
         before = pid if busy else None
 
 
@@ -81,6 +96,7 @@ def main():
     ap.add_argument("--part", help="2/3 = the second of three shares of the test classes, the largest dealt out first")
     ap.add_argument("--again", help="run only the tests this file names (an earlier run's failed.txt)")
     ap.add_argument("--look", choices=["light", "dark", "big"], default="light")
+    ap.add_argument("--times", default="1", help="run each test this often, for one that hangs now and then")
     ap.add_argument("--no-build", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -124,6 +140,7 @@ def main():
     run = next((DERIVED / "Build/Products").glob("*.xctestrun"))
     cmd = ["xcodebuild", "test-without-building", "-xctestrun", str(run), "-destination", f"id={udid}", "-resultBundlePath", str(bundle), "-parallel-testing-enabled", "NO",
            "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "600", "-maximum-test-execution-time-allowance", "900"]
+    cmd += ["-test-iterations", a.times] if a.times != "1" else []
     cmd += [f"-only-testing:CentMemoUITests/{t}" for t in a.only] + [f"-skip-testing:CentMemoUITests/{t}" for t in a.skip]
     # Each result as it comes: a run that is stopped has still said how far it got.
     stop, began = threading.Event(), [time.monotonic()]
@@ -152,7 +169,7 @@ def main():
         words = list(dict.fromkeys(re.findall(r"label: '([^']{1,80})'", f.read_text(errors="replace"))))
         print(f"SEEN {f.name}: " + " / ".join(words)[:1800])
     bad = [n for n, res in tests if res == "Failed"]
-    (out / "failed.txt").write_text("\n".join(dict.fromkeys("/".join(m) for m in re.findall(r"^Test Case '-\[CentMemoUITests\.(\w+) (\w+)\]' failed", log, re.M))))
+    (out / "failed.txt").write_text("\n".join(dict.fromkeys("/".join(m) for m in re.findall(r"^Test Case '-\[CentMemoUITests\.(\w+) (\w+)\]' (?:failed|exceeded)", log, re.M))))
     subprocess.run(["xcrun", "simctl", "delete", udid], capture_output=True)
     print(f"[sim] {len(tests)} tests, {len(bad)} failed, {sum(res == 'Skipped' for _, res in tests)} skipped")
     if not tests:

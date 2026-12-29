@@ -266,7 +266,9 @@ struct StoryReading: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Spacing.s8) {
+            // Not lazy: on an iPad with iOS 26.5 the lazy one measured itself without end and the
+            // app froze (2026-12-29). A page of memos is short enough to lay out whole.
+            VStack(alignment: .leading, spacing: Spacing.s8) {
                 VStack(alignment: .leading, spacing: Spacing.s1) {
                     if let name = model.themeName {
                         Capsule().fill(ThemeHue.color(name)).frame(width: 40, height: 4)
