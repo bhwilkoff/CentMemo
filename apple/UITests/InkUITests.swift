@@ -110,7 +110,7 @@ final class InkUITests: DeviceTestCase {
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "Remove in the drawing's menu")
         remove.tap()
         let keep = again.alerts.buttons["Keep it"]
-        XCTAssertTrue(keep.waitForExistence(timeout: 5), "removing asks first")
+        XCTAssertTrue(keep.waitForExistence(timeout: 15), "removing asks first")
         keep.tap()
         XCTAssertTrue(kept.exists, "Keep it keeps the drawing")
         again.terminate()

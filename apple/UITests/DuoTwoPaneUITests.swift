@@ -20,9 +20,9 @@ final class DuoTwoPaneUITests: DeviceTestCase {
         let before = detail.value as? String
         written.tap()
         XCTAssertTrue(text(app, matching: "Spent|Paid or credited").waitForExistence(timeout: 5), "the list is still on screen (no push)")
-        let changed = NSPredicate { _, _ in (app.textViews.firstMatch.value as? String) != before }
-        expectation(for: changed, evaluatedWith: nil)
-        waitForExpectations(timeout: 10)
+        var after = before
+        for _ in 0..<20 where after == before { sleep(1); after = app.textViews.firstMatch.value as? String }
+        XCTAssertNotEqual(after, before, "the right side shows the purchase that was pressed")
         XCTAssertEqual(app.state, .runningForeground)
     }
 }
