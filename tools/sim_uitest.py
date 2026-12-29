@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -50,21 +51,24 @@ def build(log):
         sh("codesign", "--force", "--sign", "-", *(["--entitlements", str(f)] if ent.strip() else []), str(app))
 
 
-def watch(stop, out):
+def watch(stop, out, began):
     """A page that keeps the app's main thread busy makes a tap test time out and says nothing
     of why (2026-12-29: Settings, and Share on an iPad). Busy twice running, 20 seconds apart,
-    is written down with what it was doing."""
-    before, shown = None, 0
+    is written down with what it was doing.
+    A test 4 minutes in is written down too, busy or not: a page can also hang while it waits."""
+    before, shown, told = None, 0, None
     while not stop.wait(20):
         pid = subprocess.run(["pgrep", "-x", "CentMemo"], capture_output=True, text=True).stdout.split()[-1:]
         cpu = float(subprocess.run(["ps", "-o", "%cpu=", "-p", pid[0]], capture_output=True, text=True).stdout.strip() or 0) if pid else 0
         busy = bool(pid) and cpu > 70
-        if busy and before == pid and shown < 6:
+        stuck = bool(pid) and began[0] != told and time.monotonic() - began[0] > 240
+        if (stuck or busy and before == pid) and shown < 8:
+            told = began[0] if stuck else told
             shown += 1
             f = out / f"busy-{shown}.txt"
             subprocess.run(["sample", pid[0], "2", "-file", str(f)], capture_output=True)
             text = f.read_text(errors="replace") if f.exists() else ""
-            lines = [ln for ln in text.split("Call graph:")[-1].split("Total number in stack")[0].splitlines() if "Thread_" in ln or "(in CentMemo" in ln or "AttributeGraph" in ln or "UICore" in ln]
+            lines = [ln for ln in text.split("Call graph:")[-1].split("Total number in stack")[0].splitlines() if stuck or "Thread_" in ln or "(in CentMemo" in ln or "AttributeGraph" in ln or "UICore" in ln]
             print(f"BUSY {datetime.datetime.now():%H:%M:%S} {cpu:.0f}% " + "\n".join("BUSY   " + ln[:230] for ln in lines[:45]), flush=True)
         before = pid if busy else None
 
@@ -122,11 +126,13 @@ def main():
            "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "600", "-maximum-test-execution-time-allowance", "600"]
     cmd += [f"-only-testing:CentMemoUITests/{t}" for t in a.only] + [f"-skip-testing:CentMemoUITests/{t}" for t in a.skip]
     # Each result as it comes: a run that is stopped has still said how far it got.
-    stop = threading.Event()
-    threading.Thread(target=watch, args=(stop, out), daemon=True).start()
+    stop, began = threading.Event(), [time.monotonic()]
+    threading.Thread(target=watch, args=(stop, out, began), daemon=True).start()
     with (out / "test.log").open("w") as fh, subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, cwd=REPO) as p:
         for ln in p.stdout:
             fh.write(ln)
+            if ln.startswith("Test Case ") and "started" in ln:
+                began[0] = time.monotonic()
             if ln.startswith("Test Case ") and "started" not in ln:
                 print(f"{datetime.datetime.now():%H:%M:%S} {ln.strip()}", flush=True)
     stop.set()
