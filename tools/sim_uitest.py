@@ -116,7 +116,7 @@ def main():
         print(f"{result.upper():8} {name}")
     for ln in log.splitlines():
         if ln.startswith(("A11Y ", "PICKER ")) or ": error: -[" in ln:
-            print(ln[-420:])
+            print(ln[-1600:])
     bad = [n for n, res in tests if res == "Failed"]
     (out / "failed.txt").write_text("\n".join(dict.fromkeys("/".join(m) for m in re.findall(r"^Test Case '-\[CentMemoUITests\.(\w+) (\w+)\]' failed", log, re.M))))
     subprocess.run(["xcrun", "simctl", "delete", udid], capture_output=True)

@@ -28,21 +28,26 @@ final class PhotoAttachUITests: DeviceTestCase {
         let deny = springboard.buttons["Don’t Allow"].firstMatch
         if deny.waitForExistence(timeout: 8) { deny.tap() }
 
-        // The picker is a remote view; its photos surface as images in the app's tree.
-        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label CONTAINS[c] 'photo,'")).firstMatch
+        // The picker is a remote view; its photos surface as images in the app's tree, each
+        // labeled with its date ("Photo, August 8, 2012, 2:55 PM"). A bare "photo" is an icon.
+        let photo = app.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info' OR label MATCHES[c] '.*photo, .*[0-9].*'")).firstMatch
         guard photo.waitForExistence(timeout: 15) else {
             shot(app, "picker-no-photo")
             XCTFail("no photo found in the picker (library empty, or picker not inspectable)")
             return
         }
         shot(app, "picker-open")
-        print("PICKER " + app.images.allElementsBoundByIndex.prefix(12).map { "\($0.label) \($0.frame) \($0.isHittable)" }.joined(separator: " | "))
+        let seen = app.images.allElementsBoundByIndex.prefix(10).map { "\($0.identifier) \($0.label) \($0.frame) \($0.isHittable)" }.joined(separator: " | ")
         photo.tap()
 
         // W8: the photo stands in the memo in its style (Plate first).
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'memo-photo-'")).firstMatch
-        if !tile.waitForExistence(timeout: 20) { shot(app, "photo-missing") }
-        XCTAssertTrue(tile.exists, "the photo stands in the memo")
+        guard tile.waitForExistence(timeout: 20) else {
+            shot(app, "photo-missing")
+            let words = app.staticTexts.allElementsBoundByIndex.prefix(25).map(\.label).joined(separator: " / ")
+            XCTFail("the photo stands in the memo. In the picker: \(seen). On screen: \(words)")
+            return
+        }
         shot(app, "photo-attached")
 
         // Item 10: the menu offers a copy in CentMemo. With Photos access declined
