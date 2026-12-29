@@ -21,12 +21,17 @@ final class PhotoAttachUITests: DeviceTestCase {
         let form = app.collectionViews.firstMatch
         for _ in 0..<6 where !add.exists { form.swipeUp(velocity: .slow); sleep(1) }
         XCTAssertTrue(add.waitForExistence(timeout: 5), "Add a photo")
+        sleep(1)  // A tap on a list still gliding only stops it.
         shot(app, "photos-section")
         add.tap()
         // Access is asked only now, at the moment of intent. Declined on purpose.
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let deny = springboard.buttons["Don’t Allow"].firstMatch
-        if deny.waitForExistence(timeout: 8) { deny.tap() }
+        if deny.waitForExistence(timeout: 8) { deny.tap() } else if add.isHittable {
+            print("PHOTO: neither the question nor the picker came in 8 seconds, so Add a photo is pressed again")
+            add.tap()
+            if deny.waitForExistence(timeout: 8) { deny.tap() }
+        }
 
         // The picker is a remote view; its photos surface as images in the app's tree, each
         // labeled with its date ("Photo, August 8, 2012, 2:55 PM"). A bare "photo" is an icon.
