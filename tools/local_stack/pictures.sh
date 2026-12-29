@@ -11,7 +11,7 @@ V=$(sed -n 's/^MARKETING_VERSION = //p' AppVersion.xcconfig)
 OUT="docs/seen/$V/$NAME"
 command -v convert >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null; }
 rm -rf "$OUT"; mkdir -p "$OUT"
-n=0
+n=0 PATHS=("$OUT")
 while IFS= read -r f; do
   rel=${f#"$FROM"/}; to="$OUT/$(echo "${rel%.png}" | sed 's#/shots/#-#; s#[/ ]#-#g').jpg"
   convert "$f" -resize '900x1400>' -strip -quality 80 "$to"; n=$((n + 1))
@@ -26,11 +26,18 @@ if [ -n "$STORE" ] && find "$FROM" \( -path "*/all/shots/*" -o -path "*/again/sh
     [ -n "$f" ] || { echo "no $s for the store"; continue; }
     convert "$f" -background white -alpha remove -alpha off -strip "branding/store-screenshots/$STORE/0$i-${s#screen-}.png"
   done
-  identify "branding/store-screenshots/$STORE"/*.png; git add "branding/store-screenshots/$STORE"
+  identify "branding/store-screenshots/$STORE"/*.png; PATHS+=("branding/store-screenshots/$STORE")
 fi
 git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-git add "$OUT"
-git diff --cached --quiet && { echo "the same as before"; exit 0; }
-git commit -q -m "Pictures of $V: $NAME, with made-up data"
-for _ in 1 2 3 4; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+# On the branch's newest commit, whole folder for whole folder: another run may have saved its own
+# pictures since this one began, and a rebase over those stops on a conflict.
+KEEP=$(mktemp -d)
+tar -cf "$KEEP/pictures.tar" "${PATHS[@]}"
+for _ in 1 2 3 4; do
+  git fetch -q origin "$GITHUB_REF_NAME"; git checkout -q -f --detach FETCH_HEAD
+  rm -rf "${PATHS[@]}"; tar -xf "$KEEP/pictures.tar"; git add -A "${PATHS[@]}"
+  git diff --cached --quiet && { echo "the same as before"; exit 0; }
+  git commit -q -m "Pictures of $V: $NAME, with made-up data"
+  git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5
+done
 exit 1

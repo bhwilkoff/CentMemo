@@ -14,7 +14,11 @@ final class ScreensUITests: DeviceTestCase {
         // A load the page dropped for a newer one once showed as this (2026-12-28).
         XCTAssertFalse(app.staticTexts["Canceled."].exists, "\(name): no message about the app's own work")
         var found: [String] = []
-        func audit() throws { found = []; try app.performAccessibilityAudit { issue in
+        // The audit's text-size half never returns on an iPad now and then: it lays out the system's own
+        // floating tab bar without end (samples of 2026-12-29, iOS 26.5; none of our code is in the loop).
+        // The iPhone keeps that half, and the largest-text pictures show the same screens on an iPad.
+        let kinds: XCUIAccessibilityAuditType = UIDevice.current.userInterfaceIdiom == .pad ? .all.subtracting([.dynamicType, .textClipped]) : .all
+        func audit() throws { found = []; try app.performAccessibilityAudit(for: kinds) { issue in
             found.append("\(issue.compactDescription) | \(issue.element?.elementType.rawValue ?? 0) | \(issue.element?.label.prefix(60) ?? "-") | \(issue.element?.identifier ?? "")")
             return true
         } }

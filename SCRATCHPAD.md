@@ -77,9 +77,14 @@
   174 countries (not mainland China). The tap tests now run on GitHub's Macs against a private
   server (`docs/TESTING.md`). They found and we fixed: the share sheet said Link over a picture;
   a color or the Claude switch pressed while Settings loads was undone; the CSV check closed itself.
-- **Left:** the Story froze once on an iPad (iOS 26.5) during Apple's accessibility audit and never
-  again in 16 tries; cause unknown. Only a real device can show: Wallet data, Sign in with Apple,
-  account deletion, Photos and Files pickers, the iPhone Duo.
+- **Found in the tests:** the iPad freeze is Apple's. The text-size half of the accessibility
+  audit lays out iPadOS's floating tab bar without end (samples on iOS 26.5; none of our code is in
+  the loop), so the iPad runs the audit without that half; the iPhone keeps it, and the
+  largest-text pictures cover the iPad. Deleting an account is now pressed in a test, with a
+  throwaway person on the stand-in server.
+- **Left:** only a real device can show Wallet data, Sign in with Apple, a real account's deletion
+  ending its Apple link, Photos and Files pickers, and the iPhone Duo. A purchase in both Wallet
+  and an Apple Card file still shows twice; the app says so.
 
 The tick-by-tick log is `AUTONOMOUS_PROGRESS.md`; earlier sessions are in the
 git history and DECISIONS.md.

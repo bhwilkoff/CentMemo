@@ -45,11 +45,13 @@ final class WalletSyncUITests: DeviceTestCase {
         sleep(3)
         XCTAssertEqual(choice.value as? String, "1")
         // The store shows this frame, so the account's address below is moved off the iPhone's screen.
-        if text(app, matching: "Signed in as").exists {
+        let address = text(app, matching: "Signed in as|@centmemo\\.com")
+        for _ in 0..<6 where address.exists && address.frame.minY < app.frame.maxY {
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 95)), withVelocity: .slow, thenHoldForDuration: 0.4)
+            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 60)), withVelocity: .slow, thenHoldForDuration: 0.4)
             sleep(1)
         }
+        XCTAssertFalse(address.exists && address.frame.minY < app.frame.maxY, "the test account's address is off the screen")
         shot(app, "claude-wallet-on")
         app.terminate()
 

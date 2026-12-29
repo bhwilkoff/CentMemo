@@ -83,7 +83,8 @@ and functions, on Docker, with made-up people and a random password. `test.sh` t
 privacy, sharing, sign-out, the Claude connector, and the web states on it, so none of
 them touches the live project. On GitHub, `server-and-screens.yml` does that on every push
 to a `claude/` branch, and drives the iPhone and iPad app on GitHub's Macs
-(`tools/sim_uitest.py`) with an accessibility audit and a picture of each screen.
+(`tools/sim_uitest.py`) with an accessibility audit and a picture of each screen. On the iPad
+the audit leaves out its text-size half, which can loop without end in Apple's own code.
 
 Those app runs are simulators, which `docs/AGENT-RULES.md` allows only in cloud CI. They
 find crashes, clipped text, and missing labels. **They verify nothing on a device**: Wallet,

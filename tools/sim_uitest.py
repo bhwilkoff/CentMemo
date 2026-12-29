@@ -134,6 +134,7 @@ def main():
     env = dict(os.environ)
     given = {"APP_TEST_EMAIL": users["owner"]["email"], "APP_TEST_PASSWORD": users["owner"]["password"],
              "APP_TEST_STRANGER_EMAIL": users["stranger"]["email"], "APP_TEST_STRANGER_PASSWORD": users["stranger"]["password"],
+             "APP_TEST_LEAVER_EMAIL": users["leaver"]["email"], "APP_TEST_LEAVER_PASSWORD": users["leaver"]["password"],
              "APP_SERVER": os.environ["CENTMEMO_SERVER"], "APP_SERVER_KEY": os.environ["CENTMEMO_KEY"]}
     env.update({"TEST_RUNNER_" + k: v for k, v in given.items()})
     bundle = out / "result.xcresult"

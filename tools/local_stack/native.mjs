@@ -13,6 +13,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handleDelete } from '../../supabase/functions/delete-account/apple.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const WORK = path.join(ROOT, 'build/local-native');
@@ -41,8 +42,9 @@ const psql = (args) => run(BIN + 'psql', ['-h', '127.0.0.1', '-p', PG_PORT, '-U'
 psql(['-f', path.join(ROOT, 'tools/local_stack/shim.sql')]);
 for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).sort()) psql(['-1', '-f', path.join(ROOT, 'supabase/migrations', f)]);
 
+// The leaver is for deleting: the database takes only people who came through Apple, so its sign-in says so.
 const people = {};
-for (const [who, email] of [['owner', 'test-owner@centmemo.com'], ['stranger', 'test-stranger@centmemo.com'], ['reviewer', 'review@centmemo.com']]) {
+for (const [who, email] of [['owner', 'test-owner@centmemo.com'], ['stranger', 'test-stranger@centmemo.com'], ['reviewer', 'review@centmemo.com'], ['leaver', 'test-leaver@centmemo.com']]) {
   people[who] = { email, password: randomBytes(18).toString('base64url'), id: randomUUID() };
   psql(['-c', `insert into auth.users (id, email) values ('${people[who].id}', '${email}')`]);
 }
@@ -65,7 +67,7 @@ function open(who, session = randomUUID()) {
   const refresh_token = randomBytes(12).toString('base64url');
   sessions.set(refresh_token, { who, session });
   const user = { id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, app_metadata, user_metadata: {}, created_at: new Date(0).toISOString() };
-  return { access_token: seal({ sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, app_metadata, session_id: session, amr: [{ method: 'password', timestamp: now }], iat: now, exp: now + 3600 }),
+  return { access_token: seal({ sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, app_metadata, session_id: session, amr: [{ method: who === 'leaver' ? 'oauth' : 'password', timestamp: now }], iat: now, exp: now + 3600 }),
     token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, refresh_token, user };
 }
 
@@ -101,6 +103,15 @@ const server = createServer(async (req, res) => {
       const all = url.searchParams.get('scope') !== 'local';
       for (const [t, s] of sessions) if (all ? people[s.who].id === c.sub : s.session === c.session_id) sessions.delete(t);
       res.writeHead(204, cors); return res.end();
+    }
+    // The shipped function itself. A person whose row is gone can't sign in again.
+    if (p === '/functions/v1/delete-account') {
+      const r = await handleDelete(new Request('http://127.0.0.1:' + PORT + p, { method: req.method, headers: { authorization: req.headers.authorization || '' }, body }), {
+        env: { SUPABASE_URL: 'http://127.0.0.1:' + PORT, SUPABASE_ANON_KEY: KEY, SUPABASE_SERVICE_ROLE_KEY: seal({ role: 'service_role', sub: randomUUID() }) } });
+      const left = psql(['-At', '-c', 'select id from auth.users']).split('\n');
+      for (const k of Object.keys(people)) if (!left.includes(people[k].id)) delete people[k];
+      for (const [t, x] of sessions) if (!people[x.who]) sessions.delete(t);
+      return send(r.status, await r.json());
     }
     if (p.startsWith('/rest/v1/')) {
       const h = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !['host', 'connection', 'content-length', 'apikey', 'accept-encoding'].includes(k)));
@@ -165,7 +176,7 @@ const base = 'http://127.0.0.1:' + PORT, usersFile = path.join(WORK, 'test-users
 writeFileSync(usersFile, JSON.stringify(Object.fromEntries(Object.entries(people).map(([k, { email, password }]) => [k, { email, password }]))), { mode: 0o600 });
 for (let i = 0; ; i++) { const r = await fetch(`http://127.0.0.1:${REST_PORT}/`).catch(() => null); if (r?.ok) break; if (i > 150) throw new Error('postgrest did not answer'); await sleep(200); }
 const env = { CENTMEMO_SERVER: base, CENTMEMO_KEY: KEY, CENTMEMO_USERS: usersFile };
-for (const who of ['owner', 'reviewer']) {
+for (const who of ['owner', 'reviewer', 'leaver']) {
   await new Promise((done, fail) => spawn('node', [path.join(ROOT, 'tools/seed_demo.mjs'), who], { stdio: 'inherit', env: { ...process.env, ...env, ...(who === 'owner' ? { CENTMEMO_FIXED_IDS: '1' } : {}) } }).on('exit', (c) => c ? fail(new Error('seeding ' + who)) : done()));
 }
 // Last, so a waiting script knows the server is ready when this file exists.
