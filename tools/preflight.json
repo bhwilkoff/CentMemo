@@ -59,6 +59,7 @@
     }
   ],
   "github_only": {
+    "other-macs.yml": "simulators, which run only in cloud CI (for the evening of December 28)",
     "server-and-screens.yml": "it needs Docker for a server, and simulators, which run only in cloud CI"
   }
 }
