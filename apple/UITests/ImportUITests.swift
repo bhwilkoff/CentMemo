@@ -38,7 +38,7 @@ final class ImportUITests: DeviceTestCase {
             XCTFail("stranger credentials not handed to the runner"); return
         }
         let app = launch(["APP_TEST_EMAIL": email, "APP_TEST_PASSWORD": password, "APP_IMPORT_SAMPLE": "bank", "APP_START_TAB": "settings", "APP_START_PANE": "moneyIn"])
-        for _ in 0..<8 where !app.navigationBars["Check this file"].exists { app.swipeUp(); sleep(1) }
+        for _ in 0..<8 where !app.navigationBars["Check this file"].waitForExistence(timeout: 4) { app.swipeUp() }
         XCTAssertTrue(app.navigationBars["Check this file"].waitForExistence(timeout: 40), "the file is checked first")
         let go = app.buttons["import-go"]
         XCTAssertFalse(go.isEnabled, "nothing to import until the questions are answered")
@@ -47,7 +47,10 @@ final class ImportUITests: DeviceTestCase {
         name.tap()
         name.typeText("Everyday\n")
         app.buttons["import-order"].tap()
-        app.buttons["Nov 3, 2026"].firstMatch.tap()
+        let day = app.buttons["Nov 3, 2026"].firstMatch
+        if !day.waitForExistence(timeout: 8) { app.buttons["import-order"].tap() }
+        XCTAssertTrue(day.waitForExistence(timeout: 8), "the two dates it could be")
+        day.tap()
         XCTAssertTrue(text(app, matching: "2 in this file").waitForExistence(timeout: 5), "the file's own purchases show")
         shot(app, "import-check")
         XCTAssertTrue(go.isEnabled)

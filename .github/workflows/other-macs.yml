@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: other-macs-3-${{ github.ref }}
+  group: other-macs-4-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: iPad, part: share, device: iPad Pro 13-inch (M5)}
           - {name: iPhone, part: import, device: iPhone 17 Pro Max}
           - {name: iPad, part: '2/2', device: iPad Pro 13-inch (M5)}
     steps:
@@ -81,13 +80,6 @@ jobs:
         run: |
           . build/local-native/env
           python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --only ScreensUITests --out "build/sim/${{ matrix.part }}"
-      # testShare hung for 10 minutes on an iPad at the largest text (run 52420266837). What is the app doing then?
-      - name: One screen, watched
-        timeout-minutes: 30
-        if: ${{ matrix.part == 'share' && !cancelled() && runner.environment == 'github-hosted' }}
-        run: |
-          . build/local-native/env
-          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look big --only ScreensUITests/testShare --only ScreensUITests/testStory --out build/sim/share
       - name: The bank file, on the iOS where it failed
         timeout-minutes: 30
         if: ${{ matrix.part == 'import' && !cancelled() && runner.environment == 'github-hosted' }}

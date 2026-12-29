@@ -33,7 +33,9 @@ final class PhotoAttachUITests: DeviceTestCase {
         let photo = app.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info' OR label MATCHES[c] '.*photo, .*[0-9].*'")).firstMatch
         guard photo.waitForExistence(timeout: 40) else {
             shot(app, "picker-no-photo")
-            XCTFail("no photo found in the picker (library empty, or picker not inspectable)")
+            let images = app.images.allElementsBoundByIndex.prefix(12).map { "\($0.identifier) \($0.label)" }.joined(separator: " | ")
+            let words = app.staticTexts.allElementsBoundByIndex.prefix(25).map(\.label).joined(separator: " / ")
+            XCTFail("no photo found in the picker (library empty, or picker not inspectable). Images: \(images). Words: \(words)")
             return
         }
         shot(app, "picker-open")

@@ -6,6 +6,7 @@ struct PendingImport: Identifiable {
     let id = UUID()
     let file: OpenedFile
     let filename: String
+    var place = ImportPlace.settings
 }
 
 /// Decision 078: a bank's file rarely says everything, so what it leaves open is asked here,

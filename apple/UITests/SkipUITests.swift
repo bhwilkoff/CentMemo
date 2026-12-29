@@ -6,7 +6,8 @@ final class SkipUITests: DeviceTestCase {
     func testSwipeSkipThenBringBack() {
         let app = launch(["APP_START_TAB": "unexamined"])
         XCTAssertTrue(text(app, matching: "A big one still waiting|First time here|A busy day|A year ago you wrote").waitForExistence(timeout: 30))
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers'")).firstMatch
+        // Beside the list, an iPad may still show the purchase it had open: that heading is not the row.
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'King Soopers' AND identifier != 'every-visit'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10), "King Soopers waits in Unexamined")
         reveal(row)
         let skip = app.buttons["Skip"]
@@ -49,7 +50,7 @@ final class SkipUITests: DeviceTestCase {
     }
 
     private func waitGone(_ e: XCUIElement) -> Bool {
-        for _ in 0..<20 where e.exists { usleep(250_000) }
+        for _ in 0..<40 where e.exists { usleep(250_000) }
         return !e.exists
     }
 }

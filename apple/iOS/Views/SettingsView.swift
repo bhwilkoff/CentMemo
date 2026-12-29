@@ -35,6 +35,7 @@ struct SettingsView: View {
 
     var body: some View {
         panes
+            .asksAboutImports(from: .settings)
             .onChange(of: naming) { old, _ in if let old { Task { await rename(old) } } }
             .onDisappear { for v in values { Task { await rename(v.id) } } }
             .alert(unsentAtSignOut == 1 ? "1 memo isn’t sent yet" : "\(unsentAtSignOut) memos aren’t sent yet", isPresented: $confirmSignOut) {
@@ -196,7 +197,7 @@ struct SettingsView: View {
             }
         case .moneyIn:
             Section {
-                ImportButton()
+                ImportButton(from: .settings)
                 // Ben: "share the documented path for each of the csv pathways to
                 // allow for easier import." Same words as the web's Import page.
                 DisclosureGroup("Where to get a CSV") {
@@ -458,36 +459,106 @@ struct ExportPath {
     ]
 }
 
-/// Picks a CSV export with the system file importer and imports it through the same idempotent path as the web (Decision 057).
-@Observable
+/// Where an import was asked for: its questions open over that screen.
+enum ImportPlace { case settings, unexamined, narrative }
+
+/// An import from the file to its answer. It outlives the button that began it: a list rebuilds
+/// its rows while an import runs, and the questions and the result must still appear (Decision 057).
+@Observable @MainActor
 final class ImportStatus {
     static let shared = ImportStatus()
     var text: String?
+    var checking: PendingImport?
+    private(set) var working = false
+
+    func open(_ picked: Result<URL, Error>, from place: ImportPlace, _ session: SessionStore) async {
+        do {
+            let url = try picked.get()
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            await read(BankFile.text(try Data(contentsOf: url)), filename: url.lastPathComponent, from: place, session)
+        } catch {
+            text = session.handle(error)
+            Haptic.error()
+        }
+    }
+
+    func read(_ csv: String, filename: String, from place: ImportPlace, _ session: SessionStore) async {
+        do {
+            let file = try OpenedFile(csv)
+            if file.asksAccount || file.askOrder != nil {
+                if file.asksAccount, file.first == nil { text = "No purchases found in this file."; Haptic.error(); return }
+                checking = PendingImport(file: file, filename: filename, place: place)
+            } else {
+                await keep(file, try file.rows(.init()), .init(), filename: filename, session)
+            }
+        } catch {
+            text = session.handle(error)
+            Haptic.error()
+        }
+    }
+
+    func keep(_ file: OpenedFile, _ rows: [ImportRow], _ answers: BankFile.Answers, filename: String, _ session: SessionStore) async {
+        working = true
+        defer { working = false }
+        let account: ImportAccount = switch file.kind {
+        case .known(let kind): ImportAccount(kind)
+        case .bank: ImportAccount(bank: answers.account, rows: rows, card: answers.plainIsSpent == true)
+        }
+        guard !rows.isEmpty else {
+            text = "No purchases found in this \(account.displayName) file."
+            Haptic.error()
+            return
+        }
+        do {
+            let r = try await APIClient.shared.importExport(account, rows, filename: filename)
+            text = "\(account.displayName): \(r.inserted) new" + (r.skipped > 0 ? ", \(r.skipped) already in CentMemo." : ".")
+            session.didChangeData()
+            Haptic.success()
+        } catch {
+            text = session.handle(error)
+            Haptic.error()
+        }
+    }
 }
 
+extension View {
+    /// Asks what a bank's file leaves out. It stands on the screen, not on the button: a row a
+    /// list rebuilds would take the open questions with it.
+    func asksAboutImports(from place: ImportPlace) -> some View { modifier(ImportQuestions(place: place)) }
+}
+
+private struct ImportQuestions: ViewModifier {
+    let place: ImportPlace
+    @Environment(SessionStore.self) private var session
+    private var status = ImportStatus.shared
+
+    init(place: ImportPlace) { self.place = place }
+
+    func body(content: Content) -> some View {
+        let mine = status.checking?.place == place ? status.checking : nil
+        content.sheet(item: Binding(get: { mine }, set: { if $0 == nil { status.checking = nil } })) { p in
+            ImportCheckView(p) { answers, rows in Task { await status.keep(p.file, rows, answers, filename: p.filename, session) } }
+        }
+    }
+}
+
+/// Picks a CSV export with the system file importer and imports it through the same idempotent path as the web (Decision 057).
 struct ImportButton: View {
+    let place: ImportPlace
     @Environment(SessionStore.self) private var session
     @State private var picking = false
-    /// The latest import's result outlives this view: Settings rebuilds its rows
-    /// while an import runs, and the answer must still appear when it arrives.
     private var status = ImportStatus.shared
-    private var result: String? {
-        get { status.text }
-        nonmutating set { status.text = newValue }
-    }
-    @State private var working = false
-    @State private var checking: PendingImport?
+
+    init(from place: ImportPlace) { self.place = place }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
-            Button(working ? "Importing…" : "Import a CSV") { picking = true }.disabled(working)
-            if let result { Text(result).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).accessibilityIdentifier("import-result") }
+            Button(status.working ? "Importing…" : "Import a CSV") { picking = true }.disabled(status.working)
+            if let result = status.text { Text(result).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).accessibilityIdentifier("import-result") }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText]) { picked in
-            Task { await importFile(picked) }
-        }
-        .sheet(item: $checking) { p in
-            ImportCheckView(p) { answers, rows in Task { await keep(p.file, rows, answers, filename: p.filename) } }
+            Task { await status.open(picked, from: place, session) }
         }
         #if DEBUG
         // DEBUG door APP_IMPORT_SAMPLE=1: the same import, fed a three-row Apple Card
@@ -505,7 +576,7 @@ struct ImportButton: View {
                         try? await Task.sleep(for: .seconds(0.5))
                     }
                     guard session.isSignedIn, session.email?.lowercased() == who else { return }
-                    await importText(door == "venmo" ? Self.venmoSample : door == "bank" ? Self.bankSample : Self.sample, filename: "sample.csv")
+                    await status.read(door == "venmo" ? Self.venmoSample : door == "bank" ? Self.bankSample : Self.sample, filename: "sample.csv", from: place, session)
                 }
             }
         }
@@ -540,58 +611,7 @@ struct ImportButton: View {
     11/14/2026,,"APPLE.COM/BILL ONE APPLE PARK WAY 866-712-7753 95014 CA USA",Apple Services,Other,Purchase,9.99,Sample Person
     """
     #endif
-
-    private func importFile(_ picked: Result<URL, Error>) async {
-        do {
-            let url = try picked.get()
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            await importText(BankFile.text(try Data(contentsOf: url)), filename: url.lastPathComponent)
-        } catch {
-            result = session.handle(error)
-            Haptic.error()
-        }
-    }
-
-    private func importText(_ text: String, filename: String) async {
-        do {
-            let file = try OpenedFile(text)
-            if file.asksAccount || file.askOrder != nil {
-                if file.asksAccount, file.first == nil { result = "No purchases found in this file."; Haptic.error(); return }
-                checking = PendingImport(file: file, filename: filename)
-            } else {
-                await keep(file, try file.rows(.init()), .init(), filename: filename)
-            }
-        } catch {
-            result = session.handle(error)
-            Haptic.error()
-        }
-    }
-
-    private func keep(_ file: OpenedFile, _ rows: [ImportRow], _ answers: BankFile.Answers, filename: String) async {
-        working = true
-        defer { working = false }
-        let account: ImportAccount = switch file.kind {
-        case .known(let kind): ImportAccount(kind)
-        case .bank: ImportAccount(bank: answers.account, rows: rows, card: answers.plainIsSpent == true)
-        }
-        guard !rows.isEmpty else {
-            result = "No purchases found in this \(account.displayName) file."
-            Haptic.error()
-            return
-        }
-        do {
-            let r = try await APIClient.shared.importExport(account, rows, filename: filename)
-            result = "\(account.displayName): \(r.inserted) new" + (r.skipped > 0 ? ", \(r.skipped) already in CentMemo." : ".")
-            session.didChangeData()
-            Haptic.success()
-        } catch {
-            result = session.handle(error)
-            Haptic.error()
-        }
-    }
 }
-
 
 /// Connect Apple Wallet: asks FinanceKit for access, then syncs changes since
 /// the saved history token (Decision 057). DEBUG builds can use the sample

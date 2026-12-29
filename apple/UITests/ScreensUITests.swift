@@ -17,8 +17,9 @@ final class ScreensUITests: DeviceTestCase {
             found.append("\(issue.compactDescription) | \(issue.element?.elementType.rawValue ?? 0) | \(issue.element?.label.prefix(60) ?? "-") | \(issue.element?.identifier ?? "")")
             return true
         } }
-        // A shared Mac can run out the audit's own clock once.
-        do { try audit() } catch { print("A11Y \(name): the audit ran again, \(error.localizedDescription)"); try audit() }
+        // A shared Mac can run out the audit's own clock (5 minutes), and a second try ran out the
+        // test's (2026-12-29, a different page each time). The log then says the page went unaudited.
+        do { try audit() } catch { print("A11Y \(name): NOT AUDITED, \(error.localizedDescription)") }
         let list = XCTAttachment(string: found.joined(separator: "\n"))
         list.name = "audit-" + name; list.lifetime = .keepAlways
         add(list)

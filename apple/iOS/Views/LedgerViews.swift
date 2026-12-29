@@ -30,7 +30,7 @@ struct UnexaminedView: View {
                         Text(LocalizedStringKey(wallet.unavailableReason == nil ? ConnectorPolicy.walletNotice : Self.emptyWords))
                     } actions: {
                         if wallet.unavailableReason == nil { WalletSyncButton(finance: wallet, prominent: true) }
-                        ImportButton()
+                        ImportButton(from: .unexamined)
                     }
                 }
             } else {
@@ -80,6 +80,7 @@ struct UnexaminedView: View {
         .columnTitle("Unexamined")
         .grounded()
         .columnBar("Unexamined")
+        .asksAboutImports(from: .unexamined)
         .refreshable { await load() }
         .task(id: session.dataVersion) { await load() }
     }
@@ -182,7 +183,7 @@ struct LedgerView: View {
                         Button("Go to \(LedgerDate.monthName(latest))") { go(to: latest) }
                             .buttonStyle(.bordered).onGround().listRowSeparator(.hidden)
                     } else if none {
-                        ImportButton().onGround().listRowSeparator(.hidden)
+                        ImportButton(from: .narrative).onGround().listRowSeparator(.hidden)
                     }
                 } else {
                     if filter.apply(entries).isEmpty && (filter.show != .all || filter.theme != nil || filter.category != nil) {
@@ -235,6 +236,7 @@ struct LedgerView: View {
         .columnTitle("Narrative")
         .grounded()
         .columnBar("Narrative")
+        .asksAboutImports(from: .narrative)
         // D9: show only some kinds of events (a native filter menu).
         .toolbar {
             ToolbarItem(placement: .mainAction) {
