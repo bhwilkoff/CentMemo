@@ -1,0 +1,62 @@
+name: See the store's older pictures
+# One-off. The five 5.8-inch pictures already on the 1.0 version, encrypted so nothing readable is kept here.
+on:
+  push:
+    branches: [claude/project-thread-2ro6wg]
+    paths: [.github/workflows/see-old-pictures.yml]
+permissions:
+  contents: read
+jobs:
+  see:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install --quiet PyJWT cryptography
+      - env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.appstoreconnect/private_keys "$RUNNER_TEMP/o"
+          printf '%s' "$P8" | base64 -d > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          cat > "$RUNNER_TEMP/pub.pem" <<'K'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0C/1UMelEqGwf/TVSqaC
+          qGC3SfSP2p1uTfN3Pm1/GtzMTCqnB/Y26AEVYlLr5aYKJCxeqI2hT24pJ1ht9rIE
+          Lj/C8R3UlUjmK/sIx6i9lhN3xWF0wrTDWEF51xeus9lmdJvwGz0/5kVV8T0K9BG4
+          4WR31ujQqVdMQwGWxAZTkl1etNc/Lw/ebwJdieb1zrxLltlghz5j85ekKd8dvbNz
+          Rcj4IrYeJaPaPBUn2CDmQ08wAnXILx0EBJKdm3WCzTjGDeqVUHj1G+Kxf4au+CuX
+          Gb2QXAb/qkeJ8eLaRDgs8FX2ukApljLazZ6Xw8mUCAZOq8Ov1mXlwIJxOeHPTYHe
+          WGPQdkhgYLTjHfiI2Oty1TXJbhEziPRNnITr2qvTOwwvH0J+cLf22O5PVypCuZTk
+          ZadbWLMqW5Psx7smQuAz0Lmjz6eNgPR134VVeYzJX62WMS1mDGlipFNWGhmpe6BX
+          geq0hsR21XzrjwKatvEGOO+SMKr8SmVYrUCq2BmdzA75AgMBAAE=
+          -----END PUBLIC KEY-----
+          K
+          python3 - <<'P'
+          import sys, os, json, urllib.request
+          sys.path.insert(0, 'tools')
+          import asc_submit as a
+          a.PLATFORM = 'IOS'; a.TOK = a.token()
+          app = a.call(f"v1/apps?filter[bundleId]={a.BUNDLE}")['data'][0]['id']
+          v = a.versions(app)[0]
+          loc = [l for l in a.call(f"v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")['data'] if l['attributes']['locale'] == 'en-US'][0]
+          o = os.path.join(os.environ['RUNNER_TEMP'], 'o')
+          for s in a.call(f"v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?limit=50")['data']:
+              if s['attributes']['screenshotDisplayType'] != 'APP_IPHONE_58': continue
+              for i, x in enumerate(a.call(f"v1/appScreenshotSets/{s['id']}/appScreenshots?limit=50")['data'], 1):
+                  t = x['attributes']; g = t['imageAsset']
+                  u = g['templateUrl'].format(w=g['width'], h=g['height'], f='png')
+                  open(f"{o}/{i}.png", 'wb').write(urllib.request.urlopen(u).read())
+                  open(f"{o}/{i}.json", 'w').write(json.dumps(t))
+          print(len(os.listdir(o)), 'files')
+          P
+          cd "$RUNNER_TEMP"; tar czf o.tgz o; openssl rand -hex 32 > key; openssl enc -aes-256-cbc -pbkdf2 -in o.tgz -out o.enc -pass file:key; openssl pkeyutl -encrypt -pubin -inkey pub.pem -in key -out key.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: old
+          path: |
+            ${{ runner.temp }}/o.enc
+            ${{ runner.temp }}/key.enc
+          retention-days: 1
