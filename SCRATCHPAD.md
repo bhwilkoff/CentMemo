@@ -62,12 +62,24 @@
 | Handwriting or informal typefaces | Ben: "read like elementary school kids are writing financial memos" (memory no-handwriting-fonts) | Never |
 | The person's color as a page background | Ben: "reads as too much color ... harder to read" (Decision 060) | Never |
 | Claude writing memos or values | The memo is the person's act of examining (Decision 056); FinanceKit Addendum 3.2 | A new decision |
-| FinanceKit rows in the Claude connector | Addendum 3.2: no third-party disclosure without Apple's written permission | Apple grants it |
 | Email sign-in or codes | Apple sign-in covers web and iPhone with two-factor; email codes need SMTP (Decision 058) | Non-Apple users appear |
 | Shortcuts-only Apple Card capture | Sees only Apple Pay taps; FinanceKit is the full path | Never |
 | tvOS and Android apps | FinanceKit is iPhone-only; not lean-back (Decision 055) | A CSV-only audience asks |
 
 ## Session log
+
+### 2026-12-28 and 29: getting 1.0 ready for App Review
+
+- **Found:** 1.0 never submitted; Claude couldn't read Wallet purchases, and three connector
+  answers were untrue. Ben: "The whole point of the email is saying that they cannot give advice
+  about the feature unless I submit it with the feature turned on."
+- **Done:** the Claude and Wallet choice (077), any bank's CSV (078), the listing in Ben's voice,
+  174 countries (not mainland China). The tap tests now run on GitHub's Macs against a private
+  server (`docs/TESTING.md`). They found and we fixed: the share sheet said Link over a picture;
+  a color or the Claude switch pressed while Settings loads was undone; the CSV check closed itself.
+- **Left:** the Story froze once on an iPad (iOS 26.5) during Apple's accessibility audit and never
+  again in 16 tries; cause unknown. Only a real device can show: Wallet data, Sign in with Apple,
+  account deletion, Photos and Files pickers, the iPhone Duo.
 
 The tick-by-tick log is `AUTONOMOUS_PROGRESS.md`; earlier sessions are in the
 git history and DECISIONS.md.
