@@ -80,4 +80,4 @@ Macs, 1320x2868 for iPhone and 2064x2752 for iPad 13-inch, put in
 3. Story: the memos read together
 4. Narrative: the month
 5. A bank's CSV being checked, since import is the way in for most of the world
-6. Settings, where Claude is connected
+6. Settings, where Claude is connected, with the Apple Wallet choice turned on

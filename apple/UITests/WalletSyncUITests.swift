@@ -44,6 +44,12 @@ final class WalletSyncUITests: DeviceTestCase {
         choice.switches.firstMatch.exists ? choice.switches.firstMatch.tap() : choice.tap()
         sleep(3)
         XCTAssertEqual(choice.value as? String, "1")
+        // The store shows this frame, so the account's address below is moved off the iPhone's screen.
+        if app.staticTexts["Signed in as"].exists {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 95)), withVelocity: .slow, thenHoldForDuration: 0.4)
+            sleep(1)
+        }
         shot(app, "claude-wallet-on")
         app.terminate()
 
