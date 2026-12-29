@@ -59,7 +59,6 @@
     }
   ],
   "github_only": {
-    "server-and-screens.yml": "it needs Docker for a server, and simulators, which run only in cloud CI",
-    "see-old-pictures.yml": "One-off: needs the store key. Removed after its run."
+    "server-and-screens.yml": "it needs Docker for a server, and simulators, which run only in cloud CI"
   }
 }
