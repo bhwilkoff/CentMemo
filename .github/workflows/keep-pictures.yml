@@ -18,9 +18,14 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
-          run-id: 52471404877
+          run-id: 52490695197
           github-token: ${{ github.token }}
-          pattern: iPhone-*
-          merge-multiple: true
+          name: taps-1
           path: build/seen
-      - run: tools/local_stack/pictures.sh build/seen iPhone
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null
+          f=$(find build/seen -name claude-wallet-on.png | head -1); [ -n "$f" ]
+          convert "$f" -background white -alpha remove -alpha off -strip branding/store-screenshots/iphone-6.9/07-claude-wallet-on.png
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add branding; git commit -qm "The store's last iPhone picture, with made-up data"
+          git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"
