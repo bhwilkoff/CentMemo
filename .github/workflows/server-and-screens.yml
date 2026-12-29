@@ -103,14 +103,14 @@ jobs:
     needs: runner
     name: ${{ matrix.name }} ${{ matrix.part }}
     runs-on: ${{ needs.runner.outputs.label }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     # One after another, the tap tests took 48 minutes on an iPhone. In shares, about 25.
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
         name: [iPhone, iPad]
-        part: ['1/2', '2/2', looks]
+        part: ['1/2', '2/2', dark, big]
         include:
           - name: iPhone
             device: iPhone 17 Pro Max
@@ -134,7 +134,7 @@ jobs:
           echo "PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
           xcodegen generate
       - name: The app's own Swift tests
-        if: ${{ matrix.name == 'iPhone' && matrix.part == 'looks' }}
+        if: ${{ matrix.name == 'iPhone' && matrix.part == 'dark' }}
         timeout-minutes: 15
         run: |
           mkdir -p build/sim/swift
@@ -150,7 +150,8 @@ jobs:
           for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
           tail -5 build/native.log; [ -f build/local-native/env ]
       - name: Every tap test, in a simulator
-        if: ${{ matrix.part != 'looks' && !cancelled() && runner.environment == 'github-hosted' }}
+        timeout-minutes: 62
+        if: ${{ contains(matrix.part, '/') && !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
           python3 tools/sim_uitest.py --device "${{ matrix.device }}" --part "${{ matrix.part }}" --out build/sim/all && exit 0
@@ -162,16 +163,12 @@ jobs:
           for _ in $(seq 60); do [ -f build/local-native/env ] && break; sleep 1; done
           . build/local-native/env
           python3 tools/sim_uitest.py --device "${{ matrix.device }}" --no-build --again build/sim/all/failed.txt --out build/sim/again
-      - name: The simulator's screens in the dark, and at the largest text
-        if: ${{ matrix.part == 'looks' && !cancelled() && runner.environment == 'github-hosted' }}
+      - name: The simulator's screens in the dark, or at the largest text
+        timeout-minutes: 45
+        if: ${{ contains(fromJSON('["dark", "big"]'), matrix.part) && !cancelled() && runner.environment == 'github-hosted' }}
         run: |
           . build/local-native/env
-          rc=0 built=
-          for look in dark big; do
-            python3 tools/sim_uitest.py --device "${{ matrix.device }}" $built --look "$look" --only ScreensUITests --out "build/sim/$look" || rc=1
-            built=--no-build
-          done
-          exit $rc
+          python3 tools/sim_uitest.py --device "${{ matrix.device }}" --look "${{ matrix.part }}" --only ScreensUITests --out "build/sim/${{ matrix.part }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
