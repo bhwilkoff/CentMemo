@@ -150,6 +150,8 @@ struct EntryRoute: Hashable { let id: String }
 /// The one link to a purchase: a push when compact, the right-hand pane when regular.
 struct EntryLink<Label: View>: View {
     let id: String
+    /// A card says itself that it is open: only its row in the list below is highlighted.
+    var highlights = true
     @ViewBuilder let label: () -> Label
     @Environment(\.horizontalSizeClass) private var width
     @Environment(PaneSelection.self) private var pane: PaneSelection?
@@ -161,7 +163,7 @@ struct EntryLink<Label: View>: View {
                 label().frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .listRowBackground(pane.route?.id == id ? Color.brandSurfaceAlt : Color.clear)
+            .listRowBackground(highlights && pane.route?.id == id ? Color.brandSurfaceAlt : Color.clear)
             .accessibilityAddTraits(pane.route?.id == id ? .isSelected : [])
         } else {
             NavigationLink(value: EntryRoute(id: id), label: label)

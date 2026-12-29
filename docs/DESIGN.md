@@ -215,6 +215,8 @@ first and says the memos go.
 lets it read Apple Wallet. That is one switch under Connect Claude, off until the person
 turns it on, with what is read, where it goes, and how it ends said under it. On the page
 where a person allows Claude it is an unticked box. A refused change goes back and says so.
+Where there is nothing to choose about yet (an iPad, and no Wallet purchases in the account),
+the switch waits and the words above it say when it comes.
 **K4. A file is checked with the person, not guessed at (Decision 078).** When a bank's file
 leaves something open, one step asks only that, in a person's words ("Money I spent", a date
 written out), beside the file's own purchases, which change with the answers. Import stays

@@ -51,7 +51,7 @@ struct EntryDetailView: View {
                             .cardForm()
                             .modifier(PaneMargins(on: true))
                             .frame(maxWidth: Room.measure + PaneEdges.pane * 2)
-                        Form { belongings(e) }
+                        Form { belongings(e).listRowBackground(Color.brandSurface) }
                             .cardForm()
                             .modifier(PaneMargins(on: true))
                             .frame(width: Room.aside)
@@ -61,7 +61,7 @@ struct EntryDetailView: View {
                 } else {
                     Form {
                         writing(e)
-                        belongings(e)
+                        belongings(e).listRowBackground(Color.brandSurface)
                     }
                     .cardForm()
                     .modifier(PaneMargins(on: inPane))
@@ -220,7 +220,7 @@ struct EntryDetailView: View {
                     }
                 }
         } header: {
-            Text("Memo")
+            Text("Memo").foregroundStyle(Color.brandTextMuted)
         } footer: {
             #if DEBUG
             // DEBUG door APP_SHOW_MARKDOWN=1: the memo as the server holds it, for the tap tier (W4).
@@ -235,6 +235,7 @@ struct EntryDetailView: View {
                     .accessibilityIdentifier("memo-unsent")
             }
         }
+        .listRowBackground(Color.brandSurface)
         // W5: ink is a memo part, after the words. Drawn on iPhone and iPad; the Mac shows it.
         let inks = photos.filter { $0.kind == "ink" }
         #if os(iOS)
@@ -262,8 +263,9 @@ struct EntryDetailView: View {
                 .accessibilityIdentifier("add-ink")
                 #endif
             } header: {
-                Text("Drawing")
+                Text("Drawing").foregroundStyle(Color.brandTextMuted)
             }
+            .listRowBackground(Color.brandSurface)
         }
         // W8: photos stand in the memo, each in its style, after the words and the ink.
         Section {
@@ -286,13 +288,14 @@ struct EntryDetailView: View {
             }
             .accessibilityIdentifier("add-photo")
         } header: {
-            Text("Photos")
+            Text("Photos").foregroundStyle(Color.brandTextMuted)
         }
+        .listRowBackground(Color.brandSurface)
     }
 
     /// What belongs to the memo: themes, photos, files, the place, the bank's facts.
     @ViewBuilder private func belongings(_ e: LedgerEntry) -> some View {
-        Section("Themes") {
+        Section(header: Text("Themes").foregroundStyle(Color.brandTextMuted)) {
             if values.isEmpty && valuesLoaded {
                 StarterThemeChips { s in await addStarter(s) }
             }
@@ -324,9 +327,9 @@ struct EntryDetailView: View {
             Button { choosingFile = true } label: { Label("Add a file", systemImage: "doc.badge.plus") }
                 .accessibilityIdentifier("add-file")
         } header: {
-            Text("Files")
+            Text("Files").foregroundStyle(Color.brandTextMuted)
         } footer: {
-            Text("Files you add are kept in CentMemo, privately.")
+            Text("Files you add are kept in CentMemo, privately.").foregroundStyle(Color.brandTextMuted)
         }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf, .image]) { result in
             if case .success(let url) = result { Task { await addFile(url) } }

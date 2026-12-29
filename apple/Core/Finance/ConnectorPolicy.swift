@@ -10,14 +10,14 @@ enum ConnectorPolicy {
     /// Shown before FinanceKit access is asked (Addendum 3.3).
     static var walletDisclosure: String {
         sharesWallet
-            ? "Claude can read them only if you turn that on in Settings, and can never change them."
+            ? "Claude can read them only if you turn that on under Connect Claude, and can never change them."
             : "Claude never sees them."
     }
 
     /// The whole notice, the same wherever Wallet is offered: what is read, where it
     /// is kept and used (3.4), what turning access off does (3.5), and the policy.
     static var walletNotice: String {
-        "CentMemo reads your Apple Card, Apple Cash, and Savings accounts and transactions and keeps them in your CentMemo account on our server, so you can write memos here, on your other devices, and at centmemo.com. \(walletDisclosure) If you turn off access in iOS Settings, CentMemo deletes them and the memos you wrote on them. [Privacy](https://centmemo.com/privacy/)"
+        "CentMemo reads your Apple Card, Apple Cash, and Savings accounts and transactions and keeps them in your CentMemo account on our server, so you can write memos here, on your other devices, and at centmemo.com. \(walletDisclosure) If you turn off access in the Settings app, CentMemo deletes them and the memos you wrote on them. [Privacy](https://centmemo.com/privacy/)"
     }
 
     /// Beside the switch itself, word for word what centmemo.com says.
@@ -29,4 +29,6 @@ enum ConnectorPolicy {
             ? "Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on."
             : "Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It never sees purchases from Apple Wallet."
     }
+    /// Where the switch isn't shown yet (an iPad with no Wallet purchases in the account), how it comes.
+    static let switchComesLater = "That choice appears here once you connect Apple Wallet on your iPhone."
 }

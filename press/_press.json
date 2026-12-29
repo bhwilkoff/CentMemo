@@ -2,10 +2,10 @@
   "name": "CentMemo",
   "home": "../",
   "icon": "icon.png",
-  "line": "Write the memo for each purchase on your Apple Card, and see what your money says you value.",
+  "line": "Write the memo for each purchase, and see what your money says you value.",
   "line_source": {
     "file": "index.html",
-    "says": "Write the memo for each purchase on your Apple Card, and see what your money says you value."
+    "says": "Write the memo for each purchase, and see what your money says you value."
   },
   "theme": {
     "display": "\"Newsreader\", Georgia, serif",

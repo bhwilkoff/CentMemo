@@ -486,12 +486,14 @@
       const spent = sum((t) => t.amount_minor < 0), received = sum((t) => t.amount_minor > 0);
       const amounts = (list) => h('dd', {}, list.length ? list.map((x) => h('span', { class: 'total' }, x)) : money(0));
       const written = rows.filter((t) => t.memos && (Array.isArray(t.memos) ? t.memos.length : t.memos)).length;
+      // What Unexamined counts: a payment, a refund, or a skipped row never asks for a memo.
+      const waiting = rows.filter((t) => !(t.memos && (Array.isArray(t.memos) ? t.memos.length : t.memos)) && t.amount_minor < 0 && t.status !== 'rejected' && !t.skipped_at).length;
       const story = narrativeFilters(rows);
       fill(body, split([
         h('dl', { class: 'totals' },
           h('div', {}, h('dt', {}, 'Spent'), amounts(spent)),
           h('div', {}, h('dt', {}, 'Paid or credited'), amounts(received)),
-          h('div', {}, h('dt', {}, 'Memos'), h('dd', {}, written + ' of ' + rows.length))),
+          h('div', {}, h('dt', {}, 'Memos'), h('dd', {}, written + ' of ' + (written + waiting)))),
         monthStrip(rows),
         categoryBox(ym, rows, story.draw),
         story.controls], [
@@ -1316,7 +1318,7 @@
         h('div', {}, h('dt', {}, 'From'), h('dd', {}, niceDate(dates[0]))),
         h('div', {}, h('dt', {}, 'To'), h('dd', {}, niceDate(dates[dates.length - 1]))),
         h('div', {}, h('dt', {}, 'Spent'), h('dd', {}, spent))),
-      twice ? h('p', { class: 'caption' }, 'A purchase in both Apple Wallet and an Apple Card export shows twice.') : null,
+      twice ? h('p', { class: 'caption' }, 'Use Apple Wallet or an Apple Card export, not both. A purchase in both shows twice.') : null,
       problem, h('div', { class: 'actions' }, go, status));
   }
 
@@ -1434,7 +1436,7 @@
         linksBox(),
         walletBox(),
         h('h2', { class: 'section-heading' }, 'Connect Claude'),
-        h('p', {}, 'Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
+        h('p', {}, 'Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on, here, once you have connected Wallet on your iPhone. In Claude, open Settings, then Connectors, then Add custom connector, and paste:'),
         h('div', { class: 'inline-form' }, h('code', { class: 'code-line' }, API.MCP_URL), copy),
         claudeWalletBox(),
         h('h2', { class: 'section-heading' }, 'Account'),

@@ -40,7 +40,7 @@ struct UnexaminedView: View {
                     if !picked.isEmpty {
                         let (s, e) = picked[shown % picked.count]
                         Section {
-                            EntryLink(id: e.id) { SuggestionCard(suggestion: s, entry: e) }
+                            EntryLink(id: e.id, highlights: false) { SuggestionCard(suggestion: s, entry: e) }
                                 // The card ends on "Write a memo", so no chevron; without one
                                 // the link is exactly the card, and its corner is the card's.
                                 .navigationLinkIndicatorVisibility(.hidden)
@@ -325,7 +325,7 @@ struct LedgerView: View {
         return layout {
             fact("Spent", total(live.filter { $0.amountMinor < 0 }))
             fact("Paid or credited", total(live.filter { $0.amountMinor > 0 }))
-            fact("Memos", "\(written) of \(entries.count)")
+            fact("Memos", "\(written) of \(written + entries.filter(\.asksForMemo).count)")
         }
     }
 

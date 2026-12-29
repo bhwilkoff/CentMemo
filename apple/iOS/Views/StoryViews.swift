@@ -180,6 +180,8 @@ struct StoryChrome: ViewModifier {
 struct StoryShelf: View {
     @Bindable var model: StoryModel
     @Environment(SessionStore.self) private var session
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         // W1: no themes yet, so the starters are offered here, each in its color.
@@ -187,7 +189,7 @@ struct StoryShelf: View {
             Section {
                 StarterThemeRows(held: model.values) { s in await model.addStarter(s, session) }
             } header: {
-                Text("Themes gather your memos into stories. Start with one.")
+                Text("Themes gather your memos into stories. Start with one.").foregroundStyle(Color.brandTextMuted)
                     .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).textCase(nil)
             }
         }
@@ -218,7 +220,7 @@ struct StoryShelf: View {
             if model.themeID == nil {
                 Picker("Month", selection: Binding(get: { model.scope ?? .month(LedgerDate.thisMonth) }, set: { model.scope = $0 })) {
                     Text("Every memo").tag(APIClient.StoryScope.every)
-                    ForEach(model.months, id: \.self) { Text(LedgerDate.monthName($0)).tag(APIClient.StoryScope.month($0)) }
+                    ForEach(model.months, id: \.self) { Text(LedgerDate.monthName($0, short: width == .regular && textSize.isAccessibilitySize)).tag(APIClient.StoryScope.month($0)) }
                 }
                 .columnRowInsets()
             } else {

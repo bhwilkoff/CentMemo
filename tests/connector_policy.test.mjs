@@ -32,7 +32,7 @@ export const PAGES = [
   ['oauth/consent/index.html', /from Apple Wallet only if you turn that on/],
   ['press/index.html', /Apple Wallet purchases only if you turn that on/],
   ['js/app.js', /from Apple Wallet only if you turn that on/],
-  ['apple/Core/Finance/ConnectorPolicy.swift', /only if you turn that on in Settings/],
+  ['apple/Core/Finance/ConnectorPolicy.swift', /only if you turn that on under Connect Claude/],
 ];
 const flat = (s) => s.replace(/\s+/g, ' ');
 export function contradictions(shares, files) {

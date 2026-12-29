@@ -94,7 +94,7 @@ struct SharePictureRow: View {
                     .padding(.vertical, Spacing.s1)
                 }
             } header: {
-                Text("Pictures")
+                Text("Pictures").foregroundStyle(Color.brandTextMuted)
             } footer: {
                 if choices.candidates.contains(where: \.showsMoney) {
                     Text("A picture that shows a price or a total can't be shared.")

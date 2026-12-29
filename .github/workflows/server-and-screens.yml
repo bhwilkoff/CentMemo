@@ -95,29 +95,6 @@ jobs:
           path: build/seen
       - run: tools/local_stack/pictures.sh build/seen "${{ matrix.name }}"
 
-  # For this push only: the dark and largest-text pictures an earlier run made and could not commit.
-  earlier-pictures:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      actions: read
-    strategy:
-      max-parallel: 1
-      matrix:
-        name: [iPhone, iPad]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: ${{ matrix.name }}-*
-          run-id: 52399864639
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: build/seen
-      - run: tools/local_stack/pictures.sh build/seen "${{ matrix.name }}"
-
   runner:
     if: ${{ inputs.only != 'server' }}
     uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-runner.yml@main

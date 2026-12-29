@@ -59,7 +59,7 @@ struct SettingsView: View {
             ForEach(SettingsPane.allCases) { p in
                 Tab(p.title, systemImage: p.symbol, value: p) {
                     Form {
-                        section(p)
+                        section(p).listRowBackground(Color.brandSurface)
                         problem(p)
                     }
                     .cardForm()
@@ -103,7 +103,7 @@ struct SettingsView: View {
                     Divider()
                     // W5: the choices keep a reading width beside the list, and start at the divider.
                     Form {
-                        section(pane)
+                        section(pane).listRowBackground(Color.brandSurface)
                         problem(pane)
                     }
                     .modifier(PaneMargins(on: true))
@@ -128,6 +128,11 @@ struct SettingsView: View {
         .task(id: session.dataVersion) { await loadWallet() }
     }
 
+    /// Something to choose about: this device can read Wallet, or the account already holds its purchases.
+    private var offersClaudeWallet: Bool {
+        ConnectorPolicy.sharesWallet && claudeWallet.offered && (finance.unavailableReason == nil || !walletAccounts.isEmpty)
+    }
+
     @ViewBuilder private func problem(_ p: SettingsPane) -> some View {
         if let error, errorAt == p { Section { Text(error).foregroundStyle(Color.semanticError) } }
     }
@@ -140,7 +145,7 @@ struct SettingsView: View {
     @ViewBuilder private func section(_ p: SettingsPane) -> some View {
         switch p {
         case .look:
-            Section("Color") {
+            Section(header: Text("Color").foregroundStyle(Color.brandTextMuted)) {
                 FlowLayout(spacing: Spacing.s3) {
                     ForEach(Ground.allCases) { g in
                         Button { Task { do { try await session.choose(g); error = nil } catch { failed(.look, error) } } } label: {
@@ -161,7 +166,7 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity)
             }
         case .themes:
-            Section("Themes") {
+            Section(header: Text("Themes").foregroundStyle(Color.brandTextMuted)) {
                 if values.isEmpty {
                     Text("Add a starter theme below, or name one on any memo.").foregroundStyle(Color.brandTextMuted)
                 }
@@ -185,7 +190,7 @@ struct SettingsView: View {
             // color it would take.
             let held = Set(values.map { Themes.key($0.name) })
             if Themes.starters.contains(where: { !held.contains(Themes.key($0.name)) }) {
-                Section("Starter themes") {
+                Section(header: Text("Starter themes").foregroundStyle(Color.brandTextMuted)) {
                     StarterThemeRows(held: values) { s in await addStarter(s) }
                 }
             }
@@ -204,11 +209,15 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("export-paths")
                 if let reason = finance.unavailableReason {
-                    LabeledContent("Apple Wallet") { Text(reason).font(TypeRamp.caption).multilineTextAlignment(.trailing) }
+                    VStack(alignment: .leading, spacing: Spacing.s1) {
+                        Text("Apple Wallet")
+                        Text(reason).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                    }
+                    .accessibilityElement(children: .combine)
                 } else {
                     WalletSyncButton(finance: finance)
                     if cardImported || !walletAccounts.isEmpty {
-                        Text("A purchase in both Apple Wallet and an Apple Card export shows twice.")
+                        Text("Use Apple Wallet or an Apple Card export, not both. A purchase in both shows twice.")
                             .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                             .accessibilityIdentifier("wallet-and-export")
                     }
@@ -225,12 +234,12 @@ struct SettingsView: View {
                         .accessibilityIdentifier("wallet-delete")
                 }
             } header: {
-                Text("Bring in purchases")
+                Text("Bring in purchases").foregroundStyle(Color.brandTextMuted)
             } footer: {
                 // FinanceKit Addendum 3.3: what is read, how it is used, and the policy,
                 // shown before the person is asked for access.
                 if finance.unavailableReason == nil {
-                    Text(LocalizedStringKey(ConnectorPolicy.walletNotice))
+                    Text(LocalizedStringKey(ConnectorPolicy.walletNotice)).foregroundStyle(Color.brandTextMuted)
                 }
             }
         case .links:
@@ -243,20 +252,21 @@ struct SettingsView: View {
                     copied = true
                 }
             } header: {
-                Text("Connect Claude")
+                Text("Connect Claude").foregroundStyle(Color.brandTextMuted)
             } footer: {
-                Text("\(ConnectorPolicy.claudeReads) In Claude, open Settings, then Connectors, then Add custom connector.")
+                let later = claudeWallet.offered && !offersClaudeWallet ? " " + ConnectorPolicy.switchComesLater : ""
+                Text(ConnectorPolicy.claudeReads + later + " In Claude, open Settings, then Connectors, then Add custom connector.").foregroundStyle(Color.brandTextMuted)
             }
-            if ConnectorPolicy.sharesWallet, claudeWallet.offered, finance.unavailableReason == nil || !walletAccounts.isEmpty {
+            if offersClaudeWallet {
                 Section {
                     Toggle("Let Claude read Apple Wallet purchases", isOn: Binding(get: { claudeWallet.allowed }, set: { on in Task { await letClaude(on) } }))
                         .accessibilityIdentifier("claude-wallet")
                 } footer: {
-                    Text(ConnectorPolicy.walletChoice)
+                    Text(ConnectorPolicy.walletChoice).foregroundStyle(Color.brandTextMuted)
                 }
             }
         case .account:
-            Section("Account") {
+            Section(header: Text("Account").foregroundStyle(Color.brandTextMuted)) {
                 if let email = session.email { LabeledContent("Signed in as", value: email) }
                 Button("Sign out") { Task { await signOut() } }
                 Button(deleting ? "Deleting…" : "Delete account", role: .destructive) { confirmDelete = true }.disabled(deleting)

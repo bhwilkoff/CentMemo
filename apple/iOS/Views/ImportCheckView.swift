@@ -66,7 +66,7 @@ struct ImportCheckView: View {
                     }
                 }
                 if !ready, !file.records.isEmpty {
-                    Section("\(file.records.count) in this file") {
+                    Section(header: Text("\(file.records.count) in this file").foregroundStyle(Color.brandTextMuted)) {
                         ForEach(Array(file.records.prefix(5).enumerated()), id: \.offset) { _, r in
                             VStack(alignment: .leading) {
                                 Text(r.name.isEmpty ? "No name" : r.name).lineLimit(1)
@@ -78,7 +78,7 @@ struct ImportCheckView: View {
                 if ready {
                     switch read {
                     case .success(let rows):
-                        Section("\(rows.count) in this file") {
+                        Section(header: Text("\(rows.count) in this file").foregroundStyle(Color.brandTextMuted)) {
                             ForEach(rows.prefix(5), id: \.sourceID) { r in
                                 LabeledContent {
                                     Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit()

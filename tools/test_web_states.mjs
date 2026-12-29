@@ -216,6 +216,9 @@ console.log('Narrative thread (D10): written memos are marks with the memo as he
   ok(await evaluate('getComputedStyle(document.querySelector(".trow.is-written .trow-mark")).backgroundColor !== getComputedStyle(document.querySelector(".trow.is-waiting .trow-mark")).backgroundColor'), 'written and waiting marks differ');
   ok(await evaluate('document.querySelectorAll("#view-ledger .strip-bar span").length >= 2 && document.querySelectorAll("#view-ledger .strip-legend li").length === document.querySelectorAll("#view-ledger .strip-bar span").length'), 'the month strip has a part per theme, each named in the legend (D11)');
   await shot('narrative-thread');
+  // The month can be finished: a card payment on it is never counted as waiting for a memo.
+  ok(await evaluate(`(() => { const [w, all] = document.querySelector('#view-ledger .totals div:nth-child(3) dd').innerText.split(' of ').map(Number);
+    const rows = document.querySelectorAll('#view-ledger .trow').length; return w > 0 && all > w && all < rows; })()`), 'Memos counts only what asks for one');
   // K1: the month by category, beside the month before; a press shows those purchases.
   await evaluate('document.querySelector("#view-ledger .by-category summary").click(); true');
   ok(await waitFor('/ in October/.test(document.querySelector("#view-ledger .categories").innerText)'), 'By category shows the month before');

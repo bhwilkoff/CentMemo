@@ -104,15 +104,10 @@ struct SettingPlaceSection: View {
                 Text("Is this the place?").font(TypeRamp.bodyStrong)
                 PlaceMap(name: item.name ?? shownName, address: SettingPlaceModel.address(item),
                          lat: item.location.coordinate.latitude, lon: item.location.coordinate.longitude)
-                HStack {
-                    Button {
-                        Task { await run { try await model.confirm(item, setting: setting, shownName: shownName) } }
-                    } label: { Text("That's it").foregroundStyle(Color.brandOnPrimary) }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("place-confirm")
-                    Button(model.index + 1 < model.guesses.count ? "Another" : "Not here") { model.index += 1 }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("place-next")
+                // Side by side while each stays on one line, else one under the other.
+                ViewThatFits(in: .horizontal) {
+                    HStack { choices(item) }.lineLimit(1)
+                    VStack(alignment: .leading) { choices(item) }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -158,6 +153,17 @@ struct SettingPlaceSection: View {
         } catch { failure = session.handle(error) }
     }
     #endif
+
+    @ViewBuilder private func choices(_ item: MKMapItem) -> some View {
+        Button {
+            Task { await run { try await model.confirm(item, setting: setting, shownName: shownName) } }
+        } label: { Text("That's it").foregroundStyle(Color.brandOnPrimary) }
+        .buttonStyle(.borderedProminent)
+        .accessibilityIdentifier("place-confirm")
+        Button(model.index + 1 < model.guesses.count ? "Another" : "Not here") { model.index += 1 }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("place-next")
+    }
 
     private func run(_ work: () async throws -> Void) async {
         do { try await work(); failure = nil; Haptic.success() }

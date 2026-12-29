@@ -15,7 +15,7 @@ n=0
 while IFS= read -r f; do
   rel=${f#"$FROM"/}; to="$OUT/$(echo "${rel%.png}" | sed 's#/shots/#-#; s#[/ ]#-#g').jpg"
   convert "$f" -resize '900x1400>' -strip -quality 80 "$to"; n=$((n + 1))
-done < <(find "$FROM" -name '*.png' ! -path '*/profile/*' | sort)
+done < <(find "$FROM" -name '*.png' ! -path '*/profile/*' ! -name '????????-????-*' | sort)
 echo "$n pictures"; [ "$n" -gt 0 ] || exit 1
 # The store's set (docs/store/LISTING.md, in its order): the same frames, full size, no alpha.
 case "$NAME" in iPhone) STORE=iphone-6.9 ;; iPad) STORE=ipad-13 ;; *) STORE= ;; esac

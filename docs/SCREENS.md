@@ -1,0 +1,120 @@
+# What each screen is for
+
+One section for each screen, written before the screen is built or changed: who uses each thing, what
+they came to do, and how often (`docs/AGENT-RULES.md`, Design; the columns are explained in
+`docs/templates/SCREENS-template.md`). Started 2026-12-28 with the review before the first submission.
+
+## Signed out
+
+Files: apple/iOS/Views/SignInView.swift, index.html
+From: open
+For: start keeping memos on what they spend
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| Sign in with Apple | someone new, or back on a new device | get to their own purchases | rarely | |
+| Privacy, and Terms | someone deciding whether to trust it | know what happens to their data | rarely | |
+
+## Unexamined
+
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js
+From: open
+For: write about one purchase they have not thought about yet
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The suggestion | someone with a minute | remember one purchase without choosing which | most visits | |
+| Another suggestion | someone the first one says nothing to | be asked about something else | some visits | |
+| The purchases | someone with one in mind | write about that one | many visits | |
+
+## Purchase
+
+Files: apple/iOS/Views/EntryDetailView.swift, js/app.js
+From: Unexamined > an item
+For: write what a purchase was and what it meant
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The memo | anyone here | say what this was | most visits | |
+| Themes | someone who sees a pattern | put it with others like it | many visits | |
+| Every visit | someone who goes there often | see the other times | some visits | |
+| Drawing, Photos, and Files | someone with more than words | keep a picture or a receipt with it | some visits | |
+| Share | someone with a person in mind | show one memo to them | rarely | |
+| The amount and the bank's facts | someone checking | see what the bank said | rarely | |
+
+## Setting
+
+Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift
+From: Unexamined > an item > Every visit
+For: see everything they wrote about one place
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The visits | someone who goes there often | read what they wrote each time | most visits | |
+| Is this the place | someone on a first visit here | have the right address kept | rarely | |
+| Rename | someone whose bank writes odd names | call it what they call it | rarely | |
+
+## Narrative
+
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/ThreadRow.swift, js/app.js
+From: Narrative
+For: read a month of their money in order
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The month's purchases and memos | someone looking back | see what happened that month | most visits | |
+| The month arrows | someone with another month in mind | go to a different month | many visits | |
+| Spent, Paid or credited, and Memos | someone who wants the size of it | know how much, and how much is still unwritten | many visits | |
+| By category | someone comparing | see where more went than last month | some visits | |
+| Filter | someone after one kind | see only some of the month | rarely | |
+
+## Story
+
+Files: apple/iOS/Views/StoryViews.swift, js/app.js
+From: Story
+For: read their memos together, as a story
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The memos | someone reading back | read what they wrote | most visits | |
+| Themes | someone thinking of one part of life | read only what belongs to it | many visits | |
+| Month | someone after another time | read a different month, or all of it | some visits | |
+
+## Share
+
+Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, js/app.js
+From: Unexamined > an item > Share
+For: send one memo to somebody
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| Share | someone with a person in mind | send it | most visits | |
+| Picture, and Link | the same | choose what the other person gets | many visits | |
+| Mark the words that matter | someone who cares how it looks | make a few words stand out | some visits | |
+
+## Settings
+
+Files: apple/iOS/Views/SettingsView.swift, js/app.js
+From: Settings
+For: change what CentMemo uses, brings in, and shares
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| Color | someone making it theirs | change how it looks | some visits | |
+| Themes, and Starter themes | someone whose values changed | change the names they sort by | some visits | |
+| Bring in purchases | someone with a new month | get their latest purchases in | many visits | |
+| Your links | someone who shared | stop a page they shared from being seen | rarely | |
+| Connect Claude | someone who uses Claude | let their assistant read their memos | rarely | |
+| Account | someone leaving, or on a shared device | sign out or delete everything | rarely | |
+
+## Check this file
+
+Files: apple/iOS/Views/ImportCheckView.swift, js/app.js
+From: Settings > Import a CSV > an item
+For: make sure a bank's file is read the right way
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The questions | someone whose bank's file leaves something out | say what the file does not | most visits | |
+| The file's own purchases | the same | see that they are read right | most visits | |
+| Import | the same | bring them in | most visits | |

@@ -24,6 +24,7 @@ struct ThreadRow: View {
     }
 
     var body: some View {
+        let stacked = textSize.isAccessibilitySize
         HStack(alignment: .top, spacing: Spacing.s3) {
             ZStack(alignment: .top) {
                 Rectangle().fill(Color.brandBorder).frame(width: 2).frame(maxHeight: .infinity)
@@ -31,7 +32,7 @@ struct ThreadRow: View {
                     .fill(written ? hue : Color.brandBackground)
                     .overlay(Circle().strokeBorder(written ? hue : Color.brandBorder, lineWidth: 2))
                     .frame(width: written ? 14 : 10, height: written ? 14 : 10)
-                    .padding(.top, written ? 6 : 7)
+                    .padding(.top, written ? 10 : stacked ? 7 : 17)  // on the first line of its words
             }
             .frame(width: 16)
             .accessibilityHidden(true)
@@ -53,7 +54,6 @@ struct ThreadRow: View {
                 }
                 .padding(.vertical, Spacing.s2)
             } else {
-                let stacked = textSize.isAccessibilitySize
                 let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s1))
                     : AnyLayout(HStackLayout(spacing: Spacing.s2))
                 layout {
@@ -63,6 +63,7 @@ struct ThreadRow: View {
                     amount
                 }
                 .padding(.vertical, Spacing.s1 + 2)
+                .frame(minHeight: 44)  // the list's own least height, so the words stand in its middle
             }
         }
         .accessibilityElement(children: .combine)
