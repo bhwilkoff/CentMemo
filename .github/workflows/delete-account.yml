@@ -24,6 +24,7 @@ jobs:
       matrix:
         include:
           - {name: Delete iPhone, device: iPhone 17 Pro Max, args: '--only DeleteAccountUITests/testDeleteThrowawayAccount'}
+          - {name: iPhone wallet picture, device: iPhone 17 Pro Max, args: '--only WalletSyncUITests/testClaudeWalletChoice'}
           - {name: iPad again 1/2, device: iPad Pro 13-inch (M5), args: '--part 1/2'}
           - {name: iPad again big, device: iPad Pro 13-inch (M5), args: '--look big --only ScreensUITests'}
     steps:
