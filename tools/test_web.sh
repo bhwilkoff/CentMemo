@@ -27,7 +27,7 @@ for t in js/api.test.js \
 done
 
 # Every script must at least parse; a syntax error breaks the whole page.
-for f in js/*.js tv.js pulse/*.js; do
+for f in js/*.js tv/web/tv.js pulse/*.js; do
   if node --check "$f" 2>/dev/null; then
     printf '  ok    %-32s parses\n' "$f"
   else
@@ -40,7 +40,7 @@ done
 python3 - <<'PY' || fail=1
 import sys, glob
 bad = 0
-for f in ["css/styles.css", "tv.css"] + glob.glob("pulse/*.css"):
+for f in ["css/styles.css", "tv/web/tv.css"] + glob.glob("pulse/*.css"):
     s = open(f).read()
     ok = s.count('{') == s.count('}')
     bad += not ok
