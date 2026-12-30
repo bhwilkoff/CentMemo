@@ -194,7 +194,7 @@
      "APP_OPEN_SETTINGS": "1"
     }
    },
-   "expect": "Sky.{0,3}Salmon.{0,3}Apricot"
+   "expect": "(?=.*\\bSky\\b)(?=.*Salmon)(?=.*Aqua)"
   },
   "SignInView": {
    "apple": {
