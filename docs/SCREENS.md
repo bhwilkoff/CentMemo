@@ -24,8 +24,8 @@ For: write about one purchase they have not thought about yet
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The suggestion | someone with a minute | remember one purchase without choosing which | most visits | |
-| Another suggestion | someone the first one says nothing to | be asked about something else | some visits | |
 | The purchases | someone with one in mind | write about that one | many visits | |
+| Another suggestion | someone the first one says nothing to | be asked about something else | some visits | |
 
 ## Purchase
 
@@ -100,9 +100,9 @@ For: change what CentMemo uses, brings in, and shares
 
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
+| Bring in purchases | someone with a new month | get their latest purchases in | many visits | |
 | Color | someone making it theirs | change how it looks | some visits | |
 | Themes, and Starter themes | someone whose values changed | change the names they sort by | some visits | |
-| Bring in purchases | someone with a new month | get their latest purchases in | many visits | |
 | Your links | someone who shared | stop a page they shared from being seen | rarely | |
 | Connect Claude | someone who uses Claude | let their assistant read their memos | rarely | |
 | Account | someone leaving, or on a shared device | sign out or delete everything | rarely | |
