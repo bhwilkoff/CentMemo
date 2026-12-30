@@ -65,7 +65,7 @@
   },
   "page cast": {
    "web": {},
-   "expect": "Internet Archive"
+   "expect": "(?i)CentMemo"
   },
   "page connect": {
    "web": {},

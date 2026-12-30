@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wl4AajWIS61arBuhzx1pBFYocUGDo64zf/Q62TWNJi0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://qucsmmazfalbyduxlavl.supabase.co; connect-src 'self' https://qucsmmazfalbyduxlavl.supabase.co; font-src 'self'; manifest-src 'self'; frame-src 'none'; form-action 'self'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-326543HK+BFmFLpXysrWYamQnMpFn2e/Sm3gqyY9saI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://qucsmmazfalbyduxlavl.supabase.co; connect-src 'self' https://qucsmmazfalbyduxlavl.supabase.co; font-src 'self'; manifest-src 'self'; frame-src 'none'; form-action 'self'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>A memo on CentMemo</title>
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -29,6 +29,7 @@
         const box = document.createElement('div'); box.className = 'sp-gut';
         const p = document.createElement('p'); p.className = 'sp-none'; p.textContent = text; box.append(p);
         if (again) { const b = document.createElement('button'); b.textContent = 'Try again'; b.addEventListener('click', () => location.reload()); p.append(document.createElement('br'), document.createElement('br'), b); }
+        const home = document.createElement('a'); home.href = '/'; home.textContent = 'CentMemo'; p.append(document.createElement('br'), document.createElement('br'), home);
         page.append(box);
       };
       page.removeAttribute('aria-busy');
