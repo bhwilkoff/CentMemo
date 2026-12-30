@@ -17,7 +17,7 @@ For: start keeping memos on what they spend
 
 ## Unexamined
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css
 From: open
 For: write about one purchase they have not thought about yet
 
@@ -29,7 +29,7 @@ For: write about one purchase they have not thought about yet
 
 ## Purchase
 
-Files: apple/iOS/Views/EntryDetailView.swift, js/app.js, css/styles.css
+Files: apple/iOS/Views/EntryDetailView.swift, js/app.js, css/styles.css, index.html
 From: Unexamined > an item
 For: write what a purchase was and what it meant
 
@@ -44,7 +44,7 @@ For: write what a purchase was and what it meant
 
 ## Setting
 
-Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift
+Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift, index.html, css/styles.css
 From: Unexamined > an item > Every visit
 For: see everything they wrote about one place
 
@@ -56,7 +56,7 @@ For: see everything they wrote about one place
 
 ## Narrative
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/ThreadRow.swift, js/app.js
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/ThreadRow.swift, js/app.js, index.html, css/styles.css
 From: Narrative
 For: read a month of their money in order
 
@@ -70,7 +70,7 @@ For: read a month of their money in order
 
 ## Story
 
-Files: apple/iOS/Views/StoryViews.swift, js/app.js
+Files: apple/iOS/Views/StoryViews.swift, js/app.js, index.html, css/styles.css
 From: Story
 For: read their memos together, as a story
 
@@ -94,7 +94,7 @@ For: send one memo to somebody
 
 ## Settings
 
-Files: apple/iOS/Views/SettingsView.swift, js/app.js
+Files: apple/iOS/Views/SettingsView.swift, js/app.js, index.html, css/styles.css
 From: Settings
 For: change what CentMemo uses, brings in, and shares
 
@@ -109,7 +109,7 @@ For: change what CentMemo uses, brings in, and shares
 
 ## Check this file
 
-Files: apple/iOS/Views/ImportCheckView.swift, js/app.js
+Files: apple/iOS/Views/ImportCheckView.swift, js/app.js, index.html, css/styles.css
 From: Settings > Import a CSV > an item
 For: make sure a bank's file is read the right way
 
@@ -144,7 +144,7 @@ For: nothing yet: the scaffold of a platform ruled out (AUTONOMOUS_PROGRESS, tic
 
 ## Policies and help
 
-Files: privacy/index.html, support/index.html, terms/index.html
+Files: privacy/index.html, support/index.html, terms/index.html, css/styles.css
 Views: page privacy, page support, page terms
 From: open
 For: read what happens to their data, how to bring purchases in, and the terms
@@ -156,7 +156,7 @@ For: read what happens to their data, how to bring purchases in, and the terms
 
 ## Connect Claude
 
-Files: connect/index.html
+Files: connect/index.html, css/styles.css
 Views: page connect
 From: open
 For: let their assistant read their memos
@@ -169,7 +169,7 @@ For: let their assistant read their memos
 
 ## Approve Claude
 
-Files: oauth/consent/index.html
+Files: oauth/consent/index.html, css/styles.css
 Views: page oauth/consent
 From: open
 For: allow or refuse Claude's request to read their memos
@@ -181,7 +181,7 @@ For: allow or refuse Claude's request to read their memos
 
 ## Brand
 
-Files: brand/index.html
+Files: brand/index.html, css/styles.css
 Views: page brand
 From: open
 For: see the mark, colors, and type
