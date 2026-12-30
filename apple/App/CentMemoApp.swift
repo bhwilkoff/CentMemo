@@ -177,9 +177,17 @@ struct RootView: View {
         #if os(tvOS)
         ContentView_tvOS()
         #elseif os(macOS)
+        #if SHOTS
+        ContentView_macOS().shotsGallery()
+        #else
         ContentView_macOS()
+        #endif
+        #else
+        #if SHOTS
+        ContentView_iOS().shotsGallery()
         #else
         ContentView_iOS()
+        #endif
         #endif
     }
 }

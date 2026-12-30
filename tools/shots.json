@@ -4,6 +4,19 @@
   "web": {
    "stub": "tools/shots_web.js",
    "network": true
+  },
+  "apple": {
+   "project": "CentMemo.xcodeproj",
+   "scheme": "CentMemo",
+   "id": "com.learningischange.centmemo",
+   "prepare": "command -v xcodegen >/dev/null || brew install xcodegen; xcodegen generate",
+   "fixtures": [
+    "apple/Core/Shots/ShotsServer.swift",
+    "apple/Shots/Gallery.swift"
+   ],
+   "never_built": [
+    "qucsmmazfalbyduxlavl"
+   ]
   }
  },
  "fixture": {
@@ -90,29 +103,153 @@
   "page terms": {
    "web": {},
    "expect": "Terms Last updated"
+  },
+  "UnexaminedView": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "unexamined"
+    }
+   },
+   "expect": "First time here"
+  },
+  "LedgerView": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "ledger"
+    }
+   },
+   "expect": "\\bSpent\\b"
+  },
+  "StoryView": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "story"
+    }
+   },
+   "expect": "Every memo"
+  },
+  "EntryDetailView": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004"
+    }
+   },
+   "expect": "Every visit"
+  },
+  "SettingPageView": {
+   "apple": {
+    "door": {
+     "APP_START_SETTING": "Denver Zoo"
+    }
+   },
+   "expect": "Choose a different place|Use the statement name|On the statement|Rename"
+  },
+  "ShareMemoSheet": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004",
+     "APP_START_SHARE": "1"
+    }
+   },
+   "expect": "Paper"
+  },
+  "MakeLinkSheet": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004",
+     "APP_START_SHARE": "link"
+    }
+   },
+   "expect": "What leads|Parts of the page"
+  },
+  "InkSheet": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004",
+     "APP_START_INK": "1"
+    }
+   },
+   "expect": "(?=.*Drawing)(?=.*Cancel)(?=.*Done)"
+  },
+  "ShareThemeSheet": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "story",
+     "APP_START_THEME_SHARE": "Time with my kids"
+    }
+   },
+   "expect": "\\bPages\\b"
+  },
+  "SettingsView": {
+   "ios": {
+    "door": {
+     "APP_START_TAB": "settings"
+    }
+   },
+   "mac": {
+    "door": {
+     "APP_OPEN_SETTINGS": "1"
+    }
+   },
+   "expect": "Aqua.*Sky.*Salmon"
+  },
+  "SignInView": {
+   "apple": {
+    "door": {
+     "APP_SIGNED_OUT": "1"
+    }
+   },
+   "expect": "Every cent tells a story"
+  },
+  "ExportPathRows": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "In Venmo, tap Me"
+  },
+  "ImportCheckView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Check this file"
+  },
+  "SignedOutSettings": {
+   "mac": {
+    "door": {
+     "APP_SIGNED_OUT": "1",
+     "APP_OPEN_SETTINGS": "1"
+    }
+   },
+   "expect": "Sign in to see your settings"
+  },
+  "StarterThemeRows": {
+   "mac": {
+    "door": {
+     "APP_OPEN_SETTINGS": "1",
+     "APP_START_PANE": "themes"
+    }
+   },
+   "expect": "Starter themes"
+  },
+  "ContentView_macOS": {
+   "mac": {},
+   "expect": "Choose a purchase",
+   "same_as": "UnexaminedView"
+  },
+  "dialog ask in app.js": {
+   "web": {
+    "open": "/#/settings",
+    "do": [
+     "click:ul.list button.btn-quiet"
+    ]
+   },
+   "expect": "It comes off every memo"
   }
  },
- "cannot": {},
- "owed": [
-  "AppRoot",
-  "ContentView_macOS",
-  "ContentView_tvOS, navigationDestination",
-  "EntryDetailView",
-  "ExportPathRows",
-  "HomeView_tvOS",
-  "ImportCheckView",
-  "InkSheet",
-  "LedgerView",
-  "MakeLinkSheet",
-  "SettingPageView",
-  "SettingsView",
-  "ShareMemoSheet",
-  "ShareThemeSheet",
-  "SignInView",
-  "SignedOutSettings",
-  "StarterThemeRows",
-  "StoryView",
-  "UnexaminedView",
-  "dialog ask in app.js"
- ]
+ "cannot": {
+  "android:AppRoot": "CentMemo ships no Android app (Decision 055); the Android folder is the template's empty shell.",
+  "HomeView_tvOS": "CentMemo ships no Apple TV app (Decision 055).",
+  "ContentView_tvOS, navigationDestination": "CentMemo ships no Apple TV app (Decision 055)."
+ },
+ "owed": []
 }
