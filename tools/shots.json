@@ -113,7 +113,6 @@
   "StarterThemeRows",
   "StoryView",
   "UnexaminedView",
-  "dialog ask in app.js",
-  "dialog askToExit in tv.js"
+  "dialog ask in app.js"
  ]
 }

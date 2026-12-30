@@ -7,7 +7,7 @@
  */
 import fs from 'fs';
 
-const src = fs.readFileSync('tv.js', 'utf8');
+const src = fs.readFileSync('tv/web/tv.js', 'utf8');
 
 const CASES = [
   ['webOS (LG)',    'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.31 Safari/537.36 WebAppManager', 'tv-webos'],

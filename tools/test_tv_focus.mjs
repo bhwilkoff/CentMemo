@@ -131,7 +131,7 @@ for (let i = 0; i < 5; i++) rowA.push(card(`A${i}`, 96 + i * 220, 200));
 for (let i = 0; i < 5; i++) rowB.push(card(`B${i}`, 96 + i * 220, 600));
 
 // Load the real tv.js
-const src = read('tv.js');
+const src = read('tv/web/tv.js');
 new Function(src)();
 
 function press(keyCode) {
@@ -246,7 +246,7 @@ check('FOCUSABLE honours tabindex="-1" on every row, not just the last',
    line back reported four false positives on multi-declaration lines. */
 {
   const unfallbacked = [];
-  for (const f of ['css/styles.css', 'tv.css']) {
+  for (const f of ['css/styles.css', 'tv/web/tv.css']) {
     if (!fs.existsSync(path.join(ROOT, f))) continue;
     const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
     const MODERN = /\d(?:cq[iwhb]|cqmin|cqmax|dvh|dvw|svh|svw|lvh|lvw)\b/;

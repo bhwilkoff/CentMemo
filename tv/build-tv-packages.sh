@@ -24,7 +24,7 @@ TARGET="${1:-all}"
 
 # The shared app payload. Keep this list in sync with sw.js SHELL_URLS — both
 # describe "what the app is made of".
-APP_FILES=(index.html tv.css tv.js manifest.json)
+APP_FILES=(index.html manifest.json)
 APP_DIRS=(assets)
 # From js/ the viewer needs ONLY api.js. app.js and whats-new.js belong to the
 # curator dashboard at /curate/ — dead weight in a TV package, and webOS's
@@ -55,6 +55,7 @@ stage() {
   for f in "${APP_FILES[@]}"; do
     [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$dest/" || echo "  (skip missing $f)"
   done
+  cp "$ROOT/tv/web/tv.js" "$ROOT/tv/web/tv.css" "$dest/"
   for d in "${APP_DIRS[@]}"; do
     [ -d "$ROOT/$d" ] && cp -R "$ROOT/$d" "$dest/" || true
   done

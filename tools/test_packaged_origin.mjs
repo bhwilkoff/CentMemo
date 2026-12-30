@@ -66,8 +66,10 @@ if (!m) {
 
 // The list tv/build-tv-packages.sh stages (APP_FILES + APP_JS + APP_CSS). Staged
 // css lands at css/<name>, the same relative path as the source.
+// The TV layer lives in tv/web/ and is staged at the package's root.
+const source = (f) => (f.startsWith('tv.') ? `tv/web/${f}` : f);
 const SHARED = ['index.html', 'tv.js', 'tv.css', 'js/api.js', 'js/app.js', 'css/styles.css']
-  .filter((f) => fs.existsSync(path.join(ROOT, f)));
+  .filter((f) => fs.existsSync(path.join(ROOT, source(f))));
 const html = read('index.html');
 const pageScripts = [...html.matchAll(/src="(js\/[A-Za-z0-9._-]+\.js)"/g)].map((x) => x[1]);
 
@@ -83,13 +85,13 @@ for (const pkg of ['webos', 'tizen']) {
   // once. Only a CURRENT stage that still differs means staging is broken.
   const stale = SHARED
     .filter((f) => fs.existsSync(path.join(dir, f)))
-    .filter((f) => fs.statSync(path.join(ROOT, f)).mtimeMs > fs.statSync(path.join(dir, f)).mtimeMs);
+    .filter((f) => fs.statSync(path.join(ROOT, source(f))).mtimeMs > fs.statSync(path.join(dir, f)).mtimeMs);
   if (stale.length) {
     skipped(`${pkg} staged before ${stale.join(', ')} changed (run tv/build-tv-packages.sh ${pkg})`);
     continue;
   }
   for (const f of SHARED) {
-    const a = fs.readFileSync(path.join(ROOT, f));
+    const a = fs.readFileSync(path.join(ROOT, source(f)));
     const b = fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f)) : null;
     truthy(`${pkg}/${f} matches the shared source`, b && a.equals(b), b ? 'differs' : 'missing');
   }
