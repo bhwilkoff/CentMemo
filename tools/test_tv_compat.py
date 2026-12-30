@@ -11,7 +11,7 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS = ['css/styles.css', 'tv.css']
+CSS = ['css/styles.css', 'tv/web/tv.css']
 
 def strip_comments(s):
     return re.sub(r'/\*.*?\*/', '', s, flags=re.S)
@@ -22,7 +22,7 @@ def css_problems(name, s):
     for m in re.finditer(r'(?<![-\w])(inset|padding-inline|margin-inline|padding-block|margin-block)\s*:', s):
         out.append(f'{name}: `{m.group(1)}` shorthand needs Chromium 87; write top/right/bottom/left')
     for sel in re.findall(r'([^{}]+)\{', s):
-        if ':focus-visible' in sel and (',' in sel or name == 'tv.css'):
+        if ':focus-visible' in sel and (',' in sel or name == 'tv/web/tv.css'):
             out.append(f'{name}: `{sel.strip()[:60]}`: Chromium 85 drops a rule list holding :focus-visible')
     # color-mix() outside an @supports block: with var() inside it voids the fallback
     depth_supports = [m.start() for m in re.finditer(r'@supports[^{]*color-mix', s)]
