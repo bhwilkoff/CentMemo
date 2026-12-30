@@ -29,7 +29,7 @@ For: write about one purchase they have not thought about yet
 
 ## Purchase
 
-Files: apple/iOS/Views/EntryDetailView.swift, js/app.js
+Files: apple/iOS/Views/EntryDetailView.swift, js/app.js, css/styles.css
 From: Unexamined > an item
 For: write what a purchase was and what it meant
 
@@ -118,3 +118,26 @@ For: make sure a bank's file is read the right way
 | The questions | someone whose bank's file leaves something out | say what the file does not | most visits | |
 | The file's own purchases | the same | see that they are read right | most visits | |
 | Import | the same | bring them in | most visits | |
+
+## A shared memo
+
+Files: s/index.html, js/money/story-page.js, css/story-page.css
+Views: page s
+From: open
+For: read a memo someone sent
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The memo | a friend or relative with the link | read what they wrote | most visits | |
+| CentMemo | someone whose link no longer works, or who wonders what this is | find out where this came from | some visits | |
+
+## Cast receiver
+
+Files: cast/index.html
+Views: page cast
+From: open
+For: nothing yet: the scaffold of a platform ruled out (AUTONOMOUS_PROGRESS, tick 5)
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The name | someone who came to this address | know whose page it is | rarely | |
