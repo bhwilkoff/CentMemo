@@ -47,6 +47,7 @@
 .sp-end b { font: 600 1rem var(--sp-display); color: var(--sp-ink); }
 .sp-end a { color: inherit; }
 .sp-none { max-width: 34em; margin: 0 auto; padding-block: 18vh; }
+.sp-none a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 
 /* W7: a memo link's pictures, first on the page, each in its own shape, on paper. */
 .sp-pics { display: grid; gap: 8px; }
