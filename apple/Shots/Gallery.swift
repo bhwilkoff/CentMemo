@@ -16,6 +16,9 @@ struct Gallery: ViewModifier {
                 case "ExportPathRows":
                     NavigationStack {
                         Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+                            #if os(macOS)
+                            .formStyle(.grouped)
+                            #endif
                             .grounded()
                             .navigationTitle("Where to get a CSV")
                             .inlineTitle()

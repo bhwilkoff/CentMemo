@@ -91,6 +91,17 @@ nonisolated enum ShotsServer {
         }
     }
 
+    /// The names at the top level of a PostgREST select: "id,memos!inner(body,x(y))" asks for id and memos.
+    private static func columns(_ select: String) -> Set<String> {
+        var out: Set<String> = [], name = "", depth = 0
+        for c in select + "," {
+            if c == "(" { depth += 1 } else if c == ")" { depth -= 1 } else if depth == 0 {
+                if c == "," { out.insert(String(name.prefix { $0 != "!" })); name = "" } else { name.append(c) }
+            }
+        }
+        return out
+    }
+
     static func answer(_ path: String, _ query: [URLQueryItem], _ method: String) throws -> Data {
         var out: [[String: Any]] = []
         if path == "rest/v1/rpc/memo_suggestions" {
@@ -120,6 +131,11 @@ nonisolated enum ShotsServer {
             }
             out = Array(out.dropFirst(Int(value("offset") ?? "") ?? 0))
             if let limit = value("limit").flatMap(Int.init) { out = Array(out.prefix(limit)) }
+            // Only the columns asked for, as the server answers: some rows are read as text alone.
+            if let select = value("select"), select != "*" {
+                let asked = columns(select)
+                out = out.map { row in row.filter { asked.contains($0.key) } }
+            }
         }
         return try JSONSerialization.data(withJSONObject: out)
     }

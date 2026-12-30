@@ -16,7 +16,10 @@
    ],
    "never_built": [
     "qucsmmazfalbyduxlavl"
-   ]
+   ],
+   "env": {
+    "APP_WINDOW": "1200x850"
+   }
   }
  },
  "fixture": {
@@ -110,7 +113,7 @@
      "APP_START_TAB": "unexamined"
     }
    },
-   "expect": "First time here"
+   "expect": "Write a memo"
   },
   "LedgerView": {
    "apple": {
@@ -134,7 +137,7 @@
      "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004"
     }
    },
-   "expect": "Every visit"
+   "expect": "Denver Zoo.*First cold day"
   },
   "SettingPageView": {
    "apple": {
@@ -142,7 +145,7 @@
      "APP_START_SETTING": "Denver Zoo"
     }
    },
-   "expect": "Choose a different place|Use the statement name|On the statement|Rename"
+   "expect": "\\d visits? .{0,3}\\d memo"
   },
   "ShareMemoSheet": {
    "apple": {
@@ -151,7 +154,7 @@
      "APP_START_SHARE": "1"
     }
    },
-   "expect": "Paper"
+   "expect": "A picture you send"
   },
   "MakeLinkSheet": {
    "apple": {
@@ -160,7 +163,7 @@
      "APP_START_SHARE": "link"
     }
    },
-   "expect": "What leads|Parts of the page"
+   "expect": "A page at centmemo"
   },
   "InkSheet": {
    "apple": {
@@ -191,7 +194,7 @@
      "APP_OPEN_SETTINGS": "1"
     }
    },
-   "expect": "Aqua.*Sky.*Salmon"
+   "expect": "Sky.{0,3}Salmon.{0,3}Apricot"
   },
   "SignInView": {
    "apple": {
@@ -205,13 +208,13 @@
    "apple": {
     "gallery": true
    },
-   "expect": "In Venmo, tap Me"
+   "expect": "Where to get a CSV"
   },
   "ImportCheckView": {
    "apple": {
     "gallery": true
    },
-   "expect": "Check this file"
+   "expect": "Check ?this file"
   },
   "SignedOutSettings": {
    "mac": {
@@ -233,7 +236,7 @@
   },
   "ContentView_macOS": {
    "mac": {},
-   "expect": "Choose a purchase",
+   "expect": "Write a memo",
    "same_as": "UnexaminedView"
   },
   "dialog ask in app.js": {

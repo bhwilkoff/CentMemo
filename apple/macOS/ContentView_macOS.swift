@@ -62,6 +62,16 @@ struct ContentView_macOS: View {
             }
             // Each section opens its own first purchase.
             .onChange(of: store.selectedTab) { pane.route = nil }
+            #if DEBUG
+            // DEBUG door APP_START_SETTING: the list picks its first purchase after the door's
+            // page was pushed, which clears it, so the page is pushed again once that is done.
+            .task {
+                guard let name = ProcessInfo.processInfo.environment["APP_START_SETTING"] else { return }
+                try? await Task.sleep(for: .seconds(3))
+                store.navigationPath = NavigationPath()
+                store.navigationPath.append(SettingRoute(name: name))
+            }
+            #endif
         } else {
             SignInView()
         }
