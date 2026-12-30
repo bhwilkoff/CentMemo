@@ -510,6 +510,8 @@ struct MemoEditor: NSViewRepresentable {
         tc.containerSize = NSSize(width: w, height: .greatestFiniteMagnitude)
         lm.ensureLayout(for: tc)
         let h = lm.usedRect(for: tc).height + nsView.textContainerInset.height * 2
+        // A probe at another width must not stay: a zero-width one left a saved memo undrawn.
+        if nsView.bounds.width > 0 { tc.containerSize = NSSize(width: nsView.bounds.width, height: .greatestFiniteMagnitude) }
         return CGSize(width: w, height: max(minHeight, h))
     }
 
