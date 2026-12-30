@@ -141,3 +141,52 @@ For: nothing yet: the scaffold of a platform ruled out (AUTONOMOUS_PROGRESS, tic
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The name | someone who came to this address | know whose page it is | rarely | |
+
+## Policies and help
+
+Files: privacy/index.html, support/index.html, terms/index.html
+Views: page privacy, page support, page terms
+From: open
+For: read what happens to their data, how to bring purchases in, and the terms
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The page's words | someone deciding whether to trust it, or stuck | find the answer they came for | most visits | |
+| CentMemo | someone who came from a link | get to the app | some visits | |
+
+## Connect Claude
+
+Files: connect/index.html
+Views: page connect
+From: open
+For: let their assistant read their memos
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The steps | someone who uses Claude | add CentMemo to it | most visits | |
+| What Claude can read | someone deciding | know what it will see | many visits | |
+| CentMemo | someone who came from a link | get to the app | some visits | |
+
+## Approve Claude
+
+Files: oauth/consent/index.html
+Views: page oauth/consent
+From: open
+For: allow or refuse Claude's request to read their memos
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The message, or the request | someone connecting Claude | see what is being asked and answer it | most visits | |
+| Privacy | someone deciding | know what happens to their data | rarely | |
+
+## Brand
+
+Files: brand/index.html
+Views: page brand
+From: open
+For: see the mark, colors, and type
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The mark, and the colors | someone writing about CentMemo, or making something for it | use them as they are | most visits | |
+| CentMemo | someone who came from a link | get to the app | some visits | |
