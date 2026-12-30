@@ -65,7 +65,7 @@
   },
   "page cast": {
    "web": {},
-   "expect": "(?i)CentMemo"
+   "expect": "(?i)^\\s*CentMemo\\s*$"
   },
   "page connect": {
    "web": {},
