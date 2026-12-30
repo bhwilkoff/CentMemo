@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "app": {
+  "web": {
+   "stub": "tools/shots_web.js",
+   "network": true
+  }
+ },
+ "fixture": {
+  "version": 1,
+  "now": "2026-06-15T19:00:00-06:00"
+ },
+ "never_says": [
+  "Something went wrong",
+  "Couldn't load",
+  "couldn’t load",
+  "NO SUCH SCREEN"
+ ],
+ "routes": {
+  "view unexamined": {
+   "web": {
+    "open": "/#/unexamined"
+   },
+   "expect": "Unexamined.*Write a memo"
+  },
+  "view ledger": {
+   "web": {
+    "open": "/#/ledger"
+   },
+   "expect": "June 2026 Spent"
+  },
+  "view story": {
+   "web": {
+    "open": "/#/story"
+   },
+   "expect": "Story Month Every memo"
+  },
+  "view import": {
+   "web": {
+    "open": "/#/import"
+   },
+   "expect": "Choose a CSV from your bank"
+  },
+  "view settings": {
+   "web": {
+    "open": "/#/settings"
+   },
+   "expect": "Color Aqua Sky Salmon"
+  },
+  "view txn": {
+   "web": {
+    "open": "/#/t/a0000000-0000-4000-8000-000000000004"
+   },
+   "expect": "kids raced to the penguins"
+  },
+  "view setting": {
+   "web": {
+    "open": "/#/setting/Denver%20Zoo"
+   },
+   "expect": "Denver Zoo"
+  },
+  "page brand": {
+   "web": {},
+   "expect": "The brand is a pencil on paper"
+  },
+  "page cast": {
+   "web": {},
+   "expect": "Internet Archive"
+  },
+  "page connect": {
+   "web": {},
+   "expect": "Connect Claude.*read your CentMemo"
+  },
+  "page oauth/consent": {
+   "web": {},
+   "expect": "nothing to answer here yet"
+  },
+  "page privacy": {
+   "web": {},
+   "expect": "Privacy Last updated"
+  },
+  "page s": {
+   "web": {},
+   "expect": "There is no page at this address"
+  },
+  "page support": {
+   "web": {},
+   "expect": "Bring in your purchases"
+  },
+  "page terms": {
+   "web": {},
+   "expect": "Terms Last updated"
+  }
+ },
+ "cannot": {},
+ "owed": [
+  "AppRoot",
+  "ContentView_macOS",
+  "ContentView_tvOS, navigationDestination",
+  "EntryDetailView",
+  "ExportPathRows",
+  "HomeView_tvOS",
+  "ImportCheckView",
+  "InkSheet",
+  "LedgerView",
+  "MakeLinkSheet",
+  "SettingPageView",
+  "SettingsView",
+  "ShareMemoSheet",
+  "ShareThemeSheet",
+  "SignInView",
+  "SignedOutSettings",
+  "StarterThemeRows",
+  "StoryView",
+  "UnexaminedView",
+  "dialog ask in app.js",
+  "dialog askToExit in tv.js"
+ ]
+}
