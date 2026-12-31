@@ -168,7 +168,7 @@
      "APP_START_SHARE": "1"
     }
    },
-   "expect": "(?s)^(?!.*A page at)(?=.*Mark the words)(?=.*Pencil)"
+   "expect": "(?s)^(?!.*A page at)(?=.*(A picture you send|Mark the words))(?=.*First cold day)"
   },
   "MakeLinkSheet": {
    "apple": {
