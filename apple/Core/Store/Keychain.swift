@@ -1,10 +1,32 @@
 import Foundation
 import Security
 
+/// Where `Keychain` keeps its items.
+nonisolated protocol SecretStore: Sendable {
+    func save(_ data: Data, account: String)
+    func load(account: String) -> Data?
+    func delete(account: String)
+}
+
 /// The session lives in the Keychain, never in UserDefaults (AGENTS.md: secrets
 /// never in cleartext on disk). This-device-only: a restored backup signs out.
 /// The Wallet extension shares it through the App Group (Shared.group).
 nonisolated enum Keychain {
+    /// The Core tests keep their items in memory. A test run has no business in a Mac's
+    /// keychains, and under mac-runner, whose HOME holds none, SecItemAdd raises a dialog
+    /// and never returns.
+    #if CORE_TESTS
+    static let store: any SecretStore = MemorySecrets()
+    #else
+    static let store: any SecretStore = SystemKeychain()
+    #endif
+
+    static func save(_ data: Data, account: String) { store.save(data, account: account) }
+    static func load(account: String) -> Data? { store.load(account: account) }
+    static func delete(account: String) { store.delete(account: account) }
+}
+
+nonisolated struct SystemKeychain: SecretStore {
     /// On a Mac a test run is the same app as the TestFlight one, so it keeps its fake
     /// sign-in in a slot of its own and never reads or replaces the person's.
     private static let service: String = {
@@ -28,8 +50,8 @@ nonisolated enum Keychain {
         return q
     }
 
-    static func save(_ data: Data, account: String) {
-        let base = item(account, protected: true)
+    func save(_ data: Data, account: String) {
+        let base = Self.item(account, protected: true)
         SecItemDelete(base as CFDictionary)
         var add = base
         add[kSecValueData as String] = data
@@ -42,16 +64,16 @@ nonisolated enum Keychain {
         if SecItemAdd(grouped as CFDictionary, nil) == errSecSuccess { return }
         if SecItemAdd(add as CFDictionary, nil) == errSecSuccess { return }
         #if os(macOS)
-        var plain = item(account, protected: false)
+        var plain = Self.item(account, protected: false)
         SecItemDelete(plain as CFDictionary)
         plain[kSecValueData as String] = data
         SecItemAdd(plain as CFDictionary, nil)
         #endif
     }
 
-    static func load(account: String) -> Data? {
+    func load(account: String) -> Data? {
         func read(_ protected: Bool) -> Data? {
-            var q = item(account, protected: protected)
+            var q = Self.item(account, protected: protected)
             q[kSecReturnData as String] = true
             q[kSecMatchLimit as String] = kSecMatchLimitOne
             var out: AnyObject?
@@ -60,7 +82,7 @@ nonisolated enum Keychain {
         return read(true)
     }
 
-    static func delete(account: String) {
-        SecItemDelete(item(account, protected: true) as CFDictionary)
+    func delete(account: String) {
+        SecItemDelete(Self.item(account, protected: true) as CFDictionary)
     }
 }
