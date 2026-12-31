@@ -18,7 +18,7 @@ For: start keeping memos on what they spend
 
 ## Unexamined
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css
 Views: UnexaminedView, ContentView_macOS
 From: open
 For: write about one purchase they have not thought about yet
@@ -26,12 +26,12 @@ For: write about one purchase they have not thought about yet
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The suggestion | someone with a minute | remember one purchase without choosing which | most visits | |
-| Another suggestion | someone the first one says nothing to | be asked about something else | some visits | |
 | The purchases | someone with one in mind | write about that one | many visits | |
+| Another suggestion | someone the first one says nothing to | be asked about something else | some visits | |
 
 ## Purchase
 
-Files: apple/iOS/Views/EntryDetailView.swift, js/app.js
+Files: apple/iOS/Views/EntryDetailView.swift, js/app.js, css/styles.css, index.html
 Views: EntryDetailView
 From: Unexamined > an item
 For: write what a purchase was and what it meant
@@ -60,7 +60,7 @@ For: add a drawing or handwriting to one memo
 
 ## Setting
 
-Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift
+Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift, index.html, css/styles.css
 Views: SettingPageView
 From: Unexamined > an item > Every visit
 For: see everything they wrote about one place
@@ -73,7 +73,7 @@ For: see everything they wrote about one place
 
 ## Narrative
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/ThreadRow.swift, js/app.js
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/ThreadRow.swift, js/app.js, index.html, css/styles.css
 Views: LedgerView
 From: Narrative
 For: read a month of their money in order
@@ -88,7 +88,7 @@ For: read a month of their money in order
 
 ## Story
 
-Files: apple/iOS/Views/StoryViews.swift, js/app.js
+Files: apple/iOS/Views/StoryViews.swift, js/app.js, index.html, css/styles.css
 Views: StoryView
 From: Story
 For: read their memos together, as a story
@@ -114,7 +114,7 @@ For: send one memo to somebody
 
 ## Share a theme
 
-Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, js/app.js
+Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, js/app.js, index.html, css/styles.css
 Views: ShareThemeSheet
 From: Story > an item > Share this theme
 For: send the memos of one theme to somebody
@@ -127,23 +127,23 @@ For: send the memos of one theme to somebody
 
 ## Settings
 
-Files: apple/iOS/Views/SettingsView.swift, js/app.js
+Files: apple/iOS/Views/SettingsView.swift, js/app.js, index.html, css/styles.css
 Views: SettingsView
 From: Settings
 For: change what CentMemo uses, brings in, and shares
 
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
+| Bring in purchases | someone with a new month | get their latest purchases in | many visits | |
 | Color | someone making it theirs | change how it looks | some visits | |
 | Themes, and Starter themes | someone whose values changed | change the names they sort by | some visits | |
-| Bring in purchases | someone with a new month | get their latest purchases in | many visits | |
 | Your links | someone who shared | stop a page they shared from being seen | rarely | |
 | Connect Claude | someone who uses Claude | let their assistant read their memos | rarely | |
 | Account | someone leaving, or on a shared device | sign out or delete everything | rarely | |
 
 ## Check this file
 
-Files: apple/iOS/Views/ImportCheckView.swift, js/app.js
+Files: apple/iOS/Views/ImportCheckView.swift, js/app.js, index.html, css/styles.css
 Views: ImportCheckView
 From: Settings > Import a CSV > an item
 For: make sure a bank's file is read the right way
@@ -153,3 +153,75 @@ For: make sure a bank's file is read the right way
 | The questions | someone whose bank's file leaves something out | say what the file does not | most visits | |
 | The file's own purchases | the same | see that they are read right | most visits | |
 | Import | the same | bring them in | most visits | |
+
+## A shared memo
+
+Files: s/index.html, js/money/story-page.js, css/story-page.css
+Views: page s
+From: open
+For: read a memo someone sent
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The memo | a friend or relative with the link | read what they wrote | most visits | |
+| CentMemo | someone whose link no longer works, or who wonders what this is | find out where this came from | some visits | |
+
+## Cast receiver
+
+Files: cast/index.html
+Views: page cast
+From: open
+For: nothing yet: the scaffold of a platform ruled out (AUTONOMOUS_PROGRESS, tick 5)
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The name | someone who came to this address | know whose page it is | rarely | |
+
+## Policies and help
+
+Files: privacy/index.html, support/index.html, terms/index.html, css/styles.css
+Views: page privacy, page support, page terms
+From: open
+For: read what happens to their data, how to bring purchases in, and the terms
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The page's words | someone deciding whether to trust it, or stuck | find the answer they came for | most visits | |
+| CentMemo | someone who came from a link | get to the app | some visits | |
+
+## Connect Claude
+
+Files: connect/index.html, css/styles.css
+Views: page connect
+From: open
+For: let their assistant read their memos
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The steps | someone who uses Claude | add CentMemo to it | most visits | |
+| What Claude can read | someone deciding | know what it will see | many visits | |
+| CentMemo | someone who came from a link | get to the app | some visits | |
+
+## Approve Claude
+
+Files: oauth/consent/index.html, css/styles.css
+Views: page oauth/consent
+From: open
+For: allow or refuse Claude's request to read their memos
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The message, or the request | someone connecting Claude | see what is being asked and answer it | most visits | |
+| Privacy | someone deciding | know what happens to their data | rarely | |
+
+## Brand
+
+Files: brand/index.html, css/styles.css
+Views: page brand
+From: open
+For: see the mark, colors, and type
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The mark, and the colors | someone writing about CentMemo, or making something for it | use them as they are | most visits | |
+| CentMemo | someone who came from a link | get to the app | some visits | |

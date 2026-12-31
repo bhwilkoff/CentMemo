@@ -1,0 +1,98 @@
+[
+ {
+  "screen": "page brand",
+  "device": "web, 1440 wide",
+  "what": "Finding (level 2): in the color row, the \"Aqua\" name and hex line sit higher than those for Paper, Ink, and Sanguine, because Aqua's two-line caption changes the row spacing. Top-align each swatch's rows.",
+  "look": "9730a910a917d1b2",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page cast",
+  "device": "web, 1440 wide",
+  "what": "The screen is black with only a loading spinner and a name at the bottom, and no content is shown (The whole screen above CENTMEMO)",
+  "look": "f8e3b310495131d0",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page cast",
+  "device": "web, 375 wide",
+  "what": "The screen is black with only a small loading spinner and a name at the bottom, and no content is shown (The whole screen above CENTMEMO)",
+  "look": "f8e3b310495131d0",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page connect",
+  "device": "web, 1440 wide",
+  "what": "Finding (level 2): the table calls themes \"value\" and \"values\" (\"merchant, category, value, amount\", \"the values you named\"), which also reads like a money value. The app calls them \"Themes\". Say \"theme\" and \"themes\".",
+  "look": "44c36fed45073f82",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page oauth/consent",
+  "device": "web, 1440 wide",
+  "what": "Finding (level 2): a plain \"nothing to answer here yet\" note is drawn as a red error in a tinted box. mobile-first-density-design: \"never use a semantic color for chrome\". Set it as ordinary body text.",
+  "look": "97229595004f7cd7",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page oauth/consent",
+  "device": "web, 375 wide",
+  "what": "Finding (level 2): a plain \"nothing to answer here yet\" note is drawn as a red error in a tinted box. mobile-first-density-design: \"never use a semantic color for chrome\". Set it as ordinary body text.",
+  "look": "97229595004f7cd7",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page privacy",
+  "device": "web, 1440 wide",
+  "what": "Finding (level 2): Privacy says \"themes\" in one section, then \"your memos and the values you name\" in the next, for the same thing. The app and docs/SCREENS.md call them \"Themes\". Say \"themes\".",
+  "look": "d7980f36cf8fe038",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page s",
+  "device": "web, 1440 wide",
+  "what": "The screen shows a missing-page error instead of the memo, so there is nothing to read (\"There is no page at this address. The link may have been cut short.\", top middle)",
+  "look": "1fc3417c3dd82db5",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "page s",
+  "device": "web, 375 wide",
+  "what": "The screen shows a missing-page error instead of the memo, so there is nothing to read (\"There is no page at this address. The link may have been cut short.\", upper part)",
+  "look": "1fc3417c3dd82db5",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "view setting",
+  "device": "web, 1440 wide",
+  "what": "Finding (level 2), confirmed: the \"DZ\" tile (y 166 to 221) sits wholly below \"Denver Zoo\" (about y 135 to 158), level with the count line and Rename, so it does not read as belonging to the name. `docs/DESIGN-COPY-REVIEW.md` names \"columns that do not line up\". Fix: top-align the tile with the name.",
+  "look": "18e831f3353c0706",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "view setting",
+  "device": "web, 1440 wide",
+  "what": "Finding (level 2), confirmed: the Back arrow starts at about x 218 and the tile's left edge is at x 204, so the arrow stands about 14 px right of the column edge. `docs/DESIGN-COPY-REVIEW.md` names \"columns that do not line up\". Fix: align the arrow with the tile's left edge and keep Back's touch ta",
+  "look": "18e831f3353c0706",
+  "seen": "2026-12-30",
+  "pr": 56
+ },
+ {
+  "screen": "view txn",
+  "device": "web, 375 wide",
+  "what": "Finding (level 2), confirmed: \"Skip\" starts about 33 px from the left edge, while Back, the tile, Memo, the fields, and Themes start at 16 px, so it is indented about 17 px. `docs/DESIGN-COPY-REVIEW.md` names \"columns that do not line up\" as a fault to look for. Fix: put the Skip label on the column",
+  "look": "853d7824ca2db451",
+  "seen": "2026-12-30",
+  "pr": 56
+ }
+]
