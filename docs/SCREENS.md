@@ -55,6 +55,7 @@ For: add a drawing or handwriting to one memo
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The page | someone with more than words | draw or write on it | most visits | |
+| Add as words | the same | have their handwriting typed into the memo | some visits | |
 | Done, and Cancel | the same | keep it, or not | most visits | |
 
 ## Setting
@@ -113,7 +114,7 @@ For: send one memo to somebody
 
 ## Share a theme
 
-Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift
+Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, js/app.js
 Views: ShareThemeSheet
 From: Story > an item > Share this theme
 For: send the memos of one theme to somebody
