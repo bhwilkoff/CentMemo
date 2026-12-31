@@ -18,7 +18,7 @@ For: start keeping memos on what they spend
 
 ## Unexamined
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css, apple/App/CentMemoApp.swift, apple/macOS/ContentView_macOS.swift
 Views: UnexaminedView, ContentView_macOS
 From: open
 For: write about one purchase they have not thought about yet
@@ -143,7 +143,7 @@ For: change what CentMemo uses, brings in, and shares
 
 ## Check this file
 
-Files: apple/iOS/Views/ImportCheckView.swift, js/app.js, index.html, css/styles.css
+Files: apple/iOS/Views/ImportCheckView.swift, js/app.js, index.html, css/styles.css, apple/Shots/Gallery.swift
 Views: ImportCheckView
 From: Settings > Import a CSV > an item
 For: make sure a bank's file is read the right way
