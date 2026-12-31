@@ -84,9 +84,10 @@ struct ShareStudio<Card: View, Choices: View, Send: View>: View {
                 if room >= StudioRoom.beside {
                     HStack(spacing: 0) {
                         // The card fits the height there is: a phone held sideways has little.
+                        // Where there is more, it starts level with its choices.
                         GeometryReader { space in
                             preview(maxWidth: space.size.width - PaneEdges.pane * 2, maxHeight: min(560, space.size.height - Spacing.s3 * 2))
-                                .frame(width: space.size.width, height: space.size.height)
+                                .frame(width: space.size.width, height: space.size.height, alignment: .top)
                         }
                         Form { choices().listRowBackground(Color.brandSurface) }.cardForm().padding(.leading, StudioRoom.gap).frame(width: choicesWidth)
                     }
