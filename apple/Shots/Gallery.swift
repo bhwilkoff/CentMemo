@@ -46,6 +46,18 @@ struct Gallery: ViewModifier {
                     shown = name
                 }
             }
+            #if os(macOS)
+            .task {
+                // GitHub's Mac opens the app from a script, behind whatever is there, and a web page draws nothing
+                // in a window nobody can see. A person has it in front. Never on the owner's Mac, which runs jobs too.
+                guard ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted" else { return }
+                NSApp.activate()
+                for _ in 0..<24 {
+                    NSApp.windows.filter { $0.isVisible && !$0.occlusionState.contains(.visible) }.forEach { $0.orderFrontRegardless() }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+            }
+            #endif
     }
 
     private struct Screen: Identifiable { let name: String; var id: String { name } }
