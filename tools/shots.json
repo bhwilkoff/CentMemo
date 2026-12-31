@@ -1,5 +1,19 @@
 {
  "version": 1,
+ "platforms": {
+  "ships": {
+   "iPhone": "App Store, waiting for review",
+   "iPad": "The same App Store app",
+   "Duo": "The same App Store app",
+   "Mac": "A macOS build of the same target, uploaded and not yet submitted",
+   "web": "centmemo.com"
+  },
+  "not_shipped": {
+   "Android": "No Android app: CentMemo relies on Apple Card and Wallet, which Android does not have",
+   "Apple TV": "Unused template shell, never submitted",
+   "Windows": "Unused template shell, never submitted"
+  }
+ },
  "app": {
   "web": {
    "stub": "tools/shots_web.js",
@@ -94,7 +108,6 @@
  },
  "cannot": {},
  "owed": [
-  "AppRoot",
   "ContentView_macOS",
   "ContentView_tvOS, navigationDestination",
   "EntryDetailView",
