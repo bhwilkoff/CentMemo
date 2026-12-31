@@ -20,6 +20,12 @@
    "env": {
     "APP_WINDOW": "1200x850"
    }
+  },
+  "android": {
+   "id": "com.learningischange.centmemo.shots",
+   "extras": {
+    "appname_mute": true
+   }
   }
  },
  "fixture": {
@@ -247,10 +253,17 @@
     ]
    },
    "expect": "It comes off every memo"
+  },
+  "AppRoot": {
+   "android": {
+    "door": {
+     "appname_start_tab": "home"
+    },
+    "expect": "Welcome . selected"
+   }
   }
  },
  "cannot": {
-  "android:AppRoot": "CentMemo ships no Android app (Decision 055); the Android folder is the template's empty shell.",
   "HomeView_tvOS": "CentMemo ships no Apple TV app (Decision 055).",
   "ContentView_tvOS, navigationDestination": "CentMemo ships no Apple TV app (Decision 055)."
  },
