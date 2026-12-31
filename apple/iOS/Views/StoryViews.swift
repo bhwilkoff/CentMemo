@@ -224,7 +224,7 @@ struct StoryShelf: View {
                     .onGround().columnRowInsets()
                 }
             } header: {
-                Text("Themes").font(TypeRamp.caption).textCase(nil)
+                Text("Themes").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).textCase(nil)
             }
         }
         Section {
@@ -274,6 +274,13 @@ struct StoryCard: View {
 /// W4, W5: the memos as a page, one column no wider than reading allows.
 struct StoryReading: View {
     let model: StoryModel
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var width
+    /// Beside the shelf, the month stands level with the shelf's own title (W8).
+    private var top: CGFloat { width == .regular ? 0 : Spacing.s8 }
+    #else
+    private let top = Spacing.s8
+    #endif
 
     var body: some View {
         ScrollView {
@@ -296,7 +303,8 @@ struct StoryReading: View {
             }
             .frame(maxWidth: Room.measure, alignment: .leading)
             .padding(.horizontal, PaneEdges.pane)
-            .padding(.vertical, Spacing.s8)
+            .padding(.bottom, Spacing.s8)
+            .padding(.top, top)
             .frame(maxWidth: .infinity)
         }
         .accessibilityIdentifier("story-reading")
