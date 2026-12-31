@@ -236,7 +236,7 @@
   },
   "ContentView_macOS": {
    "mac": {},
-   "expect": "Write a memo",
+   "expect": "(?=.*Unexamined)(?=.*What did you)",
    "same_as": "UnexaminedView"
   },
   "dialog ask in app.js": {
