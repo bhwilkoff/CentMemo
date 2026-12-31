@@ -230,7 +230,7 @@ For: see the mark, colors, and type
 
 Files: apple/iOS/Views/SettingsView.swift, apple/Shots/Gallery.swift
 Views: ExportPathRows
-From: Unexamined, with no purchases yet > Where to get a CSV
+From: Unexamined > Where to get a CSV
 For: find the button in their bank that gives them a file to bring in
 
 | Element | Who | Came to | How often | Owner |
