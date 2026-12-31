@@ -375,6 +375,7 @@ private struct AboutSection: View {
             Link("Terms", destination: URL(string: "https://centmemo.com/terms/")!)
             Link("Support", destination: URL(string: "https://centmemo.com/support/")!)
         }
+        .foregroundStyle(Color.brandPrimary)  // a Mac link ignores the tint (C2: links are the pencil)
     }
 }
 

@@ -64,6 +64,7 @@ struct SignInView: View {
                 Link("Terms", destination: URL(string: "https://centmemo.com/terms/")!)
             }
             .font(TypeRamp.caption)
+            .foregroundStyle(Color.brandPrimary)  // a Mac link ignores the tint (C2: links are the pencil)
         }
         .padding(Spacing.s6)
         .frame(maxWidth: 520)
