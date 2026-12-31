@@ -224,6 +224,7 @@ For: allow or refuse Claude's request to read their memos
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The message, or the request | someone connecting Claude | see what is being asked and answer it | most visits | |
+| Connect Claude | someone who opened it with nothing to answer | learn how to connect | rarely | |
 | Privacy | someone deciding | know what happens to their data | rarely | |
 
 ## Brand
