@@ -1,5 +1,19 @@
 {
  "version": 1,
+ "platforms": {
+  "ships": {
+   "iPhone": "App Store, waiting for review",
+   "iPad": "The same App Store app",
+   "Duo": "The same App Store app",
+   "Mac": "A macOS build of the same target, uploaded and not yet submitted",
+   "web": "centmemo.com"
+  },
+  "not_shipped": {
+   "Android": "No Android app: CentMemo relies on Apple Card and Wallet, which Android does not have",
+   "Apple TV": "Unused template shell, never submitted",
+   "Windows": "Unused template shell, never submitted"
+  }
+ },
  "app": {
   "web": {
    "stub": "tools/shots_web.js",
@@ -19,12 +33,6 @@
    ],
    "env": {
     "APP_WINDOW": "1200x850"
-   }
-  },
-  "android": {
-   "id": "com.learningischange.centmemo.shots",
-   "extras": {
-    "appname_mute": true
    }
   }
  },
@@ -253,17 +261,10 @@
     ]
    },
    "expect": "It comes off every memo"
-  },
-  "AppRoot": {
-   "android": {
-    "door": {
-     "appname_start_tab": "home"
-    },
-    "expect": "Welcome . selected"
-   }
   }
  },
  "cannot": {
+  "android:AppRoot": "CentMemo ships no Android app (Decision 055); the Android folder is the template's empty shell.",
   "HomeView_tvOS": "CentMemo ships no Apple TV app (Decision 055).",
   "ContentView_tvOS, navigationDestination": "CentMemo ships no Apple TV app (Decision 055)."
  },
