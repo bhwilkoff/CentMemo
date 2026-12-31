@@ -428,7 +428,7 @@ a.row:hover .row-title { text-decoration: underline; }
 .export-paths { margin-top: var(--space-3); display: grid; gap: var(--space-1); }
 .export-paths summary { cursor: pointer; font-weight: var(--type-body-strong-weight); padding: var(--space-2) 0; }
 .export-paths p { font-size: var(--type-caption-size); color: var(--color-text-muted); margin-bottom: var(--space-2); }
-.txn-details { margin-top: var(--space-5); border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+.txn-details { margin-top: var(--space-6); border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
 .txn-details summary { cursor: pointer; display: flex; gap: var(--space-2); align-items: baseline; }
 .txn-details .txn-amount { font-size: var(--type-body-size); }
 .tile::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--tile-hue, var(--color-border)); }
@@ -455,6 +455,7 @@ a.row:hover .row-title { text-decoration: underline; }
 
 /* ---- Transaction ---- */
 .txn-head { margin-bottom: var(--space-3); }
+#view-setting .txn-head { align-items: flex-start; }
 .txn-head .view-heading { margin-bottom: var(--space-1); overflow-wrap: anywhere; }
 .txn-amount { font-size: var(--type-section-header-size); font-weight: var(--type-section-header-weight); font-variant-numeric: tabular-nums; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-6); font-size: var(--type-caption-size); }
@@ -481,6 +482,7 @@ a.row:hover .row-title { text-decoration: underline; }
 .btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 .btn-danger { color: var(--color-error); }
 .btn-quiet { background: none; border-color: transparent; color: var(--color-text-muted); }
+.btn-quiet[data-skip] { margin-left: calc(-1 * var(--space-4) - 1px); }
 /* The Narrative thread (D10): a pencil line; written memos are filled marks in
    their theme's hue with the memo as headline; waiting events are quiet. */
 .thread { position: relative; padding-left: 28px; }
@@ -690,7 +692,10 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
   .split { grid-template-columns: 320px minmax(0, 640px); gap: 72px; justify-content: center; }
   .split-desk { grid-template-columns: minmax(0, 640px) 340px; }
   #view-ledger .month-bar { max-width: 320px; margin-left: calc((100% - 320px - 72px - 640px) / 2); }
-  #view-unexamined > .view-heading, #view-story > .view-heading, #view-txn > .back-btn, #view-setting > .back-btn { margin-left: calc((100% - 320px - 72px - 640px) / 2); }
+  #view-unexamined > .view-heading, #view-story > .view-heading { margin-left: calc((100% - 320px - 72px - 640px) / 2); }
+  /* The arrow, not the button's padding, stands on the column's edge. */
+  #view-setting > .back-btn { margin-left: calc((100% - 320px - 72px - 640px) / 2 - var(--space-2) - 6px); }
+  #view-txn > .back-btn { margin-left: calc((100% - 640px - 72px - 340px) / 2 - var(--space-2) - 6px); }
   .set { grid-template-columns: 220px minmax(0, 1fr); }
   #view-settings { max-width: 980px; }
 }
@@ -708,7 +713,7 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 .share-words { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.9; }
 .share-words button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: .5em 2px; min-width: 24px; cursor: pointer; }
 .share-words button[aria-pressed="true"] { border-color: var(--color-primary); }
-@media (min-width: 900px) { .share-studio { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-8); } .view:has(.split-desk) .share-panel { max-width: 1052px; margin-left: auto; margin-right: auto; } }
+@media (min-width: 900px) { .share-studio { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-8); } .view:has(.split-desk) .one-share { max-width: 1052px; margin-left: auto; margin-right: auto; } }
 .share-memo { padding: var(--space-2) 0; border-top: 1px solid var(--color-border); }
 .share-memo:first-of-type { border-top: 0; }
 #view-story .share-studio { grid-template-columns: minmax(0, 1fr); }
