@@ -497,13 +497,14 @@ struct ExportPathsButton: View {
             .sheet(isPresented: $shown) {
                 NavigationStack {
                     Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+                        .cardForm()
                         .grounded()
                         .navigationTitle("Where to get a CSV")
                         .inlineTitle()
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shown = false } } }
                 }
                 #if os(macOS)
-                .frame(minWidth: 460, minHeight: 420)
+                .frame(minWidth: 460, minHeight: 520)
                 #endif
             }
     }

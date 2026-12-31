@@ -72,15 +72,23 @@ struct ShareStudio<Card: View, Choices: View, Send: View>: View {
     @ViewBuilder let send: () -> Send
     @State private var room: CGFloat = 0
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var height
+
+    /// Sideways on a phone the card is short, so its choices take the width it leaves:
+    /// four pencils need it to be read.
+    private var choicesWidth: CGFloat { height == .compact ? min(396, room * 0.52) : StudioRoom.choices(room) }
 
     var body: some View {
         NavigationStack {
             Group {
                 if room >= StudioRoom.beside {
                     HStack(spacing: 0) {
-                        preview(maxWidth: room - StudioRoom.choices(room) - PaneEdges.pane * 2, maxHeight: 560)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        Form { choices().listRowBackground(Color.brandSurface) }.cardForm().padding(.leading, StudioRoom.gap).frame(width: StudioRoom.choices(room))
+                        // The card fits the height there is: a phone held sideways has little.
+                        GeometryReader { space in
+                            preview(maxWidth: space.size.width - PaneEdges.pane * 2, maxHeight: min(560, space.size.height - Spacing.s3 * 2))
+                                .frame(width: space.size.width, height: space.size.height)
+                        }
+                        Form { choices().listRowBackground(Color.brandSurface) }.cardForm().padding(.leading, StudioRoom.gap).frame(width: choicesWidth)
                     }
                 } else {
                     Form {
