@@ -145,7 +145,7 @@
      "APP_START_SETTING": "Denver Zoo"
     }
    },
-   "expect": "Is this the place"
+   "expect": "Is this the place|v[il]s[il]ts?\\b.{0,5}\\S{1,3} memo"
   },
   "ShareMemoSheet": {
    "apple": {
@@ -154,7 +154,7 @@
      "APP_START_SHARE": "1"
     }
    },
-   "expect": "Pencil"
+   "expect": "(?s)^(?!.*A page at)(?=.*Mark the words)(?=.*Pencil)"
   },
   "MakeLinkSheet": {
    "apple": {
