@@ -49,14 +49,14 @@ For: write what a purchase was and what it meant
 
 Files: apple/iOS/Components/InkViews.swift
 Views: InkSheet
-From: Unexamined > an item > Draw or write by hand
+From: Unexamined > an item > Draw or write
 For: add a drawing or handwriting to one memo
 
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The page | someone with more than words | draw or write on it | most visits | |
-| Add as words | the same | have their handwriting typed into the memo | some visits | |
 | Done, and Cancel | the same | keep it, or not | most visits | |
+| Add as words | the same | have their handwriting typed into the memo | some visits | |
 
 ## Setting
 
