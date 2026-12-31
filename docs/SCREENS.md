@@ -225,3 +225,15 @@ For: see the mark, colors, and type
 | --- | --- | --- | --- | --- |
 | The mark, and the colors | someone writing about CentMemo, or making something for it | use them as they are | most visits | |
 | CentMemo | someone who came from a link | get to the app | some visits | |
+
+## Where to get a CSV
+
+Files: apple/iOS/Views/SettingsView.swift, apple/Shots/Gallery.swift
+Views: ExportPathRows
+From: Unexamined, with no purchases yet > Where to get a CSV
+For: find the button in their bank that gives them a file to bring in
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The steps for each place | someone with no file yet | find theirs and follow it | most visits | |
+| Done | the same | go back and bring the file in | most visits | |
