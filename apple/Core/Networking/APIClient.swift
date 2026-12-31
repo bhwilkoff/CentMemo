@@ -11,9 +11,15 @@ import os
 final class APIClient {
     static let shared = APIClient()
 
+    #if SHOTS
+    /// The capture build holds no address of the real server (ShotsServer answers it).
+    static let projectURL = ShotsServer.url
+    static let publishableKey = "shots"
+    #else
     static let projectURL = testServer?.url ?? URL(string: "https://qucsmmazfalbyduxlavl.supabase.co")!
     /// Publishable key: safe in the app; RLS is the guard.
     static let publishableKey = testServer?.key ?? "sb_publishable_XuubuEBTUKXkzttN2MUdzw_Aq7-q6YT"
+    #endif
     /// DEBUG door (APP_SERVER, APP_SERVER_KEY): the stand-in server on this same computer
     /// (tools/local_stack), for simulator tests. Any other address is ignored.
     private static let testServer: (url: URL, key: String)? = {
@@ -52,8 +58,10 @@ final class APIClient {
 
     private(set) var session: Session? {
         didSet {
+            #if !SHOTS
             if let session, let data = try? JSONEncoder().encode(session) { Keychain.save(data, account: "session") }
             else { Keychain.delete(account: "session") }
+            #endif
             // Nothing one person named is read by the next, however the session ended.
             Self.signedInID.withLock { [id = session?.userID] in $0 = id }
             if oldValue?.userID != session?.userID {
@@ -85,7 +93,12 @@ final class APIClient {
     private init() {
         URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)
         ReadStore.tidy()
+        #if SHOTS
+        session = ShotsServer.signedOut ? nil : Session(accessToken: "shots", refreshToken: "shots", expiresAt: 4_000_000_000,
+                                                        userID: ShotsServer.userID, email: ShotsServer.email)
+        #else
         session = Keychain.load(account: "session").flatMap { try? JSONDecoder().decode(Session.self, from: $0) }
+        #endif
         Self.signedInID.withLock { [id = session?.userID] in $0 = id }
     }
 
@@ -222,6 +235,9 @@ final class APIClient {
     private func raw(_ path: String, query: [URLQueryItem] = [], method: String = "GET",
                      body: (any Encodable)? = nil, prefer: String? = nil, authed: Bool = true,
                      retried: Bool = false) async throws -> Data {
+        #if SHOTS
+        return try ShotsServer.answer(path, query, method)
+        #else
         let name = readName(path, query, method)
         if Self.onDevice {
             guard let name, let data = ReadStore.load(name) else { throw APIError.server("Not on this device.") }
@@ -271,6 +287,7 @@ final class APIClient {
             ReadStore.save(data, as: name, if: { Self.signedInID.withLock { $0 } == who })
         }
         return data
+        #endif
     }
 
     /// The reads a screen opens with, named by person; nil for anything else.
@@ -800,6 +817,9 @@ final class APIClient {
     }
 
     private func storage(_ method: String, _ path: String, body: Data? = nil, contentType: String? = nil, upsert: Bool = false, cache: String? = nil) async throws -> Data {
+        #if SHOTS
+        throw APIError.server("The capture build keeps no files.")
+        #else
         try await refreshIfNeeded()
         var req = URLRequest(url: Self.projectURL.appending(path: "storage/v1/" + path))
         req.httpMethod = method
@@ -819,6 +839,7 @@ final class APIClient {
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else { throw APIError.server(Self.message(from: data, code: code)) }
         return data
+        #endif
     }
 
     // MARK: - FinanceKit sync (Decision 057: idempotent on source_id)

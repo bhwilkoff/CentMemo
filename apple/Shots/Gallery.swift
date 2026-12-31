@@ -1,0 +1,65 @@
+#if DEBUG && SHOTS
+import SwiftUI
+
+/// The capture build's screens that no launch door reaches: each opens as the app presents
+/// it, over the screen it opens from, with invented data (APP_SHOW, tools/shots.json). An
+/// unknown name is said in full view, so a typing mistake is refused and never reads as Home.
+struct Gallery: ViewModifier {
+    @State private var shown: String?
+    private static let name = ProcessInfo.processInfo.environment["APP_SHOW"]
+
+    func body(content: Content) -> some View {
+        content
+            .preferredColorScheme(.light)
+            .sheet(item: Binding(get: { shown.map(Screen.init) }, set: { shown = $0?.name })) { screen in
+                switch screen.name {
+                case "ExportPathRows":
+                    NavigationStack {
+                        Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+                            .grounded()
+                            .navigationTitle("Where to get a CSV")
+                            .inlineTitle()
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shown = nil } } }
+                    }
+                    .shotsSheet()
+                case "ImportCheckView":
+                    if let file = try? OpenedFile(ImportButton.bankSample) {
+                        ImportCheckView(PendingImport(file: file, filename: "checking.csv", place: .unexamined)) { _, _ in }
+                            .shotsSheet()
+                    }
+                default:
+                    Text("NO SUCH SCREEN: \(screen.name)").font(.largeTitle).padding().shotsSheet()
+                }
+            }
+            .task {
+                #if os(iOS)
+                UIView.setAnimationsEnabled(false)
+                if ProcessInfo.processInfo.environment["APP_LANDSCAPE"] == "1" {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    (UIApplication.shared.connectedScenes.first as? UIWindowScene)?
+                        .requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+                }
+                #endif
+                if let name = Self.name {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    shown = name
+                }
+            }
+    }
+
+    private struct Screen: Identifiable { let name: String; var id: String { name } }
+}
+
+extension View {
+    func shotsGallery() -> some View { modifier(Gallery()) }
+
+    /// A sheet on the Mac takes its size from what is in it.
+    @ViewBuilder fileprivate func shotsSheet() -> some View {
+        #if os(macOS)
+        frame(minWidth: 460, minHeight: 420)
+        #else
+        self
+        #endif
+    }
+}
+#endif

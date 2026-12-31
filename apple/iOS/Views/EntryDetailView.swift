@@ -394,6 +394,10 @@ struct EntryDetailView: View {
             if ProcessInfo.processInfo.environment["APP_START_SHARE"] == "link", entry?.memo != nil || Self.standInMemo != nil { sharing = .link }
             #endif
             #if DEBUG && os(iOS)
+            // DEBUG door APP_START_INK=1: a new drawing, for captures where nothing can tap.
+            if ProcessInfo.processInfo.environment["APP_START_INK"] == "1" { inking = InkEdit(attachment: nil) }
+            #endif
+            #if DEBUG && os(iOS)
             // DEBUG door APP_ATTACH_SAMPLE_PHOTO=1: a photo kept in CentMemo (the bench declines
             // Photos access), so styles can be seen on a device (W8).
             if ProcessInfo.processInfo.environment["APP_ATTACH_SAMPLE_PHOTO"] == "1", !photos.contains(where: { $0.kind == "photo" }) {

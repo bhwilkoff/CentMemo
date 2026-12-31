@@ -18,6 +18,22 @@
   "web": {
    "stub": "tools/shots_web.js",
    "network": true
+  },
+  "apple": {
+   "project": "CentMemo.xcodeproj",
+   "scheme": "CentMemo",
+   "id": "com.learningischange.centmemo",
+   "prepare": "command -v xcodegen >/dev/null || brew install xcodegen; xcodegen generate",
+   "fixtures": [
+    "apple/Core/Shots/ShotsServer.swift",
+    "apple/Shots/Gallery.swift"
+   ],
+   "never_built": [
+    "qucsmmazfalbyduxlavl"
+   ],
+   "env": {
+    "APP_WINDOW": "1200x850"
+   }
   }
  },
  "fixture": {
@@ -104,28 +120,153 @@
   "page terms": {
    "web": {},
    "expect": "Terms Last updated"
+  },
+  "UnexaminedView": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "unexamined"
+    }
+   },
+   "expect": "Write a memo"
+  },
+  "LedgerView": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "ledger"
+    }
+   },
+   "expect": "\\bSpent\\b"
+  },
+  "StoryView": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "story"
+    }
+   },
+   "expect": "(?=.*Themes)(?=.*\\bMonth\\b)(?=.*\\d memos)"
+  },
+  "EntryDetailView": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004"
+    }
+   },
+   "expect": "Denver Zoo.*First cold day"
+  },
+  "SettingPageView": {
+   "apple": {
+    "door": {
+     "APP_START_SETTING": "Denver Zoo"
+    }
+   },
+   "expect": "Is this the place|v[il]s[il]ts?\\b.{0,5}\\S{1,3} memo"
+  },
+  "ShareMemoSheet": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004",
+     "APP_START_SHARE": "1"
+    }
+   },
+   "expect": "(?s)^(?!.*A page at)(?=.*Mark the words)(?=.*Pencil)"
+  },
+  "MakeLinkSheet": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004",
+     "APP_START_SHARE": "link"
+    }
+   },
+   "expect": "A page at centmemo"
+  },
+  "InkSheet": {
+   "apple": {
+    "door": {
+     "APP_START_ITEM": "a0000000-0000-4000-8000-000000000004",
+     "APP_START_INK": "1"
+    }
+   },
+   "expect": "(?=.*Drawing)(?=.*Cancel)(?=.*Done)"
+  },
+  "ShareThemeSheet": {
+   "apple": {
+    "door": {
+     "APP_START_TAB": "story",
+     "APP_START_THEME_SHARE": "Time with my kids"
+    }
+   },
+   "expect": "\\bPages\\b"
+  },
+  "SettingsView": {
+   "ios": {
+    "door": {
+     "APP_START_TAB": "settings"
+    }
+   },
+   "mac": {
+    "door": {
+     "APP_OPEN_SETTINGS": "1"
+    }
+   },
+   "expect": "(?=.*\\bSky\\b)(?=.*Salmon)(?=.*Aqua)"
+  },
+  "SignInView": {
+   "apple": {
+    "door": {
+     "APP_SIGNED_OUT": "1"
+    }
+   },
+   "expect": "Every cent tells a story"
+  },
+  "ExportPathRows": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Where to get a CSV"
+  },
+  "ImportCheckView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Check ?this file"
+  },
+  "SignedOutSettings": {
+   "mac": {
+    "door": {
+     "APP_SIGNED_OUT": "1",
+     "APP_OPEN_SETTINGS": "1"
+    }
+   },
+   "expect": "Sign in to see your settings"
+  },
+  "StarterThemeRows": {
+   "mac": {
+    "door": {
+     "APP_OPEN_SETTINGS": "1",
+     "APP_START_PANE": "themes"
+    }
+   },
+   "expect": "Starter themes"
+  },
+  "ContentView_macOS": {
+   "mac": {},
+   "expect": "(?=.*Unexamined)(?=.*What did you)",
+   "same_as": "UnexaminedView"
+  },
+  "dialog ask in app.js": {
+   "web": {
+    "open": "/#/settings",
+    "do": [
+     "click:ul.list button.btn-quiet"
+    ]
+   },
+   "expect": "It comes off every memo"
   }
  },
- "cannot": {},
- "owed": [
-  "ContentView_macOS",
-  "ContentView_tvOS, navigationDestination",
-  "EntryDetailView",
-  "ExportPathRows",
-  "HomeView_tvOS",
-  "ImportCheckView",
-  "InkSheet",
-  "LedgerView",
-  "MakeLinkSheet",
-  "SettingPageView",
-  "SettingsView",
-  "ShareMemoSheet",
-  "ShareThemeSheet",
-  "SignInView",
-  "SignedOutSettings",
-  "StarterThemeRows",
-  "StoryView",
-  "UnexaminedView",
-  "dialog ask in app.js"
- ]
+ "cannot": {
+  "android:AppRoot": "CentMemo ships no Android app (Decision 055); the Android folder is the template's empty shell.",
+  "HomeView_tvOS": "CentMemo ships no Apple TV app (Decision 055).",
+  "ContentView_tvOS, navigationDestination": "CentMemo ships no Apple TV app (Decision 055)."
+ },
+ "owed": []
 }

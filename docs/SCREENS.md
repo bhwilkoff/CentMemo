@@ -7,6 +7,7 @@ they came to do, and how often (`docs/AGENT-RULES.md`, Design; the columns are e
 ## Signed out
 
 Files: apple/iOS/Views/SignInView.swift, index.html
+Views: SignInView
 From: open
 For: start keeping memos on what they spend
 
@@ -17,7 +18,8 @@ For: start keeping memos on what they spend
 
 ## Unexamined
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css, apple/App/CentMemoApp.swift, apple/macOS/ContentView_macOS.swift
+Views: UnexaminedView, ContentView_macOS
 From: open
 For: write about one purchase they have not thought about yet
 
@@ -30,6 +32,7 @@ For: write about one purchase they have not thought about yet
 ## Purchase
 
 Files: apple/iOS/Views/EntryDetailView.swift, js/app.js, css/styles.css, index.html
+Views: EntryDetailView
 From: Unexamined > an item
 For: write what a purchase was and what it meant
 
@@ -42,9 +45,23 @@ For: write what a purchase was and what it meant
 | Share | someone with a person in mind | show one memo to them | rarely | |
 | The amount and the bank's facts | someone checking | see what the bank said | rarely | |
 
+## Drawing
+
+Files: apple/iOS/Components/InkViews.swift
+Views: InkSheet
+From: Unexamined > an item > Draw or write
+For: add a drawing or handwriting to one memo
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The page | someone with more than words | draw or write on it | most visits | |
+| Done, and Cancel | the same | keep it, or not | most visits | |
+| Add as words | the same | have their handwriting typed into the memo | some visits | |
+
 ## Setting
 
 Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift, index.html, css/styles.css
+Views: SettingPageView
 From: Unexamined > an item > Every visit
 For: see everything they wrote about one place
 
@@ -57,6 +74,7 @@ For: see everything they wrote about one place
 ## Narrative
 
 Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/ThreadRow.swift, js/app.js, index.html, css/styles.css
+Views: LedgerView
 From: Narrative
 For: read a month of their money in order
 
@@ -71,6 +89,7 @@ For: read a month of their money in order
 ## Story
 
 Files: apple/iOS/Views/StoryViews.swift, js/app.js, index.html, css/styles.css
+Views: StoryView
 From: Story
 For: read their memos together, as a story
 
@@ -83,6 +102,7 @@ For: read their memos together, as a story
 ## Share
 
 Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, js/app.js
+Views: ShareMemoSheet, MakeLinkSheet
 From: Unexamined > an item > Share
 For: send one memo to somebody
 
@@ -92,9 +112,23 @@ For: send one memo to somebody
 | Picture, and Link | the same | choose what the other person gets | many visits | |
 | Mark the words that matter | someone who cares how it looks | make a few words stand out | some visits | |
 
+## Share a theme
+
+Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, js/app.js, index.html, css/styles.css
+Views: ShareThemeSheet
+From: Story > an item > Share this theme
+For: send the memos of one theme to somebody
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| Share | someone with a person in mind | send it | most visits | |
+| Picture, and Link | the same | choose what the other person gets | many visits | |
+| Look, Paper, and Shape | someone who cares how it looks | make it theirs before it goes | some visits | |
+
 ## Settings
 
 Files: apple/iOS/Views/SettingsView.swift, js/app.js, index.html, css/styles.css
+Views: SettingsView
 From: Settings
 For: change what CentMemo uses, brings in, and shares
 
@@ -109,7 +143,8 @@ For: change what CentMemo uses, brings in, and shares
 
 ## Check this file
 
-Files: apple/iOS/Views/ImportCheckView.swift, js/app.js, index.html, css/styles.css
+Files: apple/iOS/Views/ImportCheckView.swift, js/app.js, index.html, css/styles.css, apple/Shots/Gallery.swift
+Views: ImportCheckView
 From: Settings > Import a CSV > an item
 For: make sure a bank's file is read the right way
 

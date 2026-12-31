@@ -25,6 +25,9 @@ configFiles:
   Release: AppVersion.xcconfig
 settings:
   base:
+    # Empty for every real build. The capture build (screen pictures) sets .shots, so it
+    # is another app beside the person's own, with its own container.
+    APP_ID_SUFFIX: ""
     SWIFT_VERSION: "6.0"
     # Approachable concurrency: code is MainActor-isolated by default, so
     # SwiftUI views and @Observable stores need no annotation. APIClient is an
@@ -72,7 +75,7 @@ targets:
         platformFilter: iOS
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.centmemo
+        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.centmemo$(APP_ID_SUFFIX)
         PRODUCT_NAME: CentMemo
         CODE_SIGN_ENTITLEMENTS: apple/Resources/CentMemo.entitlements
         "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": apple/Resources/CentMemo-macOS.entitlements
@@ -139,7 +142,7 @@ targets:
           EXExtensionPointIdentifier: com.apple.financekit.background-delivery
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.centmemo.walletdelivery
+        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.centmemo$(APP_ID_SUFFIX).walletdelivery
         PRODUCT_NAME: CentMemoWalletDelivery
         CODE_SIGN_ENTITLEMENTS: apple/Extensions/WalletDelivery/WalletDelivery.entitlements
         GENERATE_INFOPLIST_FILE: YES

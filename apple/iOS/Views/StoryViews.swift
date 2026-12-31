@@ -173,6 +173,17 @@ struct StoryChrome: ViewModifier {
                 }
             }
             .task(id: "\(session.dataVersion)-\(String(describing: model.scope))") { await model.load(session) }
+            #if DEBUG
+            // DEBUG door APP_START_THEME_SHARE=<theme>: that theme's Story with its share sheet up.
+            .task {
+                guard let name = ProcessInfo.processInfo.environment["APP_START_THEME_SHARE"] else { return }
+                for _ in 0..<40 where !model.values.contains(where: { $0.name == name }) { try? await Task.sleep(for: .milliseconds(250)) }
+                guard let value = model.values.first(where: { $0.name == name }) else { return }
+                model.scope = .value(value.id)
+                for _ in 0..<40 where !(model.showsItsOwn && !model.entries.isEmpty) { try? await Task.sleep(for: .milliseconds(250)) }
+                sharingTheme = name
+            }
+            #endif
     }
 }
 

@@ -125,7 +125,7 @@ enum LedgerDate {
         return d.formatted(style)
     }
     /// A row's date: the year only when it isn't this one (DESIGN W2).
-    static func row(_ s: String, today: Date = Date()) -> String {
+    static func row(_ s: String, today: Date = LedgerDate.today) -> String {
         guard let d = date(s), s.prefix(4) == day(of: today).prefix(4) else { return display(s) }
         var style = Date.FormatStyle.dateTime.month(.abbreviated).day().locale(Locale(identifier: "en_US"))
         style.timeZone = TimeZone(identifier: "UTC")!
@@ -149,7 +149,15 @@ enum LedgerDate {
         guard let d = date(next + "-01") else { return ym + "-28" }
         return string(d.addingTimeInterval(-86_400))
     }
-    static var thisMonth: String { String(day(of: Date()).prefix(7)) }
+    static var thisMonth: String { String(day(of: today).prefix(7)) }
+    /// The capture build's pictures are taken on a fixed day.
+    static var today: Date {
+        #if SHOTS
+        ShotsServer.now
+        #else
+        Date()
+        #endif
+    }
 }
 
 /// D8: a push to one Setting's page (every visit there), by its cleaned name.
