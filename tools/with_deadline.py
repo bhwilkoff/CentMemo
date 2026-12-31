@@ -14,19 +14,23 @@ import time
 GRACE = 3        # a cancelled step has about ten seconds in all
 
 
+# macOS says "not permitted" of a group whose last processes have ended and are not yet reaped.
+GONE = (ProcessLookupError, PermissionError)
+
+
 def stop(child):
     for sig in (signal.SIGTERM, signal.SIGKILL):
         child.poll()                                 # a dead leader is reaped, not counted
         try:
             os.killpg(child.pid, sig)
-        except ProcessLookupError:
+        except GONE:
             return
         end = time.monotonic() + GRACE
         while time.monotonic() < end:
             child.poll()
             try:
                 os.killpg(child.pid, 0)
-            except ProcessLookupError:
+            except GONE:
                 return
             time.sleep(0.1)
 
