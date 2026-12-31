@@ -129,7 +129,7 @@
      "APP_START_TAB": "story"
     }
    },
-   "expect": "Story.{0,30}Themes"
+   "expect": "(?=.*Themes)(?=.*Opening weekend)"
   },
   "EntryDetailView": {
    "apple": {

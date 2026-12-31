@@ -32,7 +32,7 @@ For: write about one purchase they have not thought about yet
 ## Purchase
 
 Files: apple/iOS/Views/EntryDetailView.swift, js/app.js
-Views: EntryDetailView
+Views: EntryDetailView, InkSheet
 From: Unexamined > an item
 For: write what a purchase was and what it meant
 
@@ -89,7 +89,7 @@ For: read their memos together, as a story
 ## Share
 
 Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, js/app.js
-Views: ShareMemoSheet, MakeLinkSheet, ShareThemeSheet
+Views: ShareMemoSheet, MakeLinkSheet
 From: Unexamined > an item > Share
 For: send one memo to somebody
 
@@ -98,6 +98,18 @@ For: send one memo to somebody
 | Share | someone with a person in mind | send it | most visits | |
 | Picture, and Link | the same | choose what the other person gets | many visits | |
 | Mark the words that matter | someone who cares how it looks | make a few words stand out | some visits | |
+
+## Share a theme
+
+Files: apple/iOS/Views/StoryViews.swift, js/app.js
+Views: ShareThemeSheet
+From: Story > an item > Share this theme
+For: send the memos of one theme to somebody
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| Share | someone with a person in mind | send it | most visits | |
+| Look, Paper, and Shape | someone who cares how it looks | make it theirs before it goes | some visits | |
 
 ## Settings
 
