@@ -101,7 +101,7 @@ For: read their memos together, as a story
 
 ## Share
 
-Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, js/app.js
+Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, apple/iOS/Components/OneShare.swift, js/app.js
 Views: ShareMemoSheet, MakeLinkSheet
 From: Unexamined > an item > Share
 For: send one memo to somebody
@@ -114,7 +114,7 @@ For: send one memo to somebody
 
 ## Share a theme
 
-Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, js/app.js, index.html, css/styles.css
+Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/OneShare.swift, js/app.js, index.html, css/styles.css
 Views: ShareThemeSheet
 From: Story > an item > Share this theme
 For: send the memos of one theme to somebody
