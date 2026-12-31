@@ -129,7 +129,7 @@
      "APP_START_TAB": "story"
     }
    },
-   "expect": "Every memo"
+   "expect": "Story.{0,30}Themes"
   },
   "EntryDetailView": {
    "apple": {
