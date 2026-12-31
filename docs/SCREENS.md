@@ -230,10 +230,13 @@ For: see the mark, colors, and type
 
 Files: apple/iOS/Views/SettingsView.swift, apple/Shots/Gallery.swift
 Views: ExportPathRows
-From: Unexamined > Where to get
+From: Unexamined > an item
 For: find the button in their bank that gives them a file to bring in
 
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The steps for each place | someone with no file yet | find theirs and follow it | most visits | |
 | Done | the same | go back and bring the file in | most visits | |
+
+The item is the Where to get a CSV button, on Unexamined while there are no purchases yet. Its name is
+five words, one more than the From line takes.
