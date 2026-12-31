@@ -141,6 +141,18 @@ For: change what CentMemo uses, brings in, and shares
 | Connect Claude | someone who uses Claude | let their assistant read their memos | rarely | |
 | Account | someone leaving, or on a shared device | sign out or delete everything | rarely | |
 
+## Settings, signed out
+
+Files: apple/iOS/Views/SettingsView.swift
+Views: SignedOutSettings
+From: Settings
+For: read the policies, or get help, before signing in
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| Support | someone who can't get in | ask for help | many visits | |
+| Privacy, and Terms | someone deciding whether to trust it | learn what happens to their purchases | some visits | |
+
 ## Check this file
 
 Files: apple/iOS/Views/ImportCheckView.swift, js/app.js, index.html, css/styles.css, apple/Shots/Gallery.swift

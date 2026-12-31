@@ -33,6 +33,8 @@ wordmark on shared images), not the app's pencil.
 `.foregroundStyle(ink)` outranks the tint, which turned every button ink
 (measured on the iPhone 12, 2026-11-22); give ink only to the views that
 need it, never to a whole screen.
+*Mac*: a `Link` draws in the system's blue whatever the tint is, so a group of
+links takes `.foregroundStyle(Color.brandPrimary)` (picture audit, 2026-12-31).
 
 **C3. The bold color itself (aqua by default) and each theme's color mark
 meaning:**

@@ -177,7 +177,7 @@
      "APP_START_SHARE": "link"
     }
    },
-   "expect": "A page at centmemo"
+   "expect": "(?s)(?=.*A page at centmemo)(?=.*First cold.*First cold)"
   },
   "InkSheet": {
    "apple": {
