@@ -32,7 +32,7 @@ For: write about one purchase they have not thought about yet
 ## Purchase
 
 Files: apple/iOS/Views/EntryDetailView.swift, js/app.js
-Views: EntryDetailView, InkSheet
+Views: EntryDetailView
 From: Unexamined > an item
 For: write what a purchase was and what it meant
 
@@ -44,6 +44,18 @@ For: write what a purchase was and what it meant
 | Drawing, Photos, and Files | someone with more than words | keep a picture or a receipt with it | some visits | |
 | Share | someone with a person in mind | show one memo to them | rarely | |
 | The amount and the bank's facts | someone checking | see what the bank said | rarely | |
+
+## Drawing
+
+Files: apple/iOS/Components/InkViews.swift
+Views: InkSheet
+From: Unexamined > an item > Draw or write by hand
+For: add a drawing or handwriting to one memo
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The page | someone with more than words | draw or write on it | most visits | |
+| Done, and Cancel | the same | keep it, or not | most visits | |
 
 ## Setting
 
@@ -101,7 +113,7 @@ For: send one memo to somebody
 
 ## Share a theme
 
-Files: apple/iOS/Views/StoryViews.swift, js/app.js
+Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift
 Views: ShareThemeSheet
 From: Story > an item > Share this theme
 For: send the memos of one theme to somebody
@@ -109,6 +121,7 @@ For: send the memos of one theme to somebody
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | Share | someone with a person in mind | send it | most visits | |
+| Picture, and Link | the same | choose what the other person gets | many visits | |
 | Look, Paper, and Shape | someone who cares how it looks | make it theirs before it goes | some visits | |
 
 ## Settings
