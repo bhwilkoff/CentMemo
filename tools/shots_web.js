@@ -87,7 +87,9 @@
   }
   function rpc(name) {
     if (name === 'memo_suggestions') {
-      return json(tables.unexamined_transactions.slice(0, 3).map((t) => ({ ...t, transaction_id: t.id, reason: 'recent' })));
+      // The same three as the iPhone's (apple/Core/Shots/ShotsServer.swift): without a kind the card has no question.
+      const why = [['first_visit', 'find'], ['biggest_month', 'groceries'], ['busy_day', 'shop']];
+      return json(tables.unexamined_transactions.slice(0, 3).map((t, i) => ({ ...t, transaction_id: t.id, kind: why[i][0], moment: why[i][1] })));
     }
     if (name === 'claude_wallet') return json([{ offered: false, allowed: false }]);
     return json([]);
