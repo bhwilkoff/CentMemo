@@ -159,7 +159,7 @@ await openAs('owner', '#/unexamined');
 ok(await waitFor('document.querySelectorAll(".row").length > 0'), 'owner sees rows on Unexamined');
 ok(!(await evaluate('!!document.querySelector(".state-empty")')), 'and no empty state');
 ok(await waitFor('document.querySelectorAll("#view-unexamined .suggestion").length > 0'), 'Unexamined suggests moments worth a memo (D7)');
-ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-reason")].every(r => /First time here|A big one still waiting|A busy day|A year ago you wrote/.test(r.textContent))'), 'each suggestion says why it was picked');
+ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-reason")].every(r => /Your first visit|A big one still waiting|A busy day|A year ago you wrote/.test(r.textContent))'), 'each suggestion says why it was picked');
 ok(await evaluate('document.querySelectorAll("#view-unexamined .suggestion").length === 1'), 'one invitation at a time, not a list of cards (Ben, 2026-11-23)');
 ok(await evaluate('[...document.querySelectorAll("#view-unexamined .suggestion-act")].every(a => /Write a memo|Read it again/.test(a.textContent))'), 'the card ends on the act of writing');
 if (await evaluate('!!document.querySelector("#view-unexamined [data-another]")')) {

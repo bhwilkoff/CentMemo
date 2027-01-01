@@ -44,28 +44,40 @@ struct ShareKindChrome: ViewModifier {
     func body(content: Content) -> some View {
         if let kind {
             content
+                #if os(iOS)
                 .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        Picker("Share as", selection: kind) {
-                            Text("Picture").tag(ShareKind.picture)
-                            Text("Link").tag(ShareKind.link)
-                        }
-                        .pickerStyle(.segmented)
-                        .fixedSize()
-                        .accessibilityIdentifier("share-kind")
-                    }
+                    ToolbarItem(placement: .principal) { picker(kind) }
                 }
+                #endif
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    Text(kind.wrappedValue == .picture ? "A picture you send. Nothing is kept online."
-                                                       : "A page at centmemo.com. You can turn it off.")
-                        .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                        .frame(maxWidth: .infinity).padding(.vertical, Spacing.s2)
-                        .background(Color.brandBackground)
-                        .accessibilityIdentifier("share-kind-fact")
+                    VStack(spacing: Spacing.s2) {
+                        // A Mac sheet draws no control in the middle of its bar, so the
+                        // switch heads the page there.
+                        #if os(macOS)
+                        picker(kind)
+                        #endif
+                        Text(kind.wrappedValue == .picture ? "A picture you send. Nothing is kept online."
+                                                           : "A page at centmemo.com. You can turn it off.")
+                            .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                            .accessibilityIdentifier("share-kind-fact")
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, Spacing.s2)
+                    .background(Color.brandBackground)
                 }
         } else {
             content
         }
+    }
+
+    private func picker(_ kind: Binding<ShareKind>) -> some View {
+        Picker("Share as", selection: kind) {
+            Text("Picture").tag(ShareKind.picture)
+            Text("Link").tag(ShareKind.link)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+        .accessibilityIdentifier("share-kind")
     }
 }
 #endif

@@ -33,66 +33,73 @@ struct ImportCheckView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    if file.asksAccount {
-                        LabeledContent("Account") {
-                            TextField("Account", text: $answers.account, prompt: Text("Name of the account"))
-                                .multilineTextAlignment(.trailing).labelsHidden()
-                                .accessibilityIdentifier("import-account")
-                        }
-                    }
-                    if let date = file.askOrder {
-                        Picker("\(date) is", selection: $answers.order) {
-                            Text("Choose").tag(BankFile.DateOrder?.none)
-                            ForEach([BankFile.DateOrder.dmy, .mdy], id: \.self) { o in
-                                if let day = try? BankFile.date(date, o) { Text(LedgerDate.display(day)).tag(BankFile.DateOrder?.some(o)) }
+                Group {
+                    Section {
+                        if file.asksAccount {
+                            LabeledContent("Account") {
+                                TextField("Account", text: $answers.account, prompt: Text("Name of the account").foregroundStyle(Color.brandTextMuted))
+                                    .multilineTextAlignment(.trailing).labelsHidden()
+                                    .accessibilityIdentifier("import-account")
                             }
                         }
-                        .accessibilityIdentifier("import-order")
-                    }
-                    if file.askCurrency {
-                        Picker("Currency", selection: $answers.currency) {
-                            ForEach(Self.currencies, id: \.self) { c in
-                                Text("\(c), \(Locale.current.localizedString(forCurrencyCode: c) ?? c)").tag(String?.some(c))
-                            }
-                        }
-                        .accessibilityIdentifier("import-currency")
-                    }
-                    if file.askPlainIsSpent != nil, let first = file.first {
-                        Picker(first.name.isEmpty ? "The first amount is" : "\(first.name) is", selection: spentFirst) {
-                            Text("Money I spent").tag(true)
-                            Text("Money I got").tag(false)
-                        }
-                        .accessibilityIdentifier("import-spending")
-                    }
-                }
-                if !ready, !file.records.isEmpty {
-                    Section(header: Text("\(file.records.count) in this file").foregroundStyle(Color.brandTextMuted)) {
-                        ForEach(Array(file.records.prefix(5).enumerated()), id: \.offset) { _, r in
-                            VStack(alignment: .leading) {
-                                Text(r.name.isEmpty ? "No name" : r.name).lineLimit(1)
-                                Text(r.date).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                            }
-                        }
-                    }
-                }
-                if ready {
-                    switch read {
-                    case .success(let rows):
-                        Section(header: Text("\(rows.count) in this file").foregroundStyle(Color.brandTextMuted)) {
-                            ForEach(rows.prefix(5), id: \.sourceID) { r in
-                                LabeledContent {
-                                    Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit().foregroundStyle(Color.brandText)
-                                } label: {
-                                    Text(r.merchant.isEmpty ? "No name" : r.merchant).lineLimit(1)
-                                    Text(LedgerDate.display(r.txnDate)).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                        if let date = file.askOrder {
+                            Picker("\(date) is", selection: $answers.order) {
+                                Text("Choose").tag(BankFile.DateOrder?.none)
+                                ForEach([BankFile.DateOrder.dmy, .mdy], id: \.self) { o in
+                                    if let day = try? BankFile.date(date, o) { Text(LedgerDate.display(day)).tag(BankFile.DateOrder?.some(o)) }
                                 }
                             }
+                            .accessibilityIdentifier("import-order")
                         }
-                    case .failure(let error):
-                        Section { Text(error.localizedDescription).foregroundStyle(Color.semanticError) }
+                        if file.askCurrency {
+                            Picker("Currency", selection: $answers.currency) {
+                                ForEach(Self.currencies, id: \.self) { c in
+                                    Text("\(c), \(Locale.current.localizedString(forCurrencyCode: c) ?? c)").tag(String?.some(c))
+                                }
+                            }
+                            .accessibilityIdentifier("import-currency")
+                        }
+                        if file.askPlainIsSpent != nil, let first = file.first {
+                            Picker(first.name.isEmpty ? "The first amount is" : "\(first.name) is", selection: spentFirst) {
+                                Text("Money I spent").tag(true)
+                                Text("Money I got").tag(false)
+                            }
+                            .accessibilityIdentifier("import-spending")
+                        }
+                    }
+                    if !ready, !file.records.isEmpty {
+                        Section(header: Text(Self.heading(file.records.count)).foregroundStyle(Color.brandTextMuted)) {
+                            ForEach(Array(file.records.prefix(5).enumerated()), id: \.offset) { _, r in
+                                LabeledContent {
+                                    Text(Money.format(r.amount, currency: r.currency ?? answers.currency ?? "USD")).monospacedDigit().foregroundStyle(Color.brandText)
+                                } label: {
+                                    Text(r.name.isEmpty ? "No name" : r.name).lineLimit(1)
+                                    Text(r.date).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                                }
+                            }
+                            more(file.records.count)
+                        }
+                    }
+                    if ready {
+                        switch read {
+                        case .success(let rows):
+                            Section(header: Text(Self.heading(rows.count)).foregroundStyle(Color.brandTextMuted)) {
+                                ForEach(rows.prefix(5), id: \.sourceID) { r in
+                                    LabeledContent {
+                                        Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit().foregroundStyle(Color.brandText)
+                                    } label: {
+                                        Text(r.merchant.isEmpty ? "No name" : r.merchant).lineLimit(1)
+                                        Text(LedgerDate.display(r.txnDate)).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                                    }
+                                }
+                                more(rows.count)
+                            }
+                        case .failure(let error):
+                            Section { Text(error.localizedDescription).foregroundStyle(Color.semanticError) }
+                        }
                     }
                 }
+                .listRowBackground(Color.brandSurface)
             }
             #if os(macOS)
             .formStyle(.grouped)
@@ -105,9 +112,10 @@ struct ImportCheckView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Import") {
+                    Button {
                         if case .success(let rows) = read { save(answers, rows); dismiss() }
-                    }
+                    } label: { Text("Import").onProminentBar() }
+                    .prominentBarButton()
                     .disabled(!ready || (try? read.get().isEmpty) != false)
                     .accessibilityIdentifier("import-go")
                 }
@@ -116,6 +124,13 @@ struct ImportCheckView: View {
         #if os(macOS)
         .frame(minWidth: 460, minHeight: 420)
         #endif
+    }
+
+    private static func heading(_ count: Int) -> String { "\(count) \(count == 1 ? "purchase" : "purchases") in this file" }
+
+    /// DESIGN S6's words for what is listed no further.
+    @ViewBuilder private func more(_ count: Int) -> some View {
+        if count > 5 { Text("and \(count - 5) more").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted) }
     }
 
     /// Asked of the first purchase in the file, since "minus means spent" is the bank's question, not a person's.

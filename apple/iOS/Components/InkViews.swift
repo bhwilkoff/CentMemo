@@ -83,10 +83,13 @@ struct InkSheet: View {
                         Button("Try again") { Task { await open() } }.accessibilityIdentifier("ink-retry")
                     }
                 case .ready:
-                    InkCanvas(drawing: $drawing).ignoresSafeArea(edges: .bottom)
+                    // To both sides too: held sideways, the paper ended at the notch between two white strips.
+                    InkCanvas(drawing: $drawing).ignoresSafeArea(edges: [.bottom, .horizontal])
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The paper runs under the bar too, with no seam below the title.
+            .background(Color(uiColor: InkPaper.paper).ignoresSafeArea())
             .navigationTitle("Drawing")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -13,6 +13,7 @@ on:
       - 'css/story-page.css'
       - 'tests/fixtures/**'
       - 'tools/test_ios_libraries.py'
+      - 'tools/with_deadline.py'
       - '.github/workflows/apple-check.yml'
   pull_request:
     paths:
@@ -23,6 +24,7 @@ on:
       - 'css/story-page.css'
       - 'tests/fixtures/**'
       - 'tools/test_ios_libraries.py'
+      - 'tools/with_deadline.py'
       - '.github/workflows/apple-check.yml'
   workflow_dispatch:
 
@@ -59,13 +61,18 @@ jobs:
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
+      # A test that hangs ends here with everything it started: a cancelled or timed-out step
+      # alone leaves xcodebuild and xctest running (tools/with_deadline.py).
       - name: Swift tests (macOS)
+        timeout-minutes: 25
         run: |
-          set -o pipefail
-          xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS \
-            -derivedDataPath "$RUNNER_TEMP/dd-mac" CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log \
-            | grep -E "error:|failed|Test run|TEST (SUCCEEDED|FAILED)" || true
-          grep -q "TEST SUCCEEDED" test.log || { tail -60 test.log; exit 1; }
+          exec python3 tools/with_deadline.py 1200 bash -c '
+            set -o pipefail
+            xcodebuild test -project CentMemo.xcodeproj -scheme CentMemoTests -destination platform=macOS \
+              -derivedDataPath "$RUNNER_TEMP/dd-mac" CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log \
+              | grep -E "error:|failed|Test run|TEST (SUCCEEDED|FAILED)" || true
+            grep -q "TEST SUCCEEDED" test.log || { tail -60 test.log; exit 1; }
+          '
       - name: Mac app builds
         run: |
           xcodebuild build -project CentMemo.xcodeproj -scheme CentMemo -destination 'generic/platform=macOS' \

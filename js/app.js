@@ -83,11 +83,13 @@
   let NAMES = {};
   const placeKey = (t) => CentMoney.cleanMerchant(t.merchant || t.description) || 'Unknown';
   const merchantOf = (t) => NAMES[placeKey(t)] || placeKey(t);
-  const TILE_HUES = ['clay', 'ochre', 'sage', 'slate', 'rose', 'stone'];
-  // D8: the store tile, the same initials and hue as the iPhone (Money.merchantHue).
+  // D8: the store tile, the same initials as the iPhone; the mark and its symbol say what
+  // kind of purchase it was (Decision 080).
   function tile(t, big) {
     const name = merchantOf(t);
-    return h('span', { class: 'tile' + (big ? ' tile-big' : ''), 'aria-hidden': 'true', style: '--tile-hue: var(--color-store-' + TILE_HUES[CentMoney.merchantHue(name, 6)] + ')' }, CentMoney.merchantInitials(name));
+    const kind = CentMoney.categoryFamily(catOf(t));
+    return h('span', { class: 'tile' + (big ? ' tile-big' : ''), 'aria-hidden': 'true', style: '--tile-hue: var(' + (kind ? '--color-category-' + kind : '--color-text-muted') + ')' },
+      CentMoney.merchantInitials(name), kind ? icon('kind-' + kind) : null);
   }
 
   /* ---- Four states (universal-feature-states) ---- */
@@ -263,7 +265,7 @@
   // The words for each rule; human-written, Ben approves them (as SuggestionWords).
   // The question fits the purchase's moment first (Ben, 2026-11-23: State Farm
   // Insurance asked "What was the day about?"), then the rule's own question.
-  const REASONS = { first_visit: 'First time here', biggest_month: 'A big one still waiting', busy_day: 'A busy day', year_ago: 'A year ago you wrote' };
+  const REASONS = { first_visit: 'Your first visit', biggest_month: 'A big one still waiting', busy_day: 'A busy day', year_ago: 'A year ago you wrote' };
   const PROMPTS = { first_visit: 'What brought you here?', biggest_month: 'What was it for?', busy_day: 'What was the day about?' };
   const MOMENTS = { meal: 'What was the occasion?', groceries: 'What were you making?', trip: 'Where were you headed?',
     ride: 'Where were you going?', fuel: 'Where was the drive taking you?', car: 'What did the car need?', outing: 'What did you see?',
@@ -374,15 +376,18 @@
       || CentThemes.PALETTE[CentMoney.merchantHue(k, CentThemes.PALETTE.length)];
   };
   const themeHue = (name) => 'var(--color-theme-' + themeKey(name) + ')';
+  // DESIGN C3.2: where a theme is only named, a dash of its color and the name, every theme.
+  const themeNames = (names) => names.map((n) => h('span', { class: 'theme-name', style: '--hue: ' + themeHue(n) }, n));
   function monthStrip(rows) {
     const parts = CentMoney.byTheme(rows, themesOf);
     if (!parts.length) return '';
     const total = parts.reduce((a, p) => a + p.spent, 0);
+    const hue = (p) => p.theme ? themeHue(p.theme) : 'var(--color-border)';
     return h('div', { class: 'month-strip' },
       h('div', { class: 'strip-bar', 'aria-hidden': 'true' },
-        parts.map((p) => h('span', { style: 'flex: ' + (p.spent / total) + '; background: ' + themeHue(p.theme) }))),
+        parts.map((p) => h('span', { style: 'flex: ' + (p.spent / total) + '; background: ' + hue(p) }))),
       h('ul', { class: 'strip-legend' }, parts.map((p) =>
-        h('li', {}, h('i', { style: 'background: ' + themeHue(p.theme) }), p.theme, ' ', h('span', { class: 'caption' }, money(p.spent, p.currency))))));
+        h('li', {}, h('i', { style: 'background: ' + hue(p) }), p.theme || 'No theme yet', ' ', h('span', { class: 'caption' }, money(p.spent, p.currency))))));
   }
 
   // DESIGN K1: the month by category beside the month before; a press shows those purchases.
@@ -457,7 +462,7 @@
       h('span', { class: 'trow-mark', 'aria-hidden': 'true' }),
       h('span', { class: 'trow-body' },
         h('span', { class: 'trow-memo' }, CentMemoText.plain(memo.body)),
-        h('span', { class: 'trow-meta' }, place ? tile(t) : null, meta, theme ? h('span', { class: 'trow-theme' }, theme.name) : null)));
+        h('span', { class: 'trow-meta' }, place ? tile(t) : null, meta, ...themeNames(themesOf(t)))));
   }
 
   /* ---- Ledger ---- */
@@ -898,7 +903,7 @@
       h('div', { class: 'share-studio' }, h('div', { class: 'share-stage' }, card),
         h('div', { class: 'share-choices' },
           h('fieldset', { class: 'share-set' }, h('legend', {}, 'Mark the words that matter'), shareWords(data.memo, () => c.mark, (m) => { c.mark = m; }, draw)),
-          pencil, pick('Look', 'look', CentShare.LOOKS), pick('Paper', 'paper', CentShare.PAPERS.filter((p) => p !== 'theme' || data.themes.length)), pick('Shape', 'shape', Object.keys(CentShare.SHAPES)),
+          pencil, pick('Look', 'look', CentShare.LOOKS), pick('Color', 'paper', ['theme', 'paper', 'night'].filter((p) => p !== 'theme' || data.themes.length)), pick('Shape', 'shape', Object.keys(CentShare.SHAPES)),
           h('fieldset', { class: 'share-set' }, h('legend', {}, 'Show'), h('div', { class: 'share-opts' }, show('showSetting', 'Where'), show('showDate', 'When'), data.themes.length ? show('showThemes', 'Themes') : null)),
           h('div', { class: 'actions' }, shareSend(card, status), status))));
   }
@@ -928,7 +933,7 @@
     return h('details', { class: 'share-panel', 'data-share-theme': '' }, h('summary', {}, 'Share this theme'),
       h('div', { class: 'share-studio' }, h('div', { class: 'share-stage' }, card),
         h('div', { class: 'share-choices' },
-          pick('Look', 'look', CentShare.THEME_LOOKS), pencil, pick('Paper', 'paper', CentShare.PAPERS), pick('Shape', 'shape', Object.keys(CentShare.SHAPES)),
+          pick('Look', 'look', CentShare.THEME_LOOKS), pencil, pick('Color', 'paper', ['theme', 'paper', 'night']), pick('Shape', 'shape', Object.keys(CentShare.SHAPES)),
           h('fieldset', { class: 'share-set' }, h('legend', {}, 'Show'), h('div', { class: 'share-opts' }, show('showSetting', 'Where'), show('showDate', 'When'))),
           h('fieldset', { class: 'share-set' }, h('legend', {}, 'Mark the words that matter'), picks),
           h('div', { class: 'actions' }, shareSend(card, status), status))));
@@ -968,7 +973,7 @@
         })),
         anyWallet ? h('p', { class: 'caption' }, 'For Apple Card purchases, Where and When start empty. Apple’s rules don’t let CentMemo publish the store or the date, so you write them.') : null,
         pick('Pencil', 'pencil', [['underline', 'Underline'], ['double', 'Two lines'], ['circle', 'Circle'], ['highlight', 'Highlight']]),
-        pick('Color', 'paper', [['bold', 'Bold'], ['paper', 'Paper'], ['night', 'Night']]),
+        pick('Color', 'paper', [['bold', theme ? 'Theme color' : 'Bold'], ['paper', 'Paper'], ['night', 'Night']]),
         kind === 'memo' ? pick('What leads', 'lead', [['memory', 'The memory'], ['setting', 'The place']].concat(theme ? [['theme', 'The theme']] : []))
           : h('fieldset', { class: 'share-set' }, h('legend', {}, 'Parts of the page'), h('div', { class: 'share-opts' }, check('cover', 'Cover'), check('lines', 'Lines'), check('mems', 'Each memory'))),
         h('fieldset', { class: 'share-set' }, h('legend', {}, 'Show'), h('div', { class: 'share-opts' }, check('place', 'Where'), check('when', 'When'), kind === 'memo' && theme ? check('theme', 'Theme') : null)),
@@ -1183,13 +1188,12 @@
       const entry = (t) => {
         const memo = Array.isArray(t.memos) ? t.memos[0] : t.memos;
         const names = (memo.memo_values || []).map((mv) => mv.life_values && mv.life_values.name).filter(Boolean);
-        // D6: the memo is the headline; when, where and how much are its footnote.
+        // D6: the memo is the headline; when and where are its footnote. No amount in a Story.
         return h('li', { class: 'story-entry' },
           memoBlock(memo.body),
-          names.length ? h('p', { class: 'chips chips-static' }, names.map((n) => h('span', { class: 'chip', style: '--hue: ' + themeHue(n) }, n))) : null,
+          names.length ? h('p', { class: 'theme-names' }, themeNames(names)) : null,
           h('a', { class: 'story-meta', href: '#/t/' + t.id },
-            h('span', {}, niceDate(t.txn_date) + ' \u00B7 ' + merchantOf(t)),
-            h('span', { class: 'row-amount' }, money(t.amount_minor, t.currency))));
+            h('span', {}, niceDate(t.txn_date) + ' \u00B7 ' + merchantOf(t))));
       };
       const list = h('ol', { class: 'story' }, rows.map(entry));
       // Every memo comes a page at a time.
@@ -1274,21 +1278,25 @@
       field('bank-spending', (first.name || 'The first amount') + ' is', select('bank-spending', [['spent', 'Money I spent'], ['got', 'Money I got']], (ask.spending === 1) === up ? 'spent' : 'got',
         (v) => { answers.spending = (v === 'spent') === up ? 1 : -1; }));
     }
+    // DESIGN S6: how many the file holds, its first five, and how many more.
+    const listed = (count, items) => [h('h3', { class: 'field-label' }, count + (count === 1 ? ' purchase' : ' purchases') + ' in this file'),
+      h('ul', { class: 'list' }, items), count > 5 ? h('p', { class: 'caption' }, 'and ' + (count - 5) + ' more') : null];
     // The file's own first lines, as it writes them, until the answers say how to read them.
-    const waiting = h('div', {}, h('ul', { class: 'list' }, (opened.records || []).slice(0, 5).map((r) => h('li', { class: 'row row-static' },
-      h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, r.name || 'No name'), h('span', { class: 'row-sub' }, r.date))))),
+    const waiting = () => h('div', {}, listed((opened.records || []).length, (opened.records || []).slice(0, 5).map((r) => h('li', { class: 'row row-static' },
+      h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, r.name || 'No name'), h('span', { class: 'row-sub' }, r.date)),
+      r.amount == null ? null : h('span', { class: 'row-amount' }, money(r.amount, r.currency || answers.currency || 'USD'))))),
     h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', disabled: true }, 'Import ' + opened.records.length + (opened.records.length === 1 ? ' purchase' : ' purchases'))));
     let turn = 0;
     async function show() {
       const mine = ++turn;
-      if ((ask.account && !(answers.account || '').trim()) || (ask.order && !answers.order) || (ask.currency && !answers.currency)) return fill(preview, waiting);
+      if ((ask.account && !(answers.account || '').trim()) || (ask.order && !answers.order) || (ask.currency && !answers.currency)) return fill(preview, waiting());
       try {
         const rows = await opened.rows({ ...answers });
         if (mine !== turn) return;
         const bank = ask.account ? { name: answers.account, card: answers.spending === 1 } : null;
-        await previewImport(preview, opened.kind, rows, filename, bank, h('ul', { class: 'list' }, rows.slice(0, 5).map((r) => h('li', { class: 'row row-static' },
+        await previewImport(preview, opened.kind, rows, filename, bank, h('div', {}, listed(rows.length, rows.slice(0, 5).map((r) => h('li', { class: 'row row-static' },
           h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, r.merchant || 'No name'), h('span', { class: 'row-sub' }, niceDate(r.txn_date))),
-          h('span', { class: 'row-amount' }, money(r.amount_minor, r.currency))))), body);
+          h('span', { class: 'row-amount' }, money(r.amount_minor, r.currency)))))), body);
       } catch (err) { if (mine === turn) fill(preview, h('p', { class: 'row-error', role: 'alert' }, err.message)); }
     }
     fill(body, h('h2', { class: 'section-heading' }, 'Check this file'), h('div', {}, fields), preview);
@@ -1430,7 +1438,11 @@
             btn.disabled = true; starterNote.textContent = '';
             try { await API.addValue(t.name); settingsView(); } catch (err) { btn.disabled = false; starterNote.textContent = themeRefused(err); }
           });
-          return rows.length ? h('div', {}, h('p', { class: 'field-label' }, 'Starter themes'), h('ul', { class: 'list starters' }, rows), starterNote) : '';
+          if (!rows.length) return '';
+          const list = h('ul', { class: 'list starters' }, rows);
+          // With no theme yet they are the way in; after that they fold away (C3.3).
+          return vals.length ? h('details', { class: 'starter-more' }, h('summary', {}, 'Starter themes'), list, starterNote)
+            : h('div', {}, h('p', { class: 'field-label' }, 'Starter themes'), list, starterNote);
         })(),
         h('h2', { class: 'section-heading' }, 'Your links'),
         linksBox(),

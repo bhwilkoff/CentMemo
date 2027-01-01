@@ -7,7 +7,10 @@ nonisolated struct StoryLinkDraft: Equatable, Sendable {
     enum Kind: String, Encodable, Sendable { case memo, theme }
     enum Paper: String, CaseIterable, Encodable, Sendable {
         case bold, paper, night
-        var title: String { switch self { case .bold: "Bold"; case .paper: "Paper"; case .night: "Night" } }
+        /// A link of a theme wears its color; with no theme there is none to name.
+        func title(hasTheme: Bool) -> String {
+            switch self { case .bold: hasTheme ? "Theme color" : "Bold"; case .paper: "Paper"; case .night: "Night" }
+        }
     }
     enum Pencil: String, CaseIterable, Encodable, Sendable {
         case underline, double, circle, highlight

@@ -1,0 +1,12 @@
+{
+  "rows": [
+    { "amount_minor": -1000, "status": "booked", "themes": ["People I love", "Adventure"] },
+    { "amount_minor": -2500, "status": "booked", "themes": ["Great meals"] },
+    { "amount_minor": -9999, "status": "booked", "themes": [] },
+    { "amount_minor": -700, "status": "booked", "themes": ["Joy"], "skipped": true },
+    { "amount_minor": -4000, "status": "rejected", "themes": ["Great meals"] },
+    { "amount_minor": 4000, "status": "booked", "themes": ["Great meals"] }
+  ],
+  "spent": 14199,
+  "parts": [["Great meals", 2500], ["People I love", 1000], ["", 10699]]
+}

@@ -201,11 +201,13 @@
    "ios": {
     "door": {
      "APP_START_TAB": "settings"
-    }
+    },
+    "expect": "Bring in purchases"
    },
    "mac": {
     "door": {
-     "APP_OPEN_SETTINGS": "1"
+     "APP_OPEN_SETTINGS": "1",
+     "APP_START_PANE": "look"
     }
    },
    "expect": "(?=.*\\bSky\\b)(?=.*Salmon)(?=.*Aqua)"
@@ -218,7 +220,7 @@
    },
    "expect": "Every cent tells a story"
   },
-  "ExportPathRows": {
+  "ExportPathsSheet": {
    "apple": {
     "gallery": true
    },

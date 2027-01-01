@@ -31,7 +31,7 @@ struct SettingsView: View {
         // DEBUG door APP_START_PANE=themes (design_shots on the Duo's two panes).
         if let raw = ProcessInfo.processInfo.environment["APP_START_PANE"], let p = SettingsPane(rawValue: raw) { return p }
         #endif
-        return .look
+        return .moneyIn
     }()
 
     var body: some View {
@@ -97,6 +97,7 @@ struct SettingsView: View {
                             .accessibilityAddTraits(pane == p ? .isSelected : [])
                             .accessibilityIdentifier("settings-pane-\(p.rawValue)")
                             .onGround().columnRowInsets()
+                            .listRowSeparator(p == SettingsPane.allCases.first ? .hidden : .automatic, edges: .top)
                         }
                     }
                     .listStyle(.plain)
@@ -196,11 +197,19 @@ struct SettingsView: View {
                     }
                 }
                 .onDelete { idx in removing = idx.first.map { values[$0] } }
+                let have = Set(values.map { Themes.key($0.name) })
+                if !values.isEmpty, Themes.starters.contains(where: { !have.contains(Themes.key($0.name)) }) {
+                    DisclosureGroup("Starter themes") {
+                        StarterThemeRows(held: values) { s in await addStarter(s) }
+                    }
+                    .accessibilityIdentifier("starter-themes")
+                }
             }
             // D14: Ben's starter themes the person doesn't have yet, each in the
             // color it would take.
             let held = Set(values.map { Themes.key($0.name) })
-            if Themes.starters.contains(where: { !held.contains(Themes.key($0.name)) }) {
+            // With no theme yet they are the way in; after that they fold away (C3.3).
+            if values.isEmpty, Themes.starters.contains(where: { !held.contains(Themes.key($0.name)) }) {
                 Section(header: Text("Starter themes").foregroundStyle(Color.brandTextMuted)) {
                     StarterThemeRows(held: values) { s in await addStarter(s) }
                 }
@@ -440,7 +449,7 @@ private struct DeleteAccountAlert: ViewModifier {
 
 /// The Settings sidebar's sections at regular width; compact width shows them all in one list.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case look, themes, moneyIn, links, claude, account, about
+    case moneyIn, look, themes, links, claude, account, about
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -491,22 +500,55 @@ struct ExportPathRows: View {
 
 /// The same paths from an empty Unexamined, where a person has no file yet.
 struct ExportPathsButton: View {
+    @Environment(SessionStore.self) private var session
     @State private var shown = false
+    @State private var picked: Result<URL, Error>?
+    private var status = ImportStatus.shared
+
     var body: some View {
         Button("Where to get a CSV") { shown = true }
             .accessibilityIdentifier("export-paths-first")
-            .sheet(isPresented: $shown) {
-                NavigationStack {
-                    Form { ExportPathRows().listRowBackground(Color.brandSurface) }
-                        .grounded()
-                        .navigationTitle("Where to get a CSV")
-                        .inlineTitle()
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shown = false } } }
-                }
-                #if os(macOS)
-                .frame(minWidth: 460, minHeight: 420)
-                #endif
+            // The file is read once these steps have gone: its questions are a sheet too.
+            .sheet(isPresented: $shown, onDismiss: {
+                guard let file = picked else { return }
+                picked = nil
+                Task { await status.open(file, from: .unexamined, session) }
+            }) {
+                ExportPathsSheet { picked = $0; shown = false }
+                    #if os(macOS)
+                    .frame(minWidth: 460, minHeight: 520)
+                    #endif
             }
+    }
+}
+
+/// The steps for each place, and the way to bring the file in once it is saved.
+struct ExportPathsSheet: View {
+    let chose: (Result<URL, Error>) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var picking = false
+
+    var body: some View {
+        NavigationStack {
+            Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+                .cardForm()
+                .grounded()
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Button { picking = true } label: { Text("Choose a file").frame(maxWidth: 320) }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("choose-a-file")
+                        .frame(maxWidth: .infinity)
+                        .padding(Spacing.s4)
+                        .background(Color.brandBackground)
+                }
+                .navigationTitle("Where to get a CSV")
+                .inlineTitle()
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+                .fileImporter(isPresented: $picking, allowedContentTypes: ImportStatus.fileTypes, onCompletion: chose)
+        }
+        // A sheet doesn't take the app's tint everywhere it opens, and the button is an action.
+        .tint(Color.brandPrimary)
     }
 }
 
@@ -518,6 +560,7 @@ enum ImportPlace { case settings, unexamined, narrative }
 @Observable @MainActor
 final class ImportStatus {
     static let shared = ImportStatus()
+    static let fileTypes: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText]
     var text: String?
     var checking: PendingImport?
     private(set) var working = false
@@ -608,7 +651,7 @@ struct ImportButton: View {
             Button(status.working ? "Importing…" : "Import a CSV") { picking = true }.disabled(status.working)
             if let result = status.text { Text(result).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).accessibilityIdentifier("import-result") }
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText]) { picked in
+        .fileImporter(isPresented: $picking, allowedContentTypes: ImportStatus.fileTypes) { picked in
             Task { await status.open(picked, from: place, session) }
         }
         #if DEBUG
@@ -697,8 +740,7 @@ struct WalletSyncButton: View {
             Group {
                 let title = working ? "Syncing…" : connected ? "Sync Apple Wallet" : "Connect Apple Wallet"
                 if prominent {
-                    // The style's own white label vanishes on dark mode's pale primary.
-                    Button { Task { await sync() } } label: { Text(title).foregroundStyle(Color.brandOnPrimary) }
+                    Button { Task { await sync() } } label: { Text(title).onProminent() }
                         .buttonStyle(.borderedProminent)
                 } else {
                     Button(title) { Task { await sync() } }

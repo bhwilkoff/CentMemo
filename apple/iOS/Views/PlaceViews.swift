@@ -157,7 +157,7 @@ struct SettingPlaceSection: View {
     @ViewBuilder private func choices(_ item: MKMapItem) -> some View {
         Button {
             Task { await run { try await model.confirm(item, setting: setting, shownName: shownName) } }
-        } label: { Text("That's it").foregroundStyle(Color.brandOnPrimary) }
+        } label: { Text("That's it").onProminent() }
         .buttonStyle(.borderedProminent)
         .accessibilityIdentifier("place-confirm")
         Button(model.index + 1 < model.guesses.count ? "Another" : "Not here") { model.index += 1 }
@@ -168,6 +168,39 @@ struct SettingPlaceSection: View {
     private func run(_ work: () async throws -> Void) async {
         do { try await work(); failure = nil; Haptic.success() }
         catch { failure = session.handle(error); Haptic.error() }
+    }
+}
+
+/// The words on a filled button. The style's own white vanishes on dark mode's pale primary,
+/// so they take the pair's color; but the Mac grays the fill of a window that isn't in
+/// front, and there those words vanish instead.
+private struct OnProminent: ViewModifier {
+    #if os(macOS)
+    @Environment(\.appearsActive) private var active
+    #else
+    private let active = true
+    #endif
+    func body(content: Content) -> some View { content.foregroundStyle(active ? Color.brandOnPrimary : Color.brandText) }
+}
+
+extension View {
+    func onProminent() -> some View { modifier(OnProminent()) }
+
+    /// A sheet's main button in its bar: filled, as Share is (iOS 26; earlier systems keep what they have).
+    @ViewBuilder func prominentBarButton() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) { buttonStyle(.glassProminent) } else { self }
+    }
+    /// The words on it, in the color that reads on the fill.
+    @ViewBuilder func onProminentBar() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) { modifier(OnProminentBar()) } else { self }
+    }
+}
+
+/// A disabled button is not filled, so its words keep the system's own gray.
+private struct OnProminentBar: ViewModifier {
+    @Environment(\.isEnabled) private var enabled
+    func body(content: Content) -> some View {
+        if enabled { content.onProminent() } else { content }
     }
 }
 

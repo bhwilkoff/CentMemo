@@ -9,7 +9,7 @@ import Foundation
 enum SuggestionWords {
     static func reason(_ kind: String) -> String {
         switch kind {
-        case "first_visit": "First time here"
+        case "first_visit": "Your first visit"
         case "biggest_month": "A big one still waiting"
         case "busy_day": "A busy day"
         case "year_ago": "A year ago you wrote"

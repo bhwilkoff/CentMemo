@@ -105,6 +105,17 @@ test('a month by category adds up to its spending (shared with Swift)', () => {
   assert.deepEqual(M.byCategory(f.rows).map((p) => [p.category, p.spent]), f.parts);
 });
 
+// MEASURES (function): a person's theme bar adds up to the month's Spent, what has no theme included
+// IF RED (1): fix byTheme (and Swift's ThemeStrip) before merging
+// SEEN RED: js/money/money.js: `parts.concat({ theme: '', spent: rest, currency })` -> `parts`
+test('the theme bar is the whole month (shared with Swift)', () => {
+  const f = JSON.parse(readFileSync(new URL('./fixtures/theme-strip.json', import.meta.url), 'utf8'));
+  const rows = f.rows.map((r) => ({ ...r, skipped_at: r.skipped ? 'x' : null }));
+  const parts = M.byTheme(rows, (r) => r.themes);
+  assert.deepEqual(parts.map((p) => [p.theme, p.spent]), f.parts);
+  assert.equal(parts.reduce((a, p) => a + p.spent, 0), f.spent);
+});
+
 // MEASURES (function): a trip's euros are not added to dollars in By category or the theme bar
 // IF RED (1): fix byCategory or byTheme (and Swift's CategorySpending, ThemeStrip) before merging
 // SEEN RED: js/money/money.js: `key = currency + category` -> `key = category`
@@ -121,4 +132,13 @@ test('categories and themes keep each currency apart', () => {
 test('two currencies are never added together', () => {
   const rows = [{ currency: 'USD', amount_minor: -100 }, { currency: 'EUR', amount_minor: -10000 }, { currency: 'USD', amount_minor: -50 }];
   assert.deepEqual(M.byCurrency(rows), [{ currency: 'EUR', minor: -10000 }, { currency: 'USD', minor: -150 }]);
+});
+
+// MEASURES (function): a person sees a purchase's tile marked as the wrong kind, or a kind made up from the store's name.
+// IF RED (2): fix the category words in categoryFamily, on both platforms.
+// SEEN RED: js/money/money.js: `travel: ['gas', 'transportation',` -> `travel: ['transportation',`
+test('a category is one of six kinds, by its own words only', () => {
+  for (const c of JSON.parse(readFileSync(new URL('./fixtures/category-family.json', import.meta.url)))) {
+    assert.equal(M.categoryFamily(c.category), c.family, JSON.stringify(c.category));
+  }
 });

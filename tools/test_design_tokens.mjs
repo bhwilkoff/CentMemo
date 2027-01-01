@@ -35,6 +35,8 @@ const pairs = [
   ['success', s.success, 'background', c.background, 4.5],
   ['warning', s.warning, 'background', c.background, 4.5],
 ];
+// A tile's mark is read against the tile (Decision 080).
+for (const k of Object.keys(s).filter((k) => k.startsWith('category'))) pairs.push([k, s[k], 'surface', c.surface, 3]);
 for (const mode of ['light', 'dark']) {
   for (const [fa, a, fb, b, min] of pairs) {
     const r = contrast(a[mode], b[mode]);

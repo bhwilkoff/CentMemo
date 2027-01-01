@@ -134,6 +134,7 @@ struct StoryView: View {
                             // A card on the box edge (16pt), its words 16pt inside it (DESIGN L2).
                             .listRowBackground(RoundedRectangle(cornerRadius: Radius.card).fill(Color.brandSurface).padding(.vertical, 4).padding(.horizontal, PaneEdges.box))
                             .listRowInsets(EdgeInsets(top: Spacing.s3, leading: PaneEdges.box * 2, bottom: Spacing.s3, trailing: PaneEdges.box * 2))
+                            .listRowSeparator(.hidden)
                     }
                     MoreMemos(model: model).onGround().columnRowInsets()
                 }
@@ -206,9 +207,31 @@ struct StoryShelf: View {
         }
         if !model.shelf.isEmpty {
             Section {
+                if width != .regular {
+                    // On a phone the themes are one row that slides, so the memos start near the top.
+                    ScrollView(.horizontal) {
+                        HStack(spacing: Spacing.s2) {
+                            ForEach(model.shelf) { v in
+                                let on = model.themeID == v.id
+                                Button { choose(v, on: on) } label: {
+                                    ValueChip(name: v.name, isOn: on, count: model.counts[v.id] ?? 0)
+                                        .frame(minHeight: 44).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(on ? .isSelected : [])
+                                .accessibilityIdentifier("theme-\(v.name)")
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    .contentMargins(.horizontal, Spacing.s4, for: .scrollContent)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .onGround()
+                } else {
                 ForEach(model.shelf) { v in
                     let on = model.themeID == v.id
-                    Button { if on { model.everyMemo() } else { model.scope = .value(v.id) } } label: {
+                    Button { choose(v, on: on) } label: {
                         HStack(spacing: Spacing.s3) {
                             Capsule().fill(ThemeHue.color(v.name)).frame(width: 4, height: 22)
                             Text(v.name).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
@@ -223,8 +246,9 @@ struct StoryShelf: View {
                     .accessibilityIdentifier("theme-\(v.name)")
                     .onGround().columnRowInsets()
                 }
+                }
             } header: {
-                Text("Themes").font(TypeRamp.caption).textCase(nil)
+                Text("Themes").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).textCase(nil)
             }
         }
         Section {
@@ -242,30 +266,30 @@ struct StoryShelf: View {
             if let count = model.countLine {
                 Text(count)
                     .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                    .columnRowInsets()
+                    .columnRowInsets(vertical: Spacing.s1)
+                    .listRowSeparator(.hidden)
             }
         }
         .onGround()
     }
+
+    /// A tap on the chosen theme returns to every memo.
+    private func choose(_ v: LifeValue, on: Bool) {
+        if on { model.everyMemo() } else { model.scope = .value(v.id) }
+    }
 }
 
-/// D6: the memo is the headline; when, where and how much are its footnote.
+/// D6: the memo is the headline; when and where are its footnote. No amount in a Story.
 struct StoryCard: View {
     let entry: LedgerEntry
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s2) {
             Text(MemoText.styled(entry.memo?.body ?? "")).font(DisplayType.memo).foregroundStyle(Color.brandText)
             if let names = entry.memo?.valueNames, !names.isEmpty {
-                FlowLayout(spacing: 6) {
-                    ForEach(names, id: \.self) { ValueChip(name: $0, isOn: false, isStatic: true) }
-                }
+                FlowLayout(spacing: Spacing.s2) { ThemeNames(names: names) }
             }
-            HStack {
-                Text("\(LedgerDate.display(entry.txnDate)) · \(entry.displayMerchant)")
-                    .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                Spacer()
-                MoneyText(minor: entry.amountMinor, currency: entry.currency, font: TypeRamp.caption)
-            }
+            Text("\(LedgerDate.display(entry.txnDate)) · \(entry.displayMerchant)")
+                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
         }
         .padding(.vertical, Spacing.s1)
     }
@@ -274,6 +298,13 @@ struct StoryCard: View {
 /// W4, W5: the memos as a page, one column no wider than reading allows.
 struct StoryReading: View {
     let model: StoryModel
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var width
+    /// Beside the shelf, the month stands level with the shelf's own title (W8).
+    private var top: CGFloat { width == .regular ? 0 : Spacing.s8 }
+    #else
+    private let top = Spacing.s8
+    #endif
 
     var body: some View {
         ScrollView {
@@ -296,7 +327,8 @@ struct StoryReading: View {
             }
             .frame(maxWidth: Room.measure, alignment: .leading)
             .padding(.horizontal, PaneEdges.pane)
-            .padding(.vertical, Spacing.s8)
+            .padding(.bottom, Spacing.s8)
+            .padding(.top, top)
             .frame(maxWidth: .infinity)
         }
         .accessibilityIdentifier("story-reading")
@@ -306,18 +338,13 @@ struct StoryReading: View {
         VStack(alignment: .leading, spacing: Spacing.s3) {
             Text(MemoText.styled(e.memo?.body ?? "")).font(DisplayType.memo).foregroundStyle(Color.brandText).lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: Spacing.s3) {
-                StoreTile(name: e.displayMerchant, category: e.category, size: 28)
-                Text("\(e.displayMerchant) · \(LedgerDate.display(e.txnDate))")
-                    .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                if let names = e.memo?.valueNames, model.themeID == nil {
-                    ForEach(names.prefix(2), id: \.self) { n in
-                        HStack(spacing: 4) {
-                            Capsule().fill(ThemeHue.color(n)).frame(width: 12, height: 3)
-                            Text(n).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
-                        }
-                    }
+            FlowLayout(spacing: Spacing.s3) {
+                HStack(spacing: Spacing.s3) {
+                    StoreTile(name: e.displayMerchant, category: e.category, size: 28)
+                    Text("\(e.displayMerchant) · \(LedgerDate.display(e.txnDate))")
+                        .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                 }
+                if let names = e.memo?.valueNames, model.themeID == nil { ThemeNames(names: names, height: 28) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

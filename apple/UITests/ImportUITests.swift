@@ -42,6 +42,9 @@ final class ImportUITests: DeviceTestCase {
         XCTAssertTrue(app.navigationBars["Check this file"].waitForExistence(timeout: 40), "the file is checked first")
         let go = app.buttons["import-go"]
         XCTAssertFalse(go.isEnabled, "nothing to import until the questions are answered")
+        XCTAssertTrue(text(app, matching: "7 purchases in this file").waitForExistence(timeout: 5), "how many the file holds, before any answer")
+        XCTAssertTrue(text(app, matching: "and 2 more").exists, "five are shown, and the rest counted")
+        XCTAssertTrue(text(app, matching: "-\\$18\\.50").exists, "each line's amount, before any answer")
         shot(app, "import-check-open")
         let name = app.textFields["import-account"]
         name.tap()
@@ -51,7 +54,7 @@ final class ImportUITests: DeviceTestCase {
         if !day.waitForExistence(timeout: 8) { app.buttons["import-order"].tap() }
         XCTAssertTrue(day.waitForExistence(timeout: 8), "the two dates it could be")
         day.tap()
-        XCTAssertTrue(text(app, matching: "7 in this file").waitForExistence(timeout: 5), "the file's own purchases show")
+        XCTAssertTrue(text(app, matching: "7 purchases in this file").waitForExistence(timeout: 5), "the file's own purchases show")
         shot(app, "import-check")
         XCTAssertTrue(go.isEnabled)
         go.tap()

@@ -434,20 +434,38 @@
     }
     return [...parts.values()].sort((a, b) => b.spent - a.spent || (a.category < b.category ? -1 : a.category > b.category ? 1 : a.currency < b.currency ? -1 : 1));
   }
-  // How a month's written memos divide among themes, by money spent. A memo counts under its
-  // first theme only. One bar can't hold two currencies, so it is the one most of them were in.
-  // Same rule as Swift's ThemeStrip.
+  // How a month's spending divides among themes. A memo counts under its first theme only.
+  // What has no theme yet is one more part, last, with an empty name, so the parts add up to
+  // the month's Spent. One bar can't hold two currencies, so it is the one most of the themed
+  // purchases were in; with no theme there is no bar. Same rule as Swift's ThemeStrip.
   function byTheme(rows, themesOf) {
-    const themed = rows.filter((t) => !t.skipped_at && t.amount_minor < 0 && themesOf(t)[0]);
+    const themed = rows.filter((t) => !t.skipped_at && isSpending(t) && themesOf(t)[0]);
     const count = new Map();
     for (const t of themed) count.set(t.currency || 'USD', (count.get(t.currency || 'USD') || 0) + 1);
     const currency = ([...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0] || [])[0];
     const sums = new Map();
     for (const t of themed) if ((t.currency || 'USD') === currency) sums.set(themesOf(t)[0], (sums.get(themesOf(t)[0]) || 0) - t.amount_minor);
-    return [...sums].map(([theme, spent]) => ({ theme, spent, currency })).sort((a, b) => b.spent - a.spent || a.theme.localeCompare(b.theme));
+    const parts = [...sums].map(([theme, spent]) => ({ theme, spent, currency })).sort((a, b) => b.spent - a.spent || a.theme.localeCompare(b.theme));
+    if (!parts.length) return parts;
+    // By the same rule as Spent, skipped purchases included.
+    let rest = 0;
+    for (const t of rows) if (isSpending(t) && (t.currency || 'USD') === currency) rest -= t.amount_minor;
+    for (const p of parts) rest -= p.spent;
+    return rest > 0 ? parts.concat({ theme: '', spent: rest, currency }) : parts;
   }
 
-  const api = { categoryName, isSpending, byCategory, byTheme, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
+  // Decision 080: which of six kinds a category is, for the store tile's mark. Only the
+  // category's own words count; anything else is no kind (never read from the store's name).
+  const FAMILIES = { food: ['restaurants', 'grocery', 'groceries', 'food & drink', 'alcohol'],
+    travel: ['gas', 'transportation', 'airlines', 'hotels', 'travel', 'automotive'],
+    home: ['utilities', 'insurance', 'services', 'home', 'bills & utilities'],
+    health: ['medical', 'health', 'health & wellness'], fun: ['entertainment'], shopping: ['shopping'] };
+  function categoryFamily(category) {
+    const k = String(category || '').trim().toLowerCase();
+    return Object.keys(FAMILIES).find((f) => FAMILIES[f].includes(k)) || null;
+  }
+
+  const api = { categoryFamily, categoryName, isSpending, byCategory, byTheme, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
     looseMinor, parseVenmoCsv, parsePayPalCsv, parseCashAppCsv, detectExport, parseAnyExport,
     bankAmount, dateOrder, bankDate, readBankFile, bankRows, bankAccountId, openFile, fileText };
   if (typeof module === 'object' && module.exports) module.exports = api;

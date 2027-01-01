@@ -71,18 +71,30 @@ struct ShareStudio<Card: View, Choices: View, Send: View>: View {
     @ViewBuilder let choices: () -> Choices
     @ViewBuilder let send: () -> Send
     @State private var room: CGFloat = 0
+    @State private var tall: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var height
+
+    /// Sideways on a phone the card is short, so its choices take the width it leaves:
+    /// four pencils need it to be read.
+    private var choicesWidth: CGFloat { height == .compact ? min(396, room * 0.52) : StudioRoom.choices(room) }
 
     var body: some View {
         NavigationStack {
             Group {
                 if room >= StudioRoom.beside {
                     HStack(spacing: 0) {
-                        preview(maxWidth: room - StudioRoom.choices(room) - PaneEdges.pane * 2, maxHeight: 560)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        Form { choices().listRowBackground(Color.brandSurface) }.cardForm().padding(.leading, StudioRoom.gap).frame(width: StudioRoom.choices(room))
+                        // The card fits the height there is: a phone held sideways has little.
+                        // Where there is more, it starts level with its choices.
+                        GeometryReader { space in
+                            preview(maxWidth: space.size.width - PaneEdges.pane * 2, maxHeight: min(560, space.size.height - Spacing.s3 * 2))
+                                .frame(width: space.size.width, height: space.size.height, alignment: .top)
+                        }
+                        Form { choices().listRowBackground(Color.brandSurface) }.cardForm().padding(.leading, StudioRoom.gap).frame(width: choicesWidth)
                     }
-                } else {
+                } else if textSize.isAccessibilitySize {
+                    // Very large text: the card scrolls, so the choices have room.
                     Form {
                         Section {
                             preview(maxWidth: max(0, room - PaneEdges.pane * 2), maxHeight: 340)
@@ -93,8 +105,17 @@ struct ShareStudio<Card: View, Choices: View, Send: View>: View {
                         choices().listRowBackground(Color.brandSurface)
                     }
                     .cardForm()
+                } else {
+                    // The card stays in sight while its choices scroll under it (DESIGN S9).
+                    VStack(spacing: 0) {
+                        preview(maxWidth: max(0, room - PaneEdges.pane * 2), maxHeight: max(220, tall * 0.38))
+                            .frame(maxWidth: .infinity)
+                        Divider()
+                        Form { choices().listRowBackground(Color.brandSurface) }.cardForm()
+                    }
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
             .readsRoom($room)
             .grounded()
             .navigationTitle(title)
@@ -127,7 +148,8 @@ struct ShareWords: View {
     let prefix: String?
 
     var body: some View {
-        FlowLayout(spacing: 6) {
+        // Even gaps: each word is as wide as itself, and a marked run has one line under it.
+        FlowLayout(spacing: 0) {
             ForEach(Array(words.enumerated()), id: \.offset) { i, w in
                 let on = mark?.contains(i) ?? false
                 Button {
@@ -135,15 +157,17 @@ struct ShareWords: View {
                 } label: {
                     Text(w).font(DisplayType.memo).foregroundStyle(Color.brandText)
                         .padding(.vertical, 4)
+                        .padding(.horizontal, 3)
                         .overlay(alignment: .bottom) { if on { Capsule().fill(Color.brandPrimary).frame(height: 3) } }
                         // A one-letter word is still a target for a thumb.
-                        .frame(minWidth: 24, minHeight: 44).contentShape(Rectangle())
+                        .frame(minHeight: 44).contentShape(Rectangle().inset(by: -4))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier(prefix.map { "share-word-\($0)-\(i)" } ?? "share-word-\(i)")
             }
         }
+        .padding(.horizontal, -3)
         if mark != nil { Button("No mark") { mark = nil }.buttonStyle(.borderless) }
     }
 }
@@ -169,11 +193,11 @@ struct SharePaperAndShape: View {
     let hasTheme: Bool
 
     var body: some View {
-        Section(header: Text("Paper").foregroundStyle(Color.brandTextMuted)) {
-            Picker("Paper", selection: $paper) {
+        Section(header: Text("Color").foregroundStyle(Color.brandTextMuted)) {
+            Picker("Color", selection: $paper) {
+                if hasTheme { Text("Theme color").tag(ShareDesign.Paper.theme) }
                 Text("Paper").tag(ShareDesign.Paper.paper)
                 Text("Night").tag(ShareDesign.Paper.night)
-                if hasTheme { Text("Theme color").tag(ShareDesign.Paper.theme) }
             }
             .pickerStyle(.segmented).labelsHidden()
         }

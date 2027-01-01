@@ -21,12 +21,12 @@
   --color-warning: #8A5A00;
   --color-error: #B42318;
   --color-error-surface: #FDECEA;
-  --color-store-clay: #B5523B;
-  --color-store-ochre: #A8761A;
-  --color-store-sage: #2F7A6B;
-  --color-store-slate: #3D5A9E;
-  --color-store-rose: #A8437A;
-  --color-store-stone: #6F6964;
+  --color-category-food: #F85870;
+  --color-category-travel: #7088F8;
+  --color-category-home: #38A800;
+  --color-category-health: #F000E8;
+  --color-category-fun: #8800F0;
+  --color-category-shopping: #009058;
   --color-theme-clay: #A33E25;
   --color-theme-persimmon: #964D09;
   --color-theme-ochre: #815C0A;
@@ -77,12 +77,12 @@ html[data-theme="dark"] {
   --color-warning: #E8B04B;
   --color-error: #FF8A80;
   --color-error-surface: #3A1D1B;
-  --color-store-clay: #E58A72;
-  --color-store-ochre: #E2B550;
-  --color-store-sage: #6CC2AE;
-  --color-store-slate: #8EA8E6;
-  --color-store-rose: #E48BBB;
-  --color-store-stone: #B3ACA6;
+  --color-category-food: #D80018;
+  --color-category-travel: #2060F8;
+  --color-category-home: #309800;
+  --color-category-health: #F800F0;
+  --color-category-fun: #A018F8;
+  --color-category-shopping: #10B898;
   --color-theme-clay: #FCA48D;
   --color-theme-persimmon: #FEA668;
   --color-theme-ochre: #E9B452;
@@ -112,12 +112,12 @@ html[data-theme="dark"] {
     --color-warning: #E8B04B;
     --color-error: #FF8A80;
     --color-error-surface: #3A1D1B;
-    --color-store-clay: #E58A72;
-    --color-store-ochre: #E2B550;
-    --color-store-sage: #6CC2AE;
-    --color-store-slate: #8EA8E6;
-    --color-store-rose: #E48BBB;
-    --color-store-stone: #B3ACA6;
+    --color-category-food: #D80018;
+    --color-category-travel: #2060F8;
+    --color-category-home: #309800;
+    --color-category-health: #F800F0;
+    --color-category-fun: #A018F8;
+    --color-category-shopping: #10B898;
     --color-theme-clay: #FCA48D;
     --color-theme-persimmon: #FEA668;
     --color-theme-ochre: #E9B452;
@@ -380,6 +380,8 @@ a.row:hover .row-title { text-decoration: underline; }
   font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--color-text);
 }
 .tile-big { width: 56px; height: 56px; border-radius: 14px; font-size: 20px; }
+/* Decision 080: the kind's symbol, so the mark's color never says it alone. */
+.tile svg { position: absolute; top: 8%; right: 8%; width: 24%; height: 24%; color: var(--color-text-muted); }
 .txn-head { display: flex; align-items: center; gap: var(--space-3); }
 .txn-title { min-width: 0; }
 .txn-title [data-rename] { margin-top: var(--space-2); }
@@ -498,7 +500,6 @@ a.row:hover .row-title { text-decoration: underline; }
 .trow.is-written .trow-meta { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-caption-size); color: var(--color-text-muted); flex-wrap: wrap; }
 .trow .tile { width: 24px; height: 24px; border-radius: 6px; font-size: 10px; }
 .trow .tile::after { left: 4px; right: 4px; bottom: 3px; height: 1.5px; }
-.trow-theme { color: var(--mark); }
 a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 
 /* Skipped events (Decision 065): gathered at the end of a month, quiet. */
@@ -521,7 +522,6 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
   padding: var(--space-1) var(--space-3); min-height: 44px; font-size: var(--type-caption-size); cursor: pointer;
 }
 .chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
-.chips-static .chip { cursor: default; min-height: 0; background: var(--color-surface); }
 
 .code-line { font-family: var(--font-mono); font-size: var(--type-caption-size); background: var(--color-surface); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); overflow-wrap: anywhere; flex: 1; min-width: 0; }
 
@@ -581,8 +581,7 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 /* C3.2 What you value (W2): each theme chip carries its own color as a mark, a dot
    beside the name and a stroke when it is on; the words stay ink. */
 .chip[style*="--hue"]::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--hue); margin-right: .35rem; vertical-align: .05em; }
-.chip[aria-pressed="true"], .chips-static .chip { background: transparent; border: 2px solid var(--hue, var(--color-yours)); color: var(--color-text); }
-.chips-static .chip { border-width: 1px; }
+.chip[aria-pressed="true"] { background: transparent; border: 2px solid var(--hue, var(--color-yours)); color: var(--color-text); }
 .chip[aria-pressed="false"] { background: transparent; border-color: var(--color-border); color: var(--color-text); }
 .chip-starter { background: transparent; border: 1.5px dashed var(--hue); color: var(--color-text); }
 .chip-starter::before { display: none !important; }
@@ -778,3 +777,24 @@ h1[tabindex="-1"]:focus { outline: none; }
 .unsent:empty { margin: 0; }
 .memo-banner { margin: 0 var(--space-4) var(--space-2); justify-content: flex-start; }
 .memo-banner span { flex: 1; }
+
+/* DESIGN C3.2: a theme that is only named. */
+.theme-names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); font-size: var(--type-caption-size); }
+.theme-name { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); }
+.theme-name::before { content: ""; width: 12px; height: 3px; border-radius: 2px; background: var(--hue); }
+.starter-more summary { cursor: pointer; min-height: 44px; padding: var(--space-2) 0; }
+
+/* Story on a phone: the themes are one row of chips that slides, so the memos start near the top. */
+@media (max-width: 759.98px) {
+  .theme-shelf:not(.starter-shelf) { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+  .theme-shelf:not(.starter-shelf) > .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .theme-shelf:not(.starter-shelf) .theme-row { flex: none; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: 999px; font-weight: normal; white-space: nowrap; }
+  .theme-shelf:not(.starter-shelf) .theme-row i { width: 8px; height: 8px; border-radius: 50%; }
+  .theme-shelf:not(.starter-shelf) .theme-row[aria-current="true"] { border-width: 2px; border-color: var(--color-primary); }
+}
+
+/* The initials sit low and left, as on the iPhone, so the kind's symbol never covers them. */
+.tile:has(svg) { place-items: end start; line-height: 1; padding: 0 0 10px 6px; }
+.tile-big:has(svg) { padding: 0 0 14px 9px; }
+.suggestion-place .tile:has(svg) { padding: 0 0 7px 4px; }
+.trow .tile:has(svg) { padding: 0 0 6px 3px; }

@@ -50,7 +50,27 @@ struct StoryPagePreview {
         private static func render(_ json: String, on web: WKWebView) {
             guard let data = try? JSONEncoder().encode(json), let literal = String(data: data, encoding: .utf8) else { return }
             web.evaluateJavaScript("(() => { const p = JSON.parse(\(literal)); CentStory.render(document.getElementById('page'), p, { pictures: p.pictures || [] }); })(); null", completionHandler: nil)
+            #if SHOTS && os(macOS)
+            hold(web)
+            #endif
         }
+        #if SHOTS && os(macOS)
+        /// GitHub's Mac shows a web view in this sheet as white, though WebKit has painted the
+        /// page: its own snapshot held it and `screencapture` did not (2027-01-01). The capture
+        /// build lays that snapshot over the view, so the picture shows the page.
+        private static func hold(_ web: WKWebView) {
+            Task { [weak web] in
+                try? await Task.sleep(for: .seconds(2))
+                guard let web, let image = try? await web.takeSnapshot(configuration: nil) else { return }
+                web.subviews.filter { $0 is NSImageView }.forEach { $0.removeFromSuperview() }
+                let still = NSImageView(frame: web.bounds)
+                still.image = image
+                still.imageScaling = .scaleAxesIndependently
+                still.autoresizingMask = [.width, .height]
+                web.addSubview(still)
+            }
+        }
+        #endif
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) {
             ready = true
             guard let json = waiting else { return }
