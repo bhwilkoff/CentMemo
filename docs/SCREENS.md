@@ -241,7 +241,7 @@ For: see the mark, colors, and type
 ## Where to get a CSV
 
 Files: apple/iOS/Views/SettingsView.swift, apple/Shots/Gallery.swift
-Views: ExportPathRows
+Views: ExportPathsSheet, ExportPathRows
 From: Unexamined > an item
 For: find the button in their bank that gives them a file to bring in
 

@@ -13,7 +13,7 @@ struct Gallery: ViewModifier {
             .preferredColorScheme(.light)
             .sheet(item: Binding(get: { shown.map(Screen.init) }, set: { shown = $0?.name })) { screen in
                 switch screen.name {
-                case "ExportPathRows":
+                case "ExportPathsSheet":
                     ExportPathsSheet { _ in shown = nil }
                         .shotsSheet(height: 520)
                 case "ImportCheckView":
