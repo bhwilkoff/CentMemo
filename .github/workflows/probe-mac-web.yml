@@ -1,0 +1,26 @@
+name: Probe Mac web capture
+on:
+  push:
+    branches: [probe/mac-web-capture]
+permissions:
+  contents: read
+concurrency:
+  group: probe-mac-web
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          set -o pipefail
+          sw_vers; mkdir out
+          swiftc probe/probe.swift -o probe.bin
+          ./probe.bin 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: probe
+          path: out
+          retention-days: 1
