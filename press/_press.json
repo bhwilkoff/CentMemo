@@ -62,13 +62,13 @@
     {
       "heading": "Your data",
       "items": [
-        "Deleting your account removes every transaction, memo, value, and photo reference at once.",
+        "Deleting your account removes every transaction, memo, theme, and photo reference at once.",
         "You can let your own Claude read your memos. It can never change anything, and reads Apple Wallet purchases only if you turn that on."
       ],
       "source": {
         "file": "support/index.html",
         "says": [
-          "Delete account. It removes every transaction, memo, value, and photo reference at once",
+          "Delete account. It removes every transaction, memo, theme, and photo reference at once",
           "Claude can read but never change anything, and reads Apple Wallet purchases only if you turn that on"
         ]
       }
