@@ -13,15 +13,9 @@ struct Gallery: ViewModifier {
             .preferredColorScheme(.light)
             .sheet(item: Binding(get: { shown.map(Screen.init) }, set: { shown = $0?.name })) { screen in
                 switch screen.name {
-                case "ExportPathRows":
-                    NavigationStack {
-                        Form { ExportPathRows().listRowBackground(Color.brandSurface) }
-                            .grounded()
-                            .navigationTitle("Where to get a CSV")
-                            .inlineTitle()
-                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shown = nil } } }
-                    }
-                    .shotsSheet()
+                case "ExportPathsSheet":
+                    ExportPathsSheet { _ in shown = nil }
+                        .shotsSheet(height: 520)
                 case "ImportCheckView":
                     if let file = try? OpenedFile(ImportButton.bankSample) {
                         ImportCheckView(PendingImport(file: file, filename: "checking.csv", place: .unexamined)) { _, _ in }
@@ -54,9 +48,9 @@ extension View {
     func shotsGallery() -> some View { modifier(Gallery()) }
 
     /// A sheet on the Mac takes its size from what is in it.
-    @ViewBuilder fileprivate func shotsSheet() -> some View {
+    @ViewBuilder fileprivate func shotsSheet(height: CGFloat = 420) -> some View {
         #if os(macOS)
-        frame(minWidth: 460, minHeight: 420)
+        frame(minWidth: 460, minHeight: height)
         #else
         self
         #endif

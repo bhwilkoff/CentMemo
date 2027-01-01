@@ -157,7 +157,7 @@ struct SettingPlaceSection: View {
     @ViewBuilder private func choices(_ item: MKMapItem) -> some View {
         Button {
             Task { await run { try await model.confirm(item, setting: setting, shownName: shownName) } }
-        } label: { Text("That's it").foregroundStyle(Color.brandOnPrimary) }
+        } label: { Text("That's it").onProminent() }
         .buttonStyle(.borderedProminent)
         .accessibilityIdentifier("place-confirm")
         Button(model.index + 1 < model.guesses.count ? "Another" : "Not here") { model.index += 1 }
@@ -169,6 +169,22 @@ struct SettingPlaceSection: View {
         do { try await work(); failure = nil; Haptic.success() }
         catch { failure = session.handle(error); Haptic.error() }
     }
+}
+
+/// The words on a filled button. The style's own white vanishes on dark mode's pale primary,
+/// so they take the pair's color; but the Mac grays the fill of a window that isn't in
+/// front, and there those words vanish instead.
+private struct OnProminent: ViewModifier {
+    #if os(macOS)
+    @Environment(\.appearsActive) private var active
+    #else
+    private let active = true
+    #endif
+    func body(content: Content) -> some View { content.foregroundStyle(active ? Color.brandOnPrimary : Color.brandText) }
+}
+
+extension View {
+    func onProminent() -> some View { modifier(OnProminent()) }
 }
 
 /// A small map with the place's name and address; a tap opens Apple Maps.
