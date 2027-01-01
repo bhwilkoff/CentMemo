@@ -46,7 +46,7 @@ struct MakeLinkSheet: View {
                         StoryPagePreview(draft: draft).ignoresSafeArea(.container, edges: .bottom)
                         Divider()
                         form.padding(.leading, height == .compact ? 0 : StudioRoom.gap)
-                            .frame(width: height == .compact ? min(380, room * 0.5) : StudioRoom.choices(room))
+                            .frame(width: height == .compact ? min(396, room * 0.52) : StudioRoom.choices(room))
                     }
                 } else {
                     VStack(spacing: 0) {
@@ -98,7 +98,7 @@ struct MakeLinkSheet: View {
     /// comes), and the link once it is made.
     private var form: some View {
         ScrollViewReader { reader in
-            Form { choices }
+            Form { choices.listRowBackground(Color.brandSurface) }
                 .cardForm()
                 .onChange(of: field) { _, f in
                     guard let f else { return }
@@ -114,7 +114,7 @@ struct MakeLinkSheet: View {
     /// Always labeled: a filled field must still say what it is.
     private func line(_ label: String, _ id: String, _ text: Binding<String>, hint: String, max: Int) -> some View {
         LabeledContent(label) {
-            TextField(label, text: text, prompt: Text(hint)).labelsHidden()
+            TextField(label, text: text, prompt: Text(hint).foregroundStyle(Color.brandTextMuted)).labelsHidden()
                 .multilineTextAlignment(.trailing)
                 .focused($field, equals: id)
                 .onChange(of: text.wrappedValue) { _, v in if v.count > max { text.wrappedValue = String(v.prefix(max)) } }

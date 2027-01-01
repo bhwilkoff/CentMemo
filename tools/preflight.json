@@ -24,7 +24,7 @@
       "needs": [
         "node"
       ],
-      "run": "node tools/test_design_tokens.mjs && node tools/test_grounds.mjs && for t in us_english asc_build_exists version_contract agent_files app_identity; do python3 tools/test_$t.py || exit 1; done"
+      "run": "node tools/test_design_tokens.mjs && node tools/test_grounds.mjs && for t in us_english asc_build_exists version_contract agent_files app_identity with_deadline; do python3 tools/test_$t.py || exit 1; done"
     },
     {
       "name": "Design tokens",

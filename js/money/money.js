@@ -447,7 +447,18 @@
     return [...sums].map(([theme, spent]) => ({ theme, spent, currency })).sort((a, b) => b.spent - a.spent || a.theme.localeCompare(b.theme));
   }
 
-  const api = { categoryName, isSpending, byCategory, byTheme, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
+  // Decision 080: which of six kinds a category is, for the store tile's mark. Only the
+  // category's own words count; anything else is no kind (never read from the store's name).
+  const FAMILIES = { food: ['restaurants', 'grocery', 'groceries', 'food & drink', 'alcohol'],
+    travel: ['gas', 'transportation', 'airlines', 'hotels', 'travel', 'automotive'],
+    home: ['utilities', 'insurance', 'services', 'home', 'bills & utilities'],
+    health: ['medical', 'health', 'health & wellness'], fun: ['entertainment'], shopping: ['shopping'] };
+  function categoryFamily(category) {
+    const k = String(category || '').trim().toLowerCase();
+    return Object.keys(FAMILIES).find((f) => FAMILIES[f].includes(k)) || null;
+  }
+
+  const api = { categoryFamily, categoryName, isSpending, byCategory, byTheme, byCurrency, toMinor, formatMinor, parseCsv, isoDate, parseAppleCardCsv, sha256Hex, cleanMerchant, merchantInitials, merchantHue, settingPattern,
     looseMinor, parseVenmoCsv, parsePayPalCsv, parseCashAppCsv, detectExport, parseAnyExport,
     bankAmount, dateOrder, bankDate, readBankFile, bankRows, bankAccountId, openFile, fileText };
   if (typeof module === 'object' && module.exports) module.exports = api;
