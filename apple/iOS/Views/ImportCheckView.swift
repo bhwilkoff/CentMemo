@@ -33,66 +33,69 @@ struct ImportCheckView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    if file.asksAccount {
-                        LabeledContent("Account") {
-                            TextField("Account", text: $answers.account, prompt: Text("Name of the account"))
-                                .multilineTextAlignment(.trailing).labelsHidden()
-                                .accessibilityIdentifier("import-account")
-                        }
-                    }
-                    if let date = file.askOrder {
-                        Picker("\(date) is", selection: $answers.order) {
-                            Text("Choose").tag(BankFile.DateOrder?.none)
-                            ForEach([BankFile.DateOrder.dmy, .mdy], id: \.self) { o in
-                                if let day = try? BankFile.date(date, o) { Text(LedgerDate.display(day)).tag(BankFile.DateOrder?.some(o)) }
+                Group {
+                    Section {
+                        if file.asksAccount {
+                            LabeledContent("Account") {
+                                TextField("Account", text: $answers.account, prompt: Text("Name of the account").foregroundStyle(Color.brandTextMuted))
+                                    .multilineTextAlignment(.trailing).labelsHidden()
+                                    .accessibilityIdentifier("import-account")
                             }
                         }
-                        .accessibilityIdentifier("import-order")
-                    }
-                    if file.askCurrency {
-                        Picker("Currency", selection: $answers.currency) {
-                            ForEach(Self.currencies, id: \.self) { c in
-                                Text("\(c), \(Locale.current.localizedString(forCurrencyCode: c) ?? c)").tag(String?.some(c))
+                        if let date = file.askOrder {
+                            Picker("\(date) is", selection: $answers.order) {
+                                Text("Choose").tag(BankFile.DateOrder?.none)
+                                ForEach([BankFile.DateOrder.dmy, .mdy], id: \.self) { o in
+                                    if let day = try? BankFile.date(date, o) { Text(LedgerDate.display(day)).tag(BankFile.DateOrder?.some(o)) }
+                                }
                             }
+                            .accessibilityIdentifier("import-order")
                         }
-                        .accessibilityIdentifier("import-currency")
-                    }
-                    if file.askPlainIsSpent != nil, let first = file.first {
-                        Picker(first.name.isEmpty ? "The first amount is" : "\(first.name) is", selection: spentFirst) {
-                            Text("Money I spent").tag(true)
-                            Text("Money I got").tag(false)
-                        }
-                        .accessibilityIdentifier("import-spending")
-                    }
-                }
-                if !ready, !file.records.isEmpty {
-                    Section(header: Text("\(file.records.count) in this file").foregroundStyle(Color.brandTextMuted)) {
-                        ForEach(Array(file.records.prefix(5).enumerated()), id: \.offset) { _, r in
-                            VStack(alignment: .leading) {
-                                Text(r.name.isEmpty ? "No name" : r.name).lineLimit(1)
-                                Text(r.date).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                        if file.askCurrency {
+                            Picker("Currency", selection: $answers.currency) {
+                                ForEach(Self.currencies, id: \.self) { c in
+                                    Text("\(c), \(Locale.current.localizedString(forCurrencyCode: c) ?? c)").tag(String?.some(c))
+                                }
                             }
+                            .accessibilityIdentifier("import-currency")
+                        }
+                        if file.askPlainIsSpent != nil, let first = file.first {
+                            Picker(first.name.isEmpty ? "The first amount is" : "\(first.name) is", selection: spentFirst) {
+                                Text("Money I spent").tag(true)
+                                Text("Money I got").tag(false)
+                            }
+                            .accessibilityIdentifier("import-spending")
                         }
                     }
-                }
-                if ready {
-                    switch read {
-                    case .success(let rows):
-                        Section(header: Text("\(rows.count) in this file").foregroundStyle(Color.brandTextMuted)) {
-                            ForEach(rows.prefix(5), id: \.sourceID) { r in
-                                LabeledContent {
-                                    Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit().foregroundStyle(Color.brandText)
-                                } label: {
-                                    Text(r.merchant.isEmpty ? "No name" : r.merchant).lineLimit(1)
-                                    Text(LedgerDate.display(r.txnDate)).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                    if !ready, !file.records.isEmpty {
+                        Section(header: Text("\(file.records.count) in this file").foregroundStyle(Color.brandTextMuted)) {
+                            ForEach(Array(file.records.prefix(5).enumerated()), id: \.offset) { _, r in
+                                VStack(alignment: .leading) {
+                                    Text(r.name.isEmpty ? "No name" : r.name).lineLimit(1)
+                                    Text(r.date).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                                 }
                             }
                         }
-                    case .failure(let error):
-                        Section { Text(error.localizedDescription).foregroundStyle(Color.semanticError) }
+                    }
+                    if ready {
+                        switch read {
+                        case .success(let rows):
+                            Section(header: Text("\(rows.count) in this file").foregroundStyle(Color.brandTextMuted)) {
+                                ForEach(rows.prefix(5), id: \.sourceID) { r in
+                                    LabeledContent {
+                                        Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit().foregroundStyle(Color.brandText)
+                                    } label: {
+                                        Text(r.merchant.isEmpty ? "No name" : r.merchant).lineLimit(1)
+                                        Text(LedgerDate.display(r.txnDate)).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
+                                    }
+                                }
+                            }
+                        case .failure(let error):
+                            Section { Text(error.localizedDescription).foregroundStyle(Color.semanticError) }
+                        }
                     }
                 }
+                .listRowBackground(Color.brandSurface)
             }
             #if os(macOS)
             .formStyle(.grouped)

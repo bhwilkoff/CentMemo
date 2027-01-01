@@ -21,6 +21,9 @@ struct EntryRow: View {
             if !stacked { Spacer(minLength: Spacing.s2) }
             MoneyText(minor: entry.amountMinor, currency: entry.currency)
         }
+        // DESIGN L2: the rule starts on the words edge. Left alone it starts at the first
+        // Text it finds, which is the letters inside the tile.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .accessibilityElement(children: .combine)
     }
 
