@@ -91,6 +91,21 @@ extension ToolbarItemPlacement {
     }
 }
 
+#if os(macOS)
+/// A sheet hangs from its window, so the share studio is never taller than the one under it.
+private struct StudioSheet: ViewModifier {
+    @State private var height = fits()
+
+    private static func fits() -> CGFloat {
+        let under = NSApp.mainWindow ?? NSApp.windows.first { $0.isVisible && $0.sheetParent == nil && $0.canBecomeMain }
+        // The sheet's own title and buttons stand outside the frame.
+        return min(660, max(440, (under?.contentLayoutRect.height ?? 740) - 80))
+    }
+
+    func body(content: Content) -> some View { content.frame(width: 960, height: height) }
+}
+#endif
+
 extension View {
     func inlineTitle() -> some View {
         #if os(iOS)
@@ -117,7 +132,7 @@ extension View {
     /// The share studio: a page-sized sheet where there is room for the card beside its choices.
     @ViewBuilder func studioSize() -> some View {
         #if os(macOS)
-        frame(width: 960, height: 660)
+        modifier(StudioSheet())
         #else
         presentationSizing(.page)
         #endif
