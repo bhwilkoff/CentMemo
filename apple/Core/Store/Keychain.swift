@@ -27,6 +27,13 @@ nonisolated enum Keychain {
 }
 
 nonisolated struct SystemKeychain: SecretStore {
+    /// A test run keeps secrets in memory and never touches a keychain: a test Mac may
+    /// have none, and one write then raises a dialog on the owner's screen (2027-01-01).
+    static let underTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        || NSClassFromString("XCTestCase") != nil
+    private static let memoryLock = NSLock()
+    nonisolated(unsafe) private static var memory: [String: Data] = [:]
+
     /// On a Mac a test run is the same app as the TestFlight one, so it keeps its fake
     /// sign-in in a slot of its own and never reads or replaces the person's.
     private static let service: String = {
@@ -51,6 +58,7 @@ nonisolated struct SystemKeychain: SecretStore {
     }
 
     func save(_ data: Data, account: String) {
+        if Self.underTests { Self.memoryLock.withLock { Self.memory[account] = data }; return }
         let base = Self.item(account, protected: true)
         SecItemDelete(base as CFDictionary)
         var add = base
@@ -72,6 +80,7 @@ nonisolated struct SystemKeychain: SecretStore {
     }
 
     func load(account: String) -> Data? {
+        if Self.underTests { return Self.memoryLock.withLock { Self.memory[account] } }
         func read(_ protected: Bool) -> Data? {
             var q = Self.item(account, protected: protected)
             q[kSecReturnData as String] = true
@@ -83,6 +92,7 @@ nonisolated struct SystemKeychain: SecretStore {
     }
 
     func delete(account: String) {
+        if Self.underTests { Self.memoryLock.withLock { Self.memory[account] = nil }; return }
         SecItemDelete(Self.item(account, protected: true) as CFDictionary)
     }
 }
