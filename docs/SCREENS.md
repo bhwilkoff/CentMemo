@@ -18,7 +18,7 @@ For: start keeping memos on what they spend
 
 ## Unexamined
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css, apple/App/CentMemoApp.swift, apple/macOS/ContentView_macOS.swift
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/EntryRow.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css, apple/App/CentMemoApp.swift, apple/macOS/ContentView_macOS.swift
 Views: UnexaminedView, ContentView_macOS
 From: open
 For: write about one purchase they have not thought about yet
@@ -73,7 +73,7 @@ For: see everything they wrote about one place
 
 ## Narrative
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/ThreadRow.swift, js/app.js, index.html, css/styles.css
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/EntryRow.swift, apple/iOS/Components/ThreadRow.swift, js/app.js, index.html, css/styles.css
 Views: LedgerView
 From: Narrative
 For: read a month of their money in order
@@ -101,7 +101,7 @@ For: read their memos together, as a story
 
 ## Share
 
-Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, apple/iOS/Components/OneShare.swift, js/app.js
+Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, apple/iOS/Components/OneShare.swift, js/app.js, css/styles.css
 Views: ShareMemoSheet, MakeLinkSheet
 From: Unexamined > an item > Share
 For: send one memo to somebody
@@ -216,7 +216,7 @@ For: let their assistant read their memos
 
 ## Approve Claude
 
-Files: oauth/consent/index.html, css/styles.css
+Files: oauth/consent/index.html, js/consent.js, css/styles.css
 Views: page oauth/consent
 From: open
 For: allow or refuse Claude's request to read their memos
@@ -224,6 +224,7 @@ For: allow or refuse Claude's request to read their memos
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The message, or the request | someone connecting Claude | see what is being asked and answer it | most visits | |
+| Connect Claude | someone who opened it with nothing to answer | learn how to connect | rarely | |
 | Privacy | someone deciding | know what happens to their data | rarely | |
 
 ## Brand

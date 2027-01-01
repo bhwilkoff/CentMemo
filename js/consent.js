@@ -74,7 +74,11 @@
   }).catch(function (e) { show('signed-out'); $('[data-sent]').textContent = e.message; });
 
   function begin() {
-  if (!id) return fail('This page opens from Claude when you connect it to CentMemo, so there is nothing to answer here yet.');
+  // Nothing went wrong, so it is a plain line and not the red banner (DESIGN C6).
+  if (!id) {
+    show('nothing');
+    return;
+  }
 
   db.auth.getSession().then(function (s) {
     var session = s.data && s.data.session;
