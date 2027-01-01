@@ -538,6 +538,8 @@ struct ExportPathsSheet: View {
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 .fileImporter(isPresented: $picking, allowedContentTypes: ImportStatus.fileTypes, onCompletion: chose)
         }
+        // A sheet doesn't take the app's tint everywhere it opens, and the button is an action.
+        .tint(Color.brandPrimary)
     }
 }
 
