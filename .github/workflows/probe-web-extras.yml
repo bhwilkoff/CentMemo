@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: python3 .engine/fleet-plugin/scripts/shots.py setup && python3 -m pip install --quiet pillow && python3 probe/extra.py
+      - run: python3 .engine/fleet-plugin/scripts/shots.py setup && python3 .engine/fleet-plugin/scripts/mac/agentweb.py install && python3 -m pip install --quiet pillow && python3 probe/extra.py
       - uses: actions/upload-artifact@v7
         if: always()
         with:
