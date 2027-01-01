@@ -10,8 +10,30 @@ struct StoreTile: View {
     var category: String = ""
     var size: CGFloat = 40
 
-    static let hues: [Color] = [.semanticStoreClay, .semanticStoreOchre, .semanticStoreSage,
-                                .semanticStoreSlate, .semanticStoreRose, .semanticStoreStone]
+    /// Decision 080: the mark says what kind of purchase it was; no known kind is a plain pencil mark.
+    static func mark(_ family: Money.CategoryFamily?) -> Color {
+        switch family {
+        case .food: .semanticCategoryFood
+        case .travel: .semanticCategoryTravel
+        case .home: .semanticCategoryHome
+        case .health: .semanticCategoryHealth
+        case .fun: .semanticCategoryFun
+        case .shopping: .semanticCategoryShopping
+        case nil: .brandTextMuted
+        }
+    }
+    /// A bank's own word may have no symbol of its own, so the kind's stands for it and
+    /// the color never says it alone.
+    private static func symbol(_ family: Money.CategoryFamily) -> String {
+        switch family {
+        case .food: "fork.knife"
+        case .travel: "car"
+        case .home: "house"
+        case .health: "cross.case"
+        case .fun: "ticket"
+        case .shopping: "bag"
+        }
+    }
 
     var body: some View {
         let r = size * 0.25
@@ -23,9 +45,9 @@ struct StoreTile: View {
                 .foregroundStyle(Color.brandText)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .padding(.leading, size * 0.14).padding(.bottom, size * 0.26)
-            Capsule().fill(Self.hues[Money.merchantHue(name, count: Self.hues.count)])
+            Capsule().fill(Self.mark(Money.categoryFamily(category)))
                 .frame(height: max(2, size * 0.05)).padding(.horizontal, size * 0.16).padding(.bottom, size * 0.13)
-            if let glyph = Self.glyph(category) {
+            if let glyph = Self.glyph(category) ?? Money.categoryFamily(category).map(Self.symbol) {
                 Image(systemName: glyph).font(.system(size: size * 0.2, weight: .medium))
                     .foregroundStyle(Color.brandTextMuted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)

@@ -83,11 +83,13 @@
   let NAMES = {};
   const placeKey = (t) => CentMoney.cleanMerchant(t.merchant || t.description) || 'Unknown';
   const merchantOf = (t) => NAMES[placeKey(t)] || placeKey(t);
-  const TILE_HUES = ['clay', 'ochre', 'sage', 'slate', 'rose', 'stone'];
-  // D8: the store tile, the same initials and hue as the iPhone (Money.merchantHue).
+  // D8: the store tile, the same initials as the iPhone; the mark and its symbol say what
+  // kind of purchase it was (Decision 080).
   function tile(t, big) {
     const name = merchantOf(t);
-    return h('span', { class: 'tile' + (big ? ' tile-big' : ''), 'aria-hidden': 'true', style: '--tile-hue: var(--color-store-' + TILE_HUES[CentMoney.merchantHue(name, 6)] + ')' }, CentMoney.merchantInitials(name));
+    const kind = CentMoney.categoryFamily(catOf(t));
+    return h('span', { class: 'tile' + (big ? ' tile-big' : ''), 'aria-hidden': 'true', style: '--tile-hue: var(' + (kind ? '--color-category-' + kind : '--color-text-muted') + ')' },
+      CentMoney.merchantInitials(name), kind ? icon('kind-' + kind) : null);
   }
 
   /* ---- Four states (universal-feature-states) ---- */

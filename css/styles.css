@@ -21,12 +21,12 @@
   --color-warning: #8A5A00;
   --color-error: #B42318;
   --color-error-surface: #FDECEA;
-  --color-store-clay: #B5523B;
-  --color-store-ochre: #A8761A;
-  --color-store-sage: #2F7A6B;
-  --color-store-slate: #3D5A9E;
-  --color-store-rose: #A8437A;
-  --color-store-stone: #6F6964;
+  --color-category-food: #F85870;
+  --color-category-travel: #7088F8;
+  --color-category-home: #38A800;
+  --color-category-health: #F000E8;
+  --color-category-fun: #8800F0;
+  --color-category-shopping: #009058;
   --color-theme-clay: #A33E25;
   --color-theme-persimmon: #964D09;
   --color-theme-ochre: #815C0A;
@@ -77,12 +77,12 @@ html[data-theme="dark"] {
   --color-warning: #E8B04B;
   --color-error: #FF8A80;
   --color-error-surface: #3A1D1B;
-  --color-store-clay: #E58A72;
-  --color-store-ochre: #E2B550;
-  --color-store-sage: #6CC2AE;
-  --color-store-slate: #8EA8E6;
-  --color-store-rose: #E48BBB;
-  --color-store-stone: #B3ACA6;
+  --color-category-food: #D80018;
+  --color-category-travel: #2060F8;
+  --color-category-home: #309800;
+  --color-category-health: #F800F0;
+  --color-category-fun: #A018F8;
+  --color-category-shopping: #10B898;
   --color-theme-clay: #FCA48D;
   --color-theme-persimmon: #FEA668;
   --color-theme-ochre: #E9B452;
@@ -112,12 +112,12 @@ html[data-theme="dark"] {
     --color-warning: #E8B04B;
     --color-error: #FF8A80;
     --color-error-surface: #3A1D1B;
-    --color-store-clay: #E58A72;
-    --color-store-ochre: #E2B550;
-    --color-store-sage: #6CC2AE;
-    --color-store-slate: #8EA8E6;
-    --color-store-rose: #E48BBB;
-    --color-store-stone: #B3ACA6;
+    --color-category-food: #D80018;
+    --color-category-travel: #2060F8;
+    --color-category-home: #309800;
+    --color-category-health: #F800F0;
+    --color-category-fun: #A018F8;
+    --color-category-shopping: #10B898;
     --color-theme-clay: #FCA48D;
     --color-theme-persimmon: #FEA668;
     --color-theme-ochre: #E9B452;
@@ -380,6 +380,8 @@ a.row:hover .row-title { text-decoration: underline; }
   font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--color-text);
 }
 .tile-big { width: 56px; height: 56px; border-radius: 14px; font-size: 20px; }
+/* Decision 080: the kind's symbol, so the mark's color never says it alone. */
+.tile svg { position: absolute; top: 12%; right: 12%; width: 24%; height: 24%; color: var(--color-text-muted); }
 .txn-head { display: flex; align-items: center; gap: var(--space-3); }
 .txn-title { min-width: 0; }
 .txn-title [data-rename] { margin-top: var(--space-2); }

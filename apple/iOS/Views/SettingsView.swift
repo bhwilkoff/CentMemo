@@ -731,8 +731,7 @@ struct WalletSyncButton: View {
             Group {
                 let title = working ? "Syncing…" : connected ? "Sync Apple Wallet" : "Connect Apple Wallet"
                 if prominent {
-                    // The style's own white label vanishes on dark mode's pale primary.
-                    Button { Task { await sync() } } label: { Text(title).foregroundStyle(Color.brandOnPrimary) }
+                    Button { Task { await sync() } } label: { Text(title).onProminent() }
                         .buttonStyle(.borderedProminent)
                 } else {
                     Button(title) { Task { await sync() } }

@@ -64,35 +64,35 @@
         "dark": "#3A1D1B",
         "use": "the error banner's fill"
       },
-      "storeClay": {
-        "light": "#B5523B",
-        "dark": "#E58A72",
-        "use": "store tile mark: which store, by Money.merchantHue order (D8); a 2pt pencil mark, never a fill or text"
+      "categoryFood": {
+        "light": "#F85870",
+        "dark": "#D80018",
+        "use": "store tile mark: the purchase's category, restaurants and grocery (Decision 080); a 2pt mark, never a fill or text"
       },
-      "storeOchre": {
-        "light": "#A8761A",
-        "dark": "#E2B550",
-        "use": "store tile mark: which store, by Money.merchantHue order (D8); a 2pt pencil mark, never a fill or text"
+      "categoryTravel": {
+        "light": "#7088F8",
+        "dark": "#2060F8",
+        "use": "store tile mark: the purchase's category, gas, transportation, flights and hotels (Decision 080); a 2pt mark, never a fill or text"
       },
-      "storeSage": {
-        "light": "#2F7A6B",
-        "dark": "#6CC2AE",
-        "use": "store tile mark: which store, by Money.merchantHue order (D8); a 2pt pencil mark, never a fill or text"
+      "categoryHome": {
+        "light": "#38A800",
+        "dark": "#309800",
+        "use": "store tile mark: the purchase's category, utilities, insurance and services (Decision 080); a 2pt mark, never a fill or text"
       },
-      "storeSlate": {
-        "light": "#3D5A9E",
-        "dark": "#8EA8E6",
-        "use": "store tile mark: which store, by Money.merchantHue order (D8); a 2pt pencil mark, never a fill or text"
+      "categoryHealth": {
+        "light": "#F000E8",
+        "dark": "#F800F0",
+        "use": "store tile mark: the purchase's category, medical (Decision 080); a 2pt mark, never a fill or text"
       },
-      "storeRose": {
-        "light": "#A8437A",
-        "dark": "#E48BBB",
-        "use": "store tile mark: which store, by Money.merchantHue order (D8); a 2pt pencil mark, never a fill or text"
+      "categoryFun": {
+        "light": "#8800F0",
+        "dark": "#A018F8",
+        "use": "store tile mark: the purchase's category, entertainment (Decision 080); a 2pt mark, never a fill or text"
       },
-      "storeStone": {
-        "light": "#6F6964",
-        "dark": "#B3ACA6",
-        "use": "store tile mark: which store, by Money.merchantHue order (D8); a 2pt pencil mark, never a fill or text"
+      "categoryShopping": {
+        "light": "#009058",
+        "dark": "#10B898",
+        "use": "store tile mark: the purchase's category, shopping (Decision 080); a 2pt mark, never a fill or text"
       },
       "themeClay": {
         "light": "#A33E25",

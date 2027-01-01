@@ -122,3 +122,12 @@ test('two currencies are never added together', () => {
   const rows = [{ currency: 'USD', amount_minor: -100 }, { currency: 'EUR', amount_minor: -10000 }, { currency: 'USD', amount_minor: -50 }];
   assert.deepEqual(M.byCurrency(rows), [{ currency: 'EUR', minor: -10000 }, { currency: 'USD', minor: -150 }]);
 });
+
+// MEASURES (function): a person sees a purchase's tile marked as the wrong kind, or a kind made up from the store's name.
+// IF RED (2): fix the category words in categoryFamily, on both platforms.
+// SEEN RED: js/money/money.js: `travel: ['gas', 'transportation',` -> `travel: ['transportation',`
+test('a category is one of six kinds, by its own words only', () => {
+  for (const c of JSON.parse(readFileSync(new URL('./fixtures/category-family.json', import.meta.url)))) {
+    assert.equal(M.categoryFamily(c.category), c.family, JSON.stringify(c.category));
+  }
+});

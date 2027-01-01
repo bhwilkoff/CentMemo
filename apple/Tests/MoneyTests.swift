@@ -274,3 +274,18 @@ struct ThemeStripTests {
         #expect(LedgerDate.row("2019-11-05", today: today) == "Nov 5, 2019")
     }
 }
+
+/// Decision 080: the store tile's mark says what kind of purchase it was, from the same file the web reads.
+struct CategoryFamilyTests {
+    struct Golden: Decodable { let category: String, family: String? }
+    /// MEASURES (function): a person sees a purchase's tile marked as the wrong kind, or a kind made up from the store's name.
+    /// IF RED (2): fix the category words in Money.categoryFamily, on both platforms.
+    /// SEEN RED: apple/Core/Money/Money.swift: `case "gas", "transportation",` -> `case "transportation",`
+    @Test func aCategoryIsOneOfSixKinds() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../tests/fixtures/category-family.json").standardized
+        for g in try JSONDecoder().decode([Golden].self, from: Data(contentsOf: url)) {
+            #expect(Money.categoryFamily(g.category)?.rawValue == g.family, "\(g.category)")
+        }
+    }
+}

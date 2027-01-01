@@ -42,18 +42,18 @@
                     <SolidColorBrush x:Key="SemanticErrorBrush" Color="#B42318"/>
                     <Color x:Key="SemanticErrorSurface">#FDECEA</Color>
                     <SolidColorBrush x:Key="SemanticErrorSurfaceBrush" Color="#FDECEA"/>
-                    <Color x:Key="SemanticStoreClay">#B5523B</Color>
-                    <SolidColorBrush x:Key="SemanticStoreClayBrush" Color="#B5523B"/>
-                    <Color x:Key="SemanticStoreOchre">#A8761A</Color>
-                    <SolidColorBrush x:Key="SemanticStoreOchreBrush" Color="#A8761A"/>
-                    <Color x:Key="SemanticStoreSage">#2F7A6B</Color>
-                    <SolidColorBrush x:Key="SemanticStoreSageBrush" Color="#2F7A6B"/>
-                    <Color x:Key="SemanticStoreSlate">#3D5A9E</Color>
-                    <SolidColorBrush x:Key="SemanticStoreSlateBrush" Color="#3D5A9E"/>
-                    <Color x:Key="SemanticStoreRose">#A8437A</Color>
-                    <SolidColorBrush x:Key="SemanticStoreRoseBrush" Color="#A8437A"/>
-                    <Color x:Key="SemanticStoreStone">#6F6964</Color>
-                    <SolidColorBrush x:Key="SemanticStoreStoneBrush" Color="#6F6964"/>
+                    <Color x:Key="SemanticCategoryFood">#F85870</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryFoodBrush" Color="#F85870"/>
+                    <Color x:Key="SemanticCategoryTravel">#7088F8</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryTravelBrush" Color="#7088F8"/>
+                    <Color x:Key="SemanticCategoryHome">#38A800</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryHomeBrush" Color="#38A800"/>
+                    <Color x:Key="SemanticCategoryHealth">#F000E8</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryHealthBrush" Color="#F000E8"/>
+                    <Color x:Key="SemanticCategoryFun">#8800F0</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryFunBrush" Color="#8800F0"/>
+                    <Color x:Key="SemanticCategoryShopping">#009058</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryShoppingBrush" Color="#009058"/>
                     <Color x:Key="SemanticThemeClay">#A33E25</Color>
                     <SolidColorBrush x:Key="SemanticThemeClayBrush" Color="#A33E25"/>
                     <Color x:Key="SemanticThemePersimmon">#964D09</Color>
@@ -109,18 +109,18 @@
                     <SolidColorBrush x:Key="SemanticErrorBrush" Color="#FF8A80"/>
                     <Color x:Key="SemanticErrorSurface">#3A1D1B</Color>
                     <SolidColorBrush x:Key="SemanticErrorSurfaceBrush" Color="#3A1D1B"/>
-                    <Color x:Key="SemanticStoreClay">#E58A72</Color>
-                    <SolidColorBrush x:Key="SemanticStoreClayBrush" Color="#E58A72"/>
-                    <Color x:Key="SemanticStoreOchre">#E2B550</Color>
-                    <SolidColorBrush x:Key="SemanticStoreOchreBrush" Color="#E2B550"/>
-                    <Color x:Key="SemanticStoreSage">#6CC2AE</Color>
-                    <SolidColorBrush x:Key="SemanticStoreSageBrush" Color="#6CC2AE"/>
-                    <Color x:Key="SemanticStoreSlate">#8EA8E6</Color>
-                    <SolidColorBrush x:Key="SemanticStoreSlateBrush" Color="#8EA8E6"/>
-                    <Color x:Key="SemanticStoreRose">#E48BBB</Color>
-                    <SolidColorBrush x:Key="SemanticStoreRoseBrush" Color="#E48BBB"/>
-                    <Color x:Key="SemanticStoreStone">#B3ACA6</Color>
-                    <SolidColorBrush x:Key="SemanticStoreStoneBrush" Color="#B3ACA6"/>
+                    <Color x:Key="SemanticCategoryFood">#D80018</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryFoodBrush" Color="#D80018"/>
+                    <Color x:Key="SemanticCategoryTravel">#2060F8</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryTravelBrush" Color="#2060F8"/>
+                    <Color x:Key="SemanticCategoryHome">#309800</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryHomeBrush" Color="#309800"/>
+                    <Color x:Key="SemanticCategoryHealth">#F800F0</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryHealthBrush" Color="#F800F0"/>
+                    <Color x:Key="SemanticCategoryFun">#A018F8</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryFunBrush" Color="#A018F8"/>
+                    <Color x:Key="SemanticCategoryShopping">#10B898</Color>
+                    <SolidColorBrush x:Key="SemanticCategoryShoppingBrush" Color="#10B898"/>
                     <Color x:Key="SemanticThemeClay">#FCA48D</Color>
                     <SolidColorBrush x:Key="SemanticThemeClayBrush" Color="#FCA48D"/>
                     <Color x:Key="SemanticThemePersimmon">#FEA668</Color>

@@ -305,6 +305,21 @@ enum Money {
         return words.isEmpty ? "" : "*" + words.joined(separator: "*") + "*"
     }
 
+    /// Decision 080: which of six kinds a category is, for the store tile's mark. Only the
+    /// category's own words count; anything else is no kind (never read from the store's name).
+    enum CategoryFamily: String, CaseIterable, Sendable { case food, travel, home, health, fun, shopping }
+    static func categoryFamily(_ category: String) -> CategoryFamily? {
+        switch category.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "restaurants", "grocery", "groceries", "food & drink", "alcohol": .food
+        case "gas", "transportation", "airlines", "hotels", "travel", "automotive": .travel
+        case "utilities", "insurance", "services", "home", "bills & utilities": .home
+        case "medical", "health", "health & wellness": .health
+        case "entertainment": .fun
+        case "shopping": .shopping
+        default: nil
+        }
+    }
+
     /// FNV-1a (32-bit) of the lowercased name, mod `count`: which tile hue a store wears.
     static func merchantHue(_ name: String, count: Int = 6) -> Int {
         var h: UInt32 = 0x811c9dc5
