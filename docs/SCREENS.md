@@ -243,7 +243,7 @@ For: see the mark, colors, and type
 
 Files: apple/iOS/Views/SettingsView.swift, apple/Shots/Gallery.swift
 Views: ExportPathsSheet, ExportPathRows
-From: Unexamined, before anything is brought in
+From: Unexamined > an item
 For: find the button in their bank that gives them a file to bring in
 
 | Element | Who | Came to | How often | Owner |
