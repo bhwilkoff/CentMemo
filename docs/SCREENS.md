@@ -6,7 +6,7 @@ they came to do, and how often (`docs/AGENT-RULES.md`, Design; the columns are e
 
 ## Signed out
 
-Files: apple/iOS/Views/SignInView.swift, index.html
+Files: apple/iOS/Views/SignInView.swift, index.html, css/styles.css
 Views: SignInView
 From: open
 For: start keeping memos on what they spend
@@ -18,7 +18,7 @@ For: start keeping memos on what they spend
 
 ## Unexamined
 
-Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/EntryRow.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css, apple/App/CentMemoApp.swift, apple/macOS/ContentView_macOS.swift
+Files: apple/iOS/Views/LedgerViews.swift, apple/iOS/Components/EntryRow.swift, apple/iOS/Components/SuggestionCard.swift, js/app.js, index.html, css/styles.css, apple/App/CentMemoApp.swift, apple/macOS/ContentView_macOS.swift, tools/shots_web.js
 Views: UnexaminedView, ContentView_macOS
 From: open
 For: write about one purchase they have not thought about yet
@@ -60,7 +60,7 @@ For: add a drawing or handwriting to one memo
 
 ## Setting
 
-Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift, index.html, css/styles.css
+Files: apple/iOS/Views/SettingPageView.swift, apple/iOS/Views/PlaceViews.swift, index.html, css/styles.css, js/app.js
 Views: SettingPageView
 From: Unexamined > an item > Every visit
 For: see everything they wrote about one place
@@ -101,7 +101,7 @@ For: read their memos together, as a story
 
 ## Share
 
-Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, js/app.js
+Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, js/app.js, css/styles.css
 Views: ShareMemoSheet, MakeLinkSheet
 From: Unexamined > an item > Share
 For: send one memo to somebody
@@ -168,7 +168,7 @@ For: make sure a bank's file is read the right way
 
 ## A shared memo
 
-Files: s/index.html, js/money/story-page.js, css/story-page.css
+Files: s/index.html, js/money/story-page.js, css/story-page.css, css/styles.css
 Views: page s
 From: open
 For: read a memo someone sent
@@ -180,7 +180,7 @@ For: read a memo someone sent
 
 ## Cast receiver
 
-Files: cast/index.html
+Files: cast/index.html, css/styles.css
 Views: page cast
 From: open
 For: nothing yet: the scaffold of a platform ruled out (AUTONOMOUS_PROGRESS, tick 5)
@@ -191,7 +191,7 @@ For: nothing yet: the scaffold of a platform ruled out (AUTONOMOUS_PROGRESS, tic
 
 ## Policies and help
 
-Files: privacy/index.html, support/index.html, terms/index.html, css/styles.css
+Files: privacy/index.html, support/index.html, terms/index.html, css/styles.css, press/_press.json, press/index.html
 Views: page privacy, page support, page terms
 From: open
 For: read what happens to their data, how to bring purchases in, and the terms
@@ -224,6 +224,7 @@ For: allow or refuse Claude's request to read their memos
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The message, or the request | someone connecting Claude | see what is being asked and answer it | most visits | |
+| Connect Claude | someone who opened it with nothing to answer | learn how to connect | rarely | |
 | Privacy | someone deciding | know what happens to their data | rarely | |
 
 ## Brand
