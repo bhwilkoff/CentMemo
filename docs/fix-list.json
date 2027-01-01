@@ -94,5 +94,37 @@
   "look": "853d7824ca2db451",
   "seen": "2026-12-30",
   "pr": 56
+ },
+ {
+  "screen": "page s",
+  "device": "web, 375 wide",
+  "what": "The screen shows a missing-page error instead of the memo, so there is nothing to read (The whole screen, \"There is no page at this address. The link may have been cut short.\")",
+  "look": "d0fad846d9334c5f",
+  "seen": "2027-01-01",
+  "pr": 67
+ },
+ {
+  "screen": "view ledger",
+  "device": "web, 375 wide",
+  "what": "The down arrow sits almost against the right border of each menu while the words on the left are well set in (The arrows in the All and Every theme menus, right side)",
+  "look": "ebefe4630a938c4f",
+  "seen": "2027-01-01",
+  "pr": 67
+ },
+ {
+  "screen": "view story",
+  "device": "web, 1440 wide",
+  "what": "The drop-down arrow sits almost against the right border of the box, while the words on the left have a wide margin (Month select \"June 2026\", arrow at the right side)",
+  "look": "fe778ecef226d1c2",
+  "seen": "2027-01-01",
+  "pr": 67
+ },
+ {
+  "screen": "view story",
+  "device": "web, 375 wide",
+  "what": "The drop-down arrow nearly touches the right border of the box, while the words on the left have a wide margin (Month select \"June 2026\", arrow at the right side)",
+  "look": "fe778ecef226d1c2",
+  "seen": "2027-01-01",
+  "pr": 67
  }
 ]
