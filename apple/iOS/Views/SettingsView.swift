@@ -371,11 +371,17 @@ struct SettingsView: View {
 private struct AboutSection: View {
     var body: some View {
         Section {
-            Link("Privacy", destination: URL(string: "https://centmemo.com/privacy/")!)
-            Link("Terms", destination: URL(string: "https://centmemo.com/terms/")!)
-            Link("Support", destination: URL(string: "https://centmemo.com/support/")!)
+            link("Privacy", "privacy")
+            link("Terms", "terms")
+            link("Support", "support")
         }
-        .foregroundStyle(Color.brandPrimary)  // a Mac link ignores the tint (C2: links are the pencil)
+    }
+
+    /// C2: links are the pencil. A Mac link ignores the tint, and a color set on its section too.
+    private func link(_ title: String, _ page: String) -> some View {
+        Link(destination: URL(string: "https://centmemo.com/\(page)/")!) {
+            Text(title).foregroundStyle(Color.brandPrimary)
+        }
     }
 }
 
@@ -521,17 +527,25 @@ struct ExportPathsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+            Form {
+                ExportPathRows()
+                    .listRowBackground(Color.brandSurface)
+                    #if os(iOS)
+                    // Close rows: all five places are on the shortest screen, the closed Duo.
+                    .listRowInsets(EdgeInsets(top: Spacing.s2, leading: Spacing.s4, bottom: Spacing.s2, trailing: Spacing.s4))
+                    #endif
+            }
                 .cardForm()
+                // The card and the button share one margin, also beside the Duo's status strip.
+                .contentMargins(.horizontal, Spacing.s4, for: .scrollContent)
                 .grounded()
-                .safeAreaInset(edge: .bottom, spacing: 0) {
+                .pinnedBelow {
                     Button { picking = true } label: { Text("Choose a file").frame(maxWidth: 320) }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         .accessibilityIdentifier("choose-a-file")
                         .frame(maxWidth: .infinity)
                         .padding(Spacing.s4)
-                        .background(Color.brandBackground)
                 }
                 .navigationTitle("Where to get a CSV")
                 .inlineTitle()
@@ -540,6 +554,10 @@ struct ExportPathsSheet: View {
         }
         // A sheet doesn't take the app's tint everywhere it opens, and the button is an action.
         .tint(Color.brandPrimary)
+        #if os(iOS)
+        // An iPad's small sheet cut the last place off; a page holds all of them.
+        .presentationSizing(.page)
+        #endif
     }
 }
 

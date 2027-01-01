@@ -137,6 +137,15 @@ extension View {
         presentationSizing(.page)
         #endif
     }
+    /// A control pinned under a list. Where the list runs on beneath it, its end fades, so it
+    /// reads as more to scroll and never as a card cut short.
+    @ViewBuilder func pinnedBelow<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        if #available(iOS 26, macOS 26, *) {
+            safeAreaBar(edge: .bottom, spacing: 0, content: bar).scrollEdgeEffectStyle(.soft, for: .bottom)
+        } else {
+            safeAreaInset(edge: .bottom, spacing: 0) { bar().background(Color.brandBackground) }
+        }
+    }
     /// Forms on the Mac are grouped cards, as on the phone (the default there is a bare column).
     func cardForm() -> some View {
         #if os(macOS)
