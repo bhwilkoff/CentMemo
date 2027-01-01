@@ -720,7 +720,6 @@ are the same reader, held together by `tests/fixtures/bank-files.json`, which bo
 suites read; a new format goes there first. A bank account's source id comes from the name
 the person gave it, so the same file imported twice adds nothing.
 
-<<<<<<< HEAD
 ## 079. A test run never touches a Mac's keychain (2026-12-31)
 
 **Rule.** The Core tests keep `Keychain`'s items in memory (`CORE_TESTS`,
@@ -734,7 +733,7 @@ job left its `xcodebuild` and `xctest` running.
 
 **How to apply.** New secret storage goes through `Keychain.store`. A test never
 calls `SecItem`. No job creates, unlocks, or changes a keychain.
-=======
+
 ## 080. A store tile's mark says what kind of purchase it was (2027-01-01)
 
 **Rule.** The mark under a tile's initials is colored by the purchase's category, as one of
@@ -754,4 +753,3 @@ of purchase (food, utilities, etc.)." The old colors came from the store's name.
 rule, held by `tests/fixtures/category-family.json`, which both test suites read. Shared
 cards and link pages keep their one-ink tile: they publish no category, and publishing one
 would be a separate decision about what a share reveals.
->>>>>>> origin/fix/category-tile-colors
