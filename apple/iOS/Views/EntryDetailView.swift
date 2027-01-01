@@ -307,9 +307,11 @@ struct EntryDetailView: View {
                             .accessibilityAddTraits(chosen.contains(v.id) ? .isSelected : [])
                     }
                 }
+                // Else the rule starts at the first chip's word, past its dot.
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }
             HStack {
-                TextField("Add a theme", text: $newValue, prompt: Text("Add a theme")).labelsHidden().onSubmit { Task { await addValue() } }
+                TextField("Add a theme", text: $newValue, prompt: Text("Add a theme").foregroundStyle(Color.brandTextMuted)).labelsHidden().onSubmit { Task { await addValue() } }
                 Button("Add") { Task { await addValue() } }.disabled(newValue.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }

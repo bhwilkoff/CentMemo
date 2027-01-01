@@ -35,3 +35,4 @@ jobs:
           python3 tools/test_version_contract.py
           python3 tools/test_agent_files.py
           python3 tools/test_app_identity.py
+          python3 tools/test_with_deadline.py
