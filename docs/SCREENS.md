@@ -39,9 +39,9 @@ For: write what a purchase was and what it meant
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The memo | anyone here | say what this was | most visits | |
-| Themes | someone who sees a pattern | put it with others like it | many visits | |
+| Themes | someone who sees a pattern | put it with others like it, right under the memo | many visits | |
 | Every visit | someone who goes there often | see the other times | some visits | |
-| Drawing, Photos, and Files | someone with more than words | keep a picture or a receipt with it | some visits | |
+| Draw, Add a photo, and Add a file | someone with more than words | keep a picture or a receipt with it | some visits | |
 | Share | someone with a person in mind | show one memo to them | rarely | |
 | The amount and the bank's facts | someone checking | see what the bank said | rarely | |
 
@@ -111,6 +111,8 @@ For: send one memo to somebody
 | Share | someone with a person in mind | send it | most visits | |
 | Picture, and Link | the same | choose what the other person gets | many visits | |
 | Mark the words that matter | someone who cares how it looks | make a few words stand out | some visits | |
+| The card | someone about to send it | see what the other person will get, while choosing | most visits | |
+| Look, Color, and Shape | someone who cares how it looks | make it theirs before it goes | some visits | |
 
 ## Share a theme
 
@@ -123,7 +125,8 @@ For: send the memos of one theme to somebody
 | --- | --- | --- | --- | --- |
 | Share | someone with a person in mind | send it | most visits | |
 | Picture, and Link | the same | choose what the other person gets | many visits | |
-| Look, Paper, and Shape | someone who cares how it looks | make it theirs before it goes | some visits | |
+| The card | someone about to send it | see what the other person will get, while choosing | most visits | |
+| Look, Color, and Shape | someone who cares how it looks | make it theirs before it goes | some visits | |
 
 ## Settings
 
@@ -136,7 +139,7 @@ For: change what CentMemo uses, brings in, and shares
 | --- | --- | --- | --- | --- |
 | Bring in purchases | someone with a new month | get their latest purchases in | many visits | |
 | Color | someone making it theirs | change how it looks | some visits | |
-| Themes, and Starter themes | someone whose values changed | change the names they sort by | some visits | |
+| Themes, and Starter themes (closed until opened once a theme is held) | someone whose values changed | change the names they sort by | some visits | |
 | Your links | someone who shared | stop a page they shared from being seen | rarely | |
 | Connect Claude | someone who uses Claude | let their assistant read their memos | rarely | |
 | Account | someone leaving, or on a shared device | sign out or delete everything | rarely | |

@@ -6,7 +6,7 @@ final class PortraitUITests: DeviceTestCase {
     func testUpright() {
         let was = XCUIDevice.shared.orientation
         XCUIDevice.shared.orientation = .portrait
-        for (tab, rx) in [("unexamined", "King Soopers"), ("ledger", "Spent"), ("story", "memos?$"), ("settings", "Color")] {
+        for (tab, rx) in [("unexamined", "King Soopers"), ("ledger", "Spent"), ("story", "memos?$"), ("settings", "Bring in purchases")] {
             let app = launch(["APP_START_TAB": tab])
             XCTAssertTrue(text(app, matching: rx).waitForExistence(timeout: 25), tab)
             sleep(1)

@@ -45,11 +45,13 @@ meaning:**
    color is gone from the screen: the reward is a calm page, not a badge.
    On the light page the color is soft (about 1.8:1), so it is never the only
    signal: the waiting row also has no memo line.
-2. **What you value.** Each theme carries its own color (D14). On a memo and
-   in the Story a theme chip shows it as a mark: a dot beside the name, and a
-   stroke of the color when the theme is on. The words stay ink. (Was: chips
-   filled with the person's one color; Ben, 2026-11-26: "they are not
-   color-coded as they should be".)
+2. **What you value.** Each theme carries its own color (D14). On a memo, and
+   in the Story's row of themes, a theme chip shows it as a mark: a dot beside
+   the name, and a stroke of the color when the theme is on. The words stay ink.
+   (Was: chips filled with the person's one color; Ben, 2026-11-26: "they are
+   not color-coded as they should be".) Where a theme is only named (Narrative,
+   Story, Setting), it is a short dash of its color and the name in quiet ink,
+   and every theme is named. A chip is only for a theme a tap turns on or off.
 3. **Starter themes where there are none** (W1). With no themes, the memo's
    Themes row and the Story's shelf offer Ben's starters in place, each with a
    dashed outline or mark in the color it would take; a tap adds it. Settings
@@ -170,13 +172,14 @@ be able to design your 'share'."*
   Setting, the date and the themes (`js/money/share-card.js`, `apple/Core/ShareCard.swift`). `tests/share_no_money.test.mjs` holds it.
 - **S2. The person designs it, and CentMemo suggests nothing.** They underline
   the words that matter in their own memo (first word, then last), and choose a
-  look, a paper, a shape, and what shows.
+  look, a color, a shape, and what shows.
 - **S3. Four looks, each leading with one thing.** Page: the memory. Setting: the
   place, its tile, the date in a pencil loop. Theme: the theme as the card's
   spine. Words: the underlined words, large, with the whole memo beneath.
 - **S4. The memo sets its own size:** the largest that fits. A memo too long for
   its shape ends in an ellipsis on the card, never in smaller type than reads.
-- **S5. A card may wear its theme's color as its paper.** This is the one place
+- **S5. A card may wear its theme's color as its paper.** In both halves of Share
+  a theme's color is called Theme color. This is the one place
   color is a ground (C1 is about the app's pages): the card is an object someone
   sends, and cream on every theme color passes 4.5:1.
 - **S6. A whole theme has three looks.** Cover: its name and its Settings. Pages:

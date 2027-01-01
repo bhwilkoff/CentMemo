@@ -157,22 +157,22 @@ struct LedgerView: View {
                     // The month bar is a row, so it stands on the same edges as every
                     // other row (as a section header it ran past the column's edge).
                     HStack {
-                        Button { step(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                        Button { step(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44, alignment: .leading).contentShape(Rectangle()) }
                             .disabled(month <= (first ?? ""))
                             .accessibilityLabel("Previous month")
                         Spacer()
                         Text(LedgerDate.monthName(month)).font(TypeRamp.bodyStrong).foregroundStyle(Color.brandText)
                         Spacer()
-                        Button { step(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                        Button { step(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle()) }
                             .disabled(month >= max(latest ?? LedgerDate.thisMonth, LedgerDate.thisMonth))
                             .accessibilityLabel("Next month")
                     }
                     .buttonStyle(.borderless)
-                    .onGround().listRowSeparator(.hidden).columnRowInsets()
-                    if !entries.isEmpty || loaded == month { totals.onGround().columnRowInsets() }
+                    .onGround().listRowSeparator(.hidden).columnRowInsets(vertical: 0)
+                    if !entries.isEmpty || loaded == month { totals.onGround().columnRowInsets(vertical: Spacing.s2) }
                     let parts = ThemeStrip.parts(entries)
                     if !parts.isEmpty {
-                        MonthStrip(parts: parts).onGround().listRowSeparator(.hidden).columnRowInsets()
+                        MonthStrip(parts: parts).onGround().listRowSeparator(.hidden).columnRowInsets(vertical: Spacing.s2)
                     }
                     if entries.contains(where: CategorySpending.counts) { categories(month) }
                 }
@@ -223,15 +223,17 @@ struct LedgerView: View {
                             }
                         } header: {
                             Button { withAnimation { showSkipped.toggle() } } label: {
-                                Label("\(skipped.count) skipped", systemImage: showSkipped ? "chevron.down" : "chevron.right")
-                                    .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
+                                OpensRow(title: "\(skipped.count) skipped", open: showSkipped)
                             }
                             .textCase(nil)
+                            .accessibilityValue(showSkipped ? "Expanded" : "Collapsed")
                         }
                     }
                 }
             }
             .listStyle(.plain)
+            // A waiting purchase's row is 44pt, its words level with its chevron.
+            .environment(\.defaultMinListRowHeight, 44)
             .opensFirst(entries.first { !$0.isSkipped && !$0.isQuietDetail }?.id)
         }
         .columnTitle("Narrative")
@@ -270,10 +272,10 @@ struct LedgerView: View {
     /// DESIGN K1: the month by category beside the month before; a tap shows those purchases.
     @ViewBuilder private func categories(_ month: String) -> some View {
         Button { withAnimation { showCategories.toggle(); if !showCategories { filter.category = nil } } } label: {
-            Label("By category", systemImage: showCategories ? "chevron.down" : "chevron.right")
-                .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).tapTarget()
+            OpensRow(title: "By category", open: showCategories)
         }
-        .buttonStyle(.plain).onGround().listRowSeparator(.hidden).columnRowInsets()
+        .buttonStyle(.plain).onGround().listRowSeparator(.hidden).columnRowInsets(vertical: 0)
+        .accessibilityValue(showCategories ? "Expanded" : "Collapsed")
         .accessibilityIdentifier("by-category")
         .task(id: "\(showCategories)-\(month)-\(session.dataVersion)") {
             guard showCategories else { return }
@@ -391,24 +393,40 @@ struct LedgerView: View {
     }
 }
 
-/// DESIGN C3.2: the values a person names wear their color. Static chips (in
-/// the story) are always filled; on a memo, unselected ones are outlined.
+/// A row that opens in place: the system's own right-hand arrow, turned when open.
+/// Not a DisclosureGroup, whose rows share one cell and can't be swiped.
+private struct OpensRow: View {
+    let title: String
+    let open: Bool
+    var body: some View {
+        HStack {
+            Text(title).font(TypeRamp.caption)
+            Spacer()
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                .rotationEffect(.degrees(open ? 90 : 0)).accessibilityHidden(true)
+        }
+        .foregroundStyle(Color.brandTextMuted).tapTarget()
+    }
+}
+
+/// DESIGN C3.2: a theme a tap turns on or off. Where a theme is only named, see ThemeNames.
 struct ValueChip: View {
     let name: String
     let isOn: Bool
-    var isStatic = false
+    /// On Story's row of chips: how many memos the theme holds.
+    var count: Int?
     /// W2: each theme in its own color (D14), as a mark: a dot beside the name, and a
     /// stroke of the color when the theme is on. The words stay ink (DESIGN C3).
     var body: some View {
         let hue = ThemeHue.color(name)
-        let marked = isOn || isStatic
         HStack(spacing: Spacing.s1) {
             Image(systemName: isOn ? "checkmark.circle.fill" : "circle.fill")
                 .font(.system(size: isOn ? 12 : 8)).foregroundStyle(hue)
             Text(name).font(TypeRamp.caption)
+            if let count { Text("\(count)").font(TypeRamp.caption).monospacedDigit().foregroundStyle(Color.brandTextMuted) }
         }
         .padding(.horizontal, Spacing.s3).padding(.vertical, Spacing.s1)
-        .overlay(Capsule().strokeBorder(marked ? hue : Color.brandBorder, lineWidth: isOn ? 2 : 1))
+        .overlay(Capsule().strokeBorder(isOn ? hue : Color.brandBorder, lineWidth: isOn ? 2 : 1))
         .foregroundStyle(Color.brandText)
     }
 }

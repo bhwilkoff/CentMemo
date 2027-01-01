@@ -9,6 +9,15 @@ struct StoryLinkTests {
     }
     static func json(_ v: some Encodable) throws -> String { String(decoding: try JSONEncoder().encode(v), as: UTF8.self) }
 
+    /// MEASURES (copy): a person sees two names for one color choice in the two halves of Share.
+    /// IF RED (2): fix StoryLinkDraft.Paper.title.
+    /// SEEN RED: apple/Core/Models/StoryLink.swift: `hasTheme ? "Theme color" : "Bold"` -> `"Bold"`
+    /// EXPECTS: docs/DESIGN.md "a theme's color is called Theme color"
+    @Test func aThemesColorIsCalledThemeColor() {
+        #expect(StoryLinkDraft.Paper.bold.title(hasTheme: true) == "Theme color")
+        #expect(StoryLinkDraft.Paper.bold.title(hasTheme: false) == "Bold")
+    }
+
     @Test func theStoreAndDateAreNeverFilledInForWallet() throws {
         var d = Self.draft()
         #expect(!(try Self.json(d.request)).contains("Denver Zoo"), "nothing is filled in before the source is known")

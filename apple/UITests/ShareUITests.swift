@@ -29,6 +29,10 @@ final class ShareUITests: DeviceTestCase {
         app.buttons["Tall"].firstMatch.tap()
         for _ in 0..<6 where !text(app, matching: "Setting card: First cold day").exists { app.swipeDown(velocity: .slow) }
         XCTAssertTrue(text(app, matching: "Setting card: First cold day").waitForExistence(timeout: 5), "the look changes the card")
+        // DESIGN S2: the card is seen while its shape is chosen.
+        let card = app.descendants(matching: .any).matching(identifier: "share-card").firstMatch
+        XCTAssertTrue(card.isHittable, "the card stays in sight beside its choices")
+        XCTAssertGreaterThan(card.frame.height, card.frame.width, "Tall makes a taller card")
         XCTAssertFalse(text(app, matching: "Show the amount").exists, "an amount is never offered")
         XCTAssertFalse(text(app, matching: "Setting card: ").label.contains("$"), "and none is on the card")
         shot(app, "share-setting-tall")

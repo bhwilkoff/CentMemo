@@ -32,8 +32,12 @@ struct SuggestionCard: View {
                 MoneyText(minor: entry.amountMinor, currency: entry.currency, font: TypeRamp.caption)
                     .foregroundStyle(Color.brandTextMuted)
             }
-            Label(suggestion.memoBody == nil ? "Write a memo" : "Read it again", systemImage: suggestion.memoBody == nil ? "pencil" : "book")
-                .font(TypeRamp.bodyStrong).foregroundStyle(Color.brandPrimary)
+            // The mark stands in the tile's width, so the words start where the place's do.
+            HStack(spacing: Spacing.s2) {
+                Image(systemName: suggestion.memoBody == nil ? "pencil" : "book").frame(width: 28).accessibilityHidden(true)
+                Text(suggestion.memoBody == nil ? "Write a memo" : "Read it again")
+            }
+            .font(TypeRamp.bodyStrong).foregroundStyle(Color.brandPrimary)
         }
         .padding(Spacing.s4)
         .frame(maxWidth: .infinity, alignment: .leading)

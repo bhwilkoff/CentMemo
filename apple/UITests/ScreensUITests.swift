@@ -40,7 +40,7 @@ final class ScreensUITests: DeviceTestCase {
         app.terminate()
     }
 
-    private static let picks = "A big one still waiting|First time here|A busy day|A year ago you wrote"
+    private static let picks = "A big one still waiting|Your first visit|A busy day|A year ago you wrote"
 
     func testUnexamined() throws { try screen("unexamined", ["APP_START_TAB": "unexamined"], Self.picks) }
     func testNarrative() throws { try screen("narrative", ["APP_START_TAB": "ledger"], "Spent|Paid or credited") }
@@ -49,9 +49,9 @@ final class ScreensUITests: DeviceTestCase {
     func testBlankPurchase() throws { try screen("purchase-blank", ["APP_START_ITEM": Fixture.unexamined], Fixture.unexaminedTitle) }
     func testSetting() throws { try screen("setting", ["APP_START_SETTING": "Denver Zoo"], "Denver Zoo") }
     func testSettingsThemes() throws { try screen("settings-themes", ["APP_START_TAB": "settings", "APP_START_PANE": "themes"], "Starter themes") }
-    func testSettingsMoney() throws { try screen("settings-money", ["APP_START_TAB": "settings", "APP_START_PANE": "moneyIn"], "^Color$|Import") }
+    func testSettingsMoney() throws { try screen("settings-money", ["APP_START_TAB": "settings", "APP_START_PANE": "moneyIn"], "^Bring in purchases$|Import") }
     func testSettingsClaude() throws {
-        try screen("settings-claude", ["APP_START_TAB": "settings", "APP_START_PANE": "claude"], "^Color$|Connect Claude") { app in
+        try screen("settings-claude", ["APP_START_TAB": "settings", "APP_START_PANE": "claude"], "^Bring in purchases$|Connect Claude") { app in
             let address = self.text(app, matching: "mcp\\.centmemo\\.com")
             for _ in 0..<8 where !(address.exists && address.isHittable) { app.swipeUp(velocity: .slow) }
         }
@@ -64,7 +64,7 @@ final class ScreensUITests: DeviceTestCase {
         }
     }
     func testWalletExplained() throws {
-        try screen("wallet-offer", ["APP_START_TAB": "settings", "APP_START_PANE": "moneyIn", "APP_SAMPLE_FINANCE": "1"], "^Color$|Import") { app in
+        try screen("wallet-offer", ["APP_START_TAB": "settings", "APP_START_PANE": "moneyIn", "APP_SAMPLE_FINANCE": "1"], "^Bring in purchases$|Import") { app in
             let sync = app.buttons["wallet-sync"]
             for _ in 0..<8 where !(sync.exists && sync.isHittable) { app.swipeUp(velocity: .slow) }
         }

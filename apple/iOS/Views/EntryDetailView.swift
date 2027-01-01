@@ -63,6 +63,7 @@ struct EntryDetailView: View {
                         belongings(e).listRowBackground(Color.brandSurface)
                     }
                     .cardForm()
+                    .contentMargins(.top, Spacing.s2, for: .scrollContent)
                     .modifier(PaneMargins(on: inPane))
                 }
             } else {
@@ -237,13 +238,14 @@ struct EntryDetailView: View {
         }
         .listRowBackground(Color.brandSurface)
         // W5: ink is a memo part, after the words. Drawn on iPhone and iPad; the Mac shows it.
+        // An empty part draws nothing here: its "add" row waits below the themes.
         let inks = photos.filter { $0.kind == "ink" }
         #if os(iOS)
         let canDraw = true
         #else
         let canDraw = false
         #endif
-        if !inks.isEmpty || canDraw {
+        if !inks.isEmpty {
             Section {
                 ForEach(inks) { a in
                     if let path = a.storagePath {
@@ -256,19 +258,14 @@ struct EntryDetailView: View {
                             }
                     }
                 }
-                #if os(iOS)
-                Button { inking = InkEdit(attachment: nil) } label: {
-                    Label(inks.isEmpty ? "Draw or write by hand" : "Add a drawing", systemImage: "pencil.tip.crop.circle.badge.plus")
-                }
-                .accessibilityIdentifier("add-ink")
-                #endif
             } header: {
                 Text("Drawing").foregroundStyle(Color.brandTextMuted)
             }
             .listRowBackground(Color.brandSurface)
         }
         // W8: photos stand in the memo, each in its style, after the words and the ink.
-        Section {
+        if photos.contains(where: { $0.kind == "photo" }) {
+            Section {
             MemoPhotos(photos: photos.filter { $0.kind == "photo" },
                        restyle: { a, style in Task { await restyle(a, style) } },
                        caption: { a in captionText = a.caption ?? ""; captioning = a },
@@ -283,14 +280,11 @@ struct EntryDetailView: View {
                            }
                            Button("Remove from this memo", systemImage: "trash", role: .destructive) { removing = a }
                        }) })
-            Button { Task { await openPicker() } } label: {
-                Label("Add a photo", systemImage: "photo.badge.plus")
+            } header: {
+                Text("Photos").foregroundStyle(Color.brandTextMuted)
             }
-            .accessibilityIdentifier("add-photo")
-        } header: {
-            Text("Photos").foregroundStyle(Color.brandTextMuted)
+            .listRowBackground(Color.brandSurface)
         }
-        .listRowBackground(Color.brandSurface)
     }
 
     /// What belongs to the memo: themes, photos, files, the place, the bank's facts.
@@ -316,20 +310,31 @@ struct EntryDetailView: View {
             }
         }
         // Item 10: files (a receipt, a ticket), kept as private copies.
-        Section {
-            ForEach(photos.filter { $0.kind == "file" }) { a in
-                Button { Task { await openFile(a) } } label: {
-                    Label(a.caption ?? a.deviceRef ?? "File", systemImage: (a.storagePath ?? "").hasSuffix(".pdf") ? "doc.richtext" : "photo")
+        if photos.contains(where: { $0.kind == "file" }) {
+            Section(header: Text("Files").foregroundStyle(Color.brandTextMuted)) {
+                ForEach(photos.filter { $0.kind == "file" }) { a in
+                    Button { Task { await openFile(a) } } label: {
+                        Label(a.caption ?? a.deviceRef ?? "File", systemImage: (a.storagePath ?? "").hasSuffix(".pdf") ? "doc.richtext" : "photo")
+                    }
+                    .contextMenu {
+                        Button("Remove from this memo", role: .destructive) { removing = a }
+                    }
+                    .accessibilityIdentifier("attached-file")
                 }
-                .contextMenu {
-                    Button("Remove from this memo", role: .destructive) { removing = a }
-                }
-                .accessibilityIdentifier("attached-file")
             }
+        }
+        // What can be added, one row each, under the themes (Drawing, Photos, Files).
+        Section {
+            #if os(iOS)
+            Button { inking = InkEdit(attachment: nil) } label: {
+                Label(photos.contains { $0.kind == "ink" } ? "Add a drawing" : "Draw or write by hand", systemImage: "pencil.tip.crop.circle.badge.plus")
+            }
+            .accessibilityIdentifier("add-ink")
+            #endif
+            Button { Task { await openPicker() } } label: { Label("Add a photo", systemImage: "photo.badge.plus") }
+                .accessibilityIdentifier("add-photo")
             Button { choosingFile = true } label: { Label("Add a file", systemImage: "doc.badge.plus") }
                 .accessibilityIdentifier("add-file")
-        } header: {
-            Text("Files").foregroundStyle(Color.brandTextMuted)
         } footer: {
             Text("Files you add are kept in CentMemo, privately.").foregroundStyle(Color.brandTextMuted)
         }
@@ -652,7 +657,14 @@ private struct RemoveAttachmentAlert: ViewModifier {
 private struct InlineTitle: ViewModifier {
     let on: Bool
     func body(content: Content) -> some View {
-        if on { content.inlineTitle() } else { content }
+        if on {
+            // The Setting below the bar says the name; Back and VoiceOver still have it.
+            #if os(iOS)
+            content.inlineTitle().toolbar(removing: .title)
+            #else
+            content.inlineTitle()
+            #endif
+        } else { content }
     }
 }
 /// W5: which drawing is open on the canvas, and its strokes once they arrive.

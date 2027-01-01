@@ -88,6 +88,8 @@ struct InkSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The paper runs under the bar too, with no seam below the title.
+            .background(Color(uiColor: InkPaper.paper).ignoresSafeArea())
             .navigationTitle("Drawing")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

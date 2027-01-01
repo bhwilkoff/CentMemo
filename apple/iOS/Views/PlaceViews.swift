@@ -185,6 +185,23 @@ private struct OnProminent: ViewModifier {
 
 extension View {
     func onProminent() -> some View { modifier(OnProminent()) }
+
+    /// A sheet's main button in its bar: filled, as Share is (iOS 26; earlier systems keep what they have).
+    @ViewBuilder func prominentBarButton() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) { buttonStyle(.glassProminent) } else { self }
+    }
+    /// The words on it, in the color that reads on the fill.
+    @ViewBuilder func onProminentBar() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) { modifier(OnProminentBar()) } else { self }
+    }
+}
+
+/// A disabled button is not filled, so its words keep the system's own gray.
+private struct OnProminentBar: ViewModifier {
+    @Environment(\.isEnabled) private var enabled
+    func body(content: Content) -> some View {
+        if enabled { content.onProminent() } else { content }
+    }
 }
 
 /// A small map with the place's name and address; a tap opens Apple Maps.

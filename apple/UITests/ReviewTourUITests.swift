@@ -17,7 +17,7 @@ final class ReviewTourUITests: DeviceTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["REVIEW_TOUR"] == "1", "recorded by tools/record_review.sh only")
         let app = launch(["APP_START_TAB": "unexamined"])
         mark("launch")
-        XCTAssertTrue(text(app, matching: "A big one still waiting|First time here|A busy day|A year ago you wrote").waitForExistence(timeout: 30))
+        XCTAssertTrue(text(app, matching: "A big one still waiting|Your first visit|A busy day|A year ago you wrote").waitForExistence(timeout: 30))
         pause(3)
 
         // A purchase, its memo, and a value: the core of the app.

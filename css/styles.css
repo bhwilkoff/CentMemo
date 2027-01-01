@@ -500,7 +500,6 @@ a.row:hover .row-title { text-decoration: underline; }
 .trow.is-written .trow-meta { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-caption-size); color: var(--color-text-muted); flex-wrap: wrap; }
 .trow .tile { width: 24px; height: 24px; border-radius: 6px; font-size: 10px; }
 .trow .tile::after { left: 4px; right: 4px; bottom: 3px; height: 1.5px; }
-.trow-theme { color: var(--mark); }
 a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 
 /* Skipped events (Decision 065): gathered at the end of a month, quiet. */
@@ -523,7 +522,6 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
   padding: var(--space-1) var(--space-3); min-height: 44px; font-size: var(--type-caption-size); cursor: pointer;
 }
 .chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
-.chips-static .chip { cursor: default; min-height: 0; background: var(--color-surface); }
 
 .code-line { font-family: var(--font-mono); font-size: var(--type-caption-size); background: var(--color-surface); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); overflow-wrap: anywhere; flex: 1; min-width: 0; }
 
@@ -583,8 +581,7 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 /* C3.2 What you value (W2): each theme chip carries its own color as a mark, a dot
    beside the name and a stroke when it is on; the words stay ink. */
 .chip[style*="--hue"]::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--hue); margin-right: .35rem; vertical-align: .05em; }
-.chip[aria-pressed="true"], .chips-static .chip { background: transparent; border: 2px solid var(--hue, var(--color-yours)); color: var(--color-text); }
-.chips-static .chip { border-width: 1px; }
+.chip[aria-pressed="true"] { background: transparent; border: 2px solid var(--hue, var(--color-yours)); color: var(--color-text); }
 .chip[aria-pressed="false"] { background: transparent; border-color: var(--color-border); color: var(--color-text); }
 .chip-starter { background: transparent; border: 1.5px dashed var(--hue); color: var(--color-text); }
 .chip-starter::before { display: none !important; }
@@ -780,3 +777,9 @@ h1[tabindex="-1"]:focus { outline: none; }
 .unsent:empty { margin: 0; }
 .memo-banner { margin: 0 var(--space-4) var(--space-2); justify-content: flex-start; }
 .memo-banner span { flex: 1; }
+
+/* DESIGN C3.2: a theme that is only named. */
+.theme-names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); font-size: var(--type-caption-size); }
+.theme-name { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); }
+.theme-name::before { content: ""; width: 12px; height: 3px; border-radius: 2px; background: var(--hue); }
+.starter-more summary { cursor: pointer; min-height: 44px; padding: var(--space-2) 0; }

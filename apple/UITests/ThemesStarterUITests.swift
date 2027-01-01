@@ -14,6 +14,11 @@ final class ThemesStarterUITests: DeviceTestCase {
         let app = launch(["APP_START_PANE": "themes"])
         openTab(app, "Settings")
         let add = app.buttons["add-starter-rose"]
+        // With themes held the starters are one closed row.
+        let group = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Starter themes'")).firstMatch
+        XCTAssertTrue(reach(app, group), "Starter themes")
+        XCTAssertFalse(add.exists, "closed at first")
+        group.tap()
         for _ in 0..<6 where !add.exists { app.swipeUp() }
         XCTAssertTrue(add.waitForExistence(timeout: 10), "People I love can be added")
         shot(app, "settings-starters")

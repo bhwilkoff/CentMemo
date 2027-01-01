@@ -30,21 +30,26 @@ struct NarrativeFilter: Equatable, Sendable {
     }
 }
 
-/// D11: how a month's written memos divide among themes, by money spent, for the
-/// month strip. A memo counts under its first theme only, so the parts add up to
-/// the whole. One bar can't hold two currencies, so it is the one most of the month's
-/// themed purchases were in. Same rule as js/money/money.js byTheme.
+/// D11: how a month's spending divides among themes, for the month strip. A memo counts
+/// under its first theme only. What has no theme yet is one more part, last, with an empty
+/// name, so the parts add up to the month's Spent. One bar can't hold two currencies, so it
+/// is the one most of the month's themed purchases were in; with no theme there is no bar.
+/// Same rule as js/money/money.js byTheme (shared fixture).
 enum ThemeStrip {
     struct Part: Equatable, Sendable { let theme: String; let spentMinor: Int; var currency = "USD" }
 
     static func parts(_ entries: [LedgerEntry]) -> [Part] {
-        let themed = entries.filter { !$0.isSkipped && $0.amountMinor < 0 && $0.memo?.valueNames.first != nil }
+        let themed = entries.filter { !$0.isSkipped && CategorySpending.counts($0) && $0.memo?.valueNames.first != nil }
         let count = Dictionary(grouping: themed, by: \.currency).mapValues(\.count)
         guard let most = count.max(by: { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key })?.key else { return [] }
         var sums: [String: Int] = [:]
         for e in themed where e.currency == most { sums[e.memo!.valueNames[0], default: 0] -= e.amountMinor }
-        return sums.map { Part(theme: $0.key, spentMinor: $0.value, currency: most) }
+        let parts = sums.map { Part(theme: $0.key, spentMinor: $0.value, currency: most) }
             .sorted { $0.spentMinor != $1.spentMinor ? $0.spentMinor > $1.spentMinor : $0.theme < $1.theme }
+        // By the same rule as Spent, skipped purchases included.
+        let spent = entries.filter { CategorySpending.counts($0) && $0.currency == most }.reduce(0) { $0 - $1.amountMinor }
+        let rest = spent - sums.values.reduce(0, +)
+        return rest > 0 ? parts + [Part(theme: "", spentMinor: rest, currency: most)] : parts
     }
 }
 

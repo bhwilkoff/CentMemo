@@ -68,19 +68,22 @@ struct ImportCheckView: View {
                         }
                     }
                     if !ready, !file.records.isEmpty {
-                        Section(header: Text("\(file.records.count) in this file").foregroundStyle(Color.brandTextMuted)) {
+                        Section(header: Text(Self.heading(file.records.count)).foregroundStyle(Color.brandTextMuted)) {
                             ForEach(Array(file.records.prefix(5).enumerated()), id: \.offset) { _, r in
-                                VStack(alignment: .leading) {
+                                LabeledContent {
+                                    Text(Money.format(r.amount, currency: r.currency ?? answers.currency ?? "USD")).monospacedDigit().foregroundStyle(Color.brandText)
+                                } label: {
                                     Text(r.name.isEmpty ? "No name" : r.name).lineLimit(1)
                                     Text(r.date).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                                 }
                             }
+                            more(file.records.count)
                         }
                     }
                     if ready {
                         switch read {
                         case .success(let rows):
-                            Section(header: Text("\(rows.count) in this file").foregroundStyle(Color.brandTextMuted)) {
+                            Section(header: Text(Self.heading(rows.count)).foregroundStyle(Color.brandTextMuted)) {
                                 ForEach(rows.prefix(5), id: \.sourceID) { r in
                                     LabeledContent {
                                         Text(Money.format(r.amountMinor, currency: r.currency)).monospacedDigit().foregroundStyle(Color.brandText)
@@ -89,6 +92,7 @@ struct ImportCheckView: View {
                                         Text(LedgerDate.display(r.txnDate)).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                                     }
                                 }
+                                more(rows.count)
                             }
                         case .failure(let error):
                             Section { Text(error.localizedDescription).foregroundStyle(Color.semanticError) }
@@ -108,9 +112,10 @@ struct ImportCheckView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Import") {
+                    Button {
                         if case .success(let rows) = read { save(answers, rows); dismiss() }
-                    }
+                    } label: { Text("Import").onProminentBar() }
+                    .prominentBarButton()
                     .disabled(!ready || (try? read.get().isEmpty) != false)
                     .accessibilityIdentifier("import-go")
                 }
@@ -119,6 +124,13 @@ struct ImportCheckView: View {
         #if os(macOS)
         .frame(minWidth: 460, minHeight: 420)
         #endif
+    }
+
+    private static func heading(_ count: Int) -> String { "\(count) \(count == 1 ? "purchase" : "purchases") in this file" }
+
+    /// DESIGN S6's words for what is listed no further.
+    @ViewBuilder private func more(_ count: Int) -> some View {
+        if count > 5 { Text("and \(count - 5) more").font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted) }
     }
 
     /// Asked of the first purchase in the file, since "minus means spent" is the bank's question, not a person's.

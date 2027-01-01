@@ -69,7 +69,8 @@ struct MakeLinkSheet: View {
                         ShareLink(item: made.url) { Label("Share", systemImage: "square.and.arrow.up") }
                             .accessibilityIdentifier("link-send")
                     } else {
-                        Button(making ? "Making…" : "Make") { Task { await make() } }
+                        Button { Task { await make() } } label: { Text(making ? "Making…" : "Make").onProminentBar() }
+                            .prominentBarButton()
                             .disabled(making || draft.problem != nil)
                             .accessibilityIdentifier("link-make")
                     }
@@ -164,7 +165,7 @@ struct MakeLinkSheet: View {
                 .pickerStyle(.segmented).labelsHidden()
         }
         Section(header: Text("Color").foregroundStyle(Color.brandTextMuted)) {
-            Picker("Color", selection: $draft.paper) { ForEach(StoryLinkDraft.Paper.allCases, id: \.self) { Text($0.title).tag($0) } }
+            Picker("Color", selection: $draft.paper) { ForEach(StoryLinkDraft.Paper.allCases, id: \.self) { Text($0.title(hasTheme: draft.theme != nil)).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden()
         }
         if draft.kind == .memo {

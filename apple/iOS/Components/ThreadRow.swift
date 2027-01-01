@@ -46,10 +46,7 @@ struct ThreadRow: View {
                             Text(meta)
                                 .font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted)
                         }
-                        if let theme = memo.valueNames.first {
-                            Text(theme).font(TypeRamp.caption).foregroundStyle(hue)
-                                .frame(minHeight: showsPlace ? 24 : nil)  // on the tile's line
-                        }
+                        ThemeNames(names: memo.valueNames, height: showsPlace ? 24 : nil)  // on the tile's line
                     }
                 }
                 .padding(.vertical, Spacing.s2)

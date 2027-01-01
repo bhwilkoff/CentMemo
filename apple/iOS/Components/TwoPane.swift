@@ -224,6 +224,8 @@ struct TwoPane<List: View>: View {
                     .frame(maxWidth: .infinity)
                 }
                 .readsRoom($room)
+                // Where the divider stops at the safe area, the page's color, not the window's white.
+                .background(Color.brandBackground.ignoresSafeArea())
             }
             .environment(pane)
             // A link that opened an item (the inbox) shows it on the right, not

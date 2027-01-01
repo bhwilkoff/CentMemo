@@ -31,7 +31,7 @@ struct SettingsView: View {
         // DEBUG door APP_START_PANE=themes (design_shots on the Duo's two panes).
         if let raw = ProcessInfo.processInfo.environment["APP_START_PANE"], let p = SettingsPane(rawValue: raw) { return p }
         #endif
-        return .look
+        return .moneyIn
     }()
 
     var body: some View {
@@ -97,6 +97,7 @@ struct SettingsView: View {
                             .accessibilityAddTraits(pane == p ? .isSelected : [])
                             .accessibilityIdentifier("settings-pane-\(p.rawValue)")
                             .onGround().columnRowInsets()
+                            .listRowSeparator(p == SettingsPane.allCases.first ? .hidden : .automatic, edges: .top)
                         }
                     }
                     .listStyle(.plain)
@@ -196,11 +197,19 @@ struct SettingsView: View {
                     }
                 }
                 .onDelete { idx in removing = idx.first.map { values[$0] } }
+                let have = Set(values.map { Themes.key($0.name) })
+                if !values.isEmpty, Themes.starters.contains(where: { !have.contains(Themes.key($0.name)) }) {
+                    DisclosureGroup("Starter themes") {
+                        StarterThemeRows(held: values) { s in await addStarter(s) }
+                    }
+                    .accessibilityIdentifier("starter-themes")
+                }
             }
             // D14: Ben's starter themes the person doesn't have yet, each in the
             // color it would take.
             let held = Set(values.map { Themes.key($0.name) })
-            if Themes.starters.contains(where: { !held.contains(Themes.key($0.name)) }) {
+            // With no theme yet they are the way in; after that they fold away (C3.3).
+            if values.isEmpty, Themes.starters.contains(where: { !held.contains(Themes.key($0.name)) }) {
                 Section(header: Text("Starter themes").foregroundStyle(Color.brandTextMuted)) {
                     StarterThemeRows(held: values) { s in await addStarter(s) }
                 }
@@ -440,7 +449,7 @@ private struct DeleteAccountAlert: ViewModifier {
 
 /// The Settings sidebar's sections at regular width; compact width shows them all in one list.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case look, themes, moneyIn, links, claude, account, about
+    case moneyIn, look, themes, links, claude, account, about
     var id: String { rawValue }
     var title: String {
         switch self {

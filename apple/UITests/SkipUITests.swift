@@ -5,7 +5,7 @@ import XCTest
 final class SkipUITests: DeviceTestCase {
     func testSwipeSkipThenBringBack() {
         let app = launch(["APP_START_TAB": "unexamined"])
-        XCTAssertTrue(text(app, matching: "A big one still waiting|First time here|A busy day|A year ago you wrote").waitForExistence(timeout: 30))
+        XCTAssertTrue(text(app, matching: "A big one still waiting|Your first visit|A busy day|A year ago you wrote").waitForExistence(timeout: 30))
         // The one of Nov 17: an iPad is tall enough to show October's King Soopers below it. And beside
         // the list it may still show the purchase it had open: that heading is not the row.
         let king = NSPredicate(format: "label CONTAINS 'King Soopers' AND label CONTAINS 'Nov 17' AND identifier != 'every-visit'")

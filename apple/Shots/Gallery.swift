@@ -12,7 +12,8 @@ struct Gallery: ViewModifier {
         content
             .preferredColorScheme(.light)
             .sheet(item: Binding(get: { shown.map(Screen.init) }, set: { shown = $0?.name })) { screen in
-                switch screen.name {
+                // As in the app, whose sheets open inside its tint.
+                Group { switch screen.name {
                 case "ExportPathsSheet":
                     ExportPathsSheet { _ in shown = nil }
                         .shotsSheet(height: 520)
@@ -23,7 +24,8 @@ struct Gallery: ViewModifier {
                     }
                 default:
                     Text("NO SUCH SCREEN: \(screen.name)").font(.largeTitle).padding().shotsSheet()
-                }
+                } }
+                .tint(Color.brandPrimary)
             }
             .task {
                 #if os(iOS)

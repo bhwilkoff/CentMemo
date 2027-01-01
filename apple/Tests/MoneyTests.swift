@@ -254,7 +254,34 @@ struct ThemeStripTests {
                     try entry("d", -9999),                       // unwritten: not in the strip
                     try entry("e", 4000, memo: "Refund", themes: ["Great meals"]),  // money in: not spending
                     try entry("f", -700, memo: "x", themes: ["Joy"], skipped: true)]
-        #expect(ThemeStrip.parts(list) == [.init(theme: "Great meals", spentMinor: 2500), .init(theme: "People I love", spentMinor: 1500)])
+        // What has no theme yet, a skipped purchase among it, is the last part.
+        #expect(ThemeStrip.parts(list) == [.init(theme: "Great meals", spentMinor: 2500), .init(theme: "People I love", spentMinor: 1500),
+                                           .init(theme: "", spentMinor: 10699)])
+    }
+
+    struct Golden: Decodable {
+        struct Row: Decodable { let amount_minor: Int, status: String, themes: [String], skipped: Bool? }
+        struct Part: Decodable { let theme: String, minor: Int
+            init(from d: Decoder) throws { var c = try d.unkeyedContainer(); theme = try c.decode(String.self); minor = try c.decode(Int.self) } }
+        let rows: [Row], spent: Int, parts: [Part]
+    }
+    /// MEASURES (function): a person's theme bar doesn't add up to the month's Spent.
+    /// IF RED (1): fix ThemeStrip (and byTheme in js/money/money.js).
+    /// SEEN RED: apple/Core/Models/NarrativeFilter.swift: `parts + [Part(theme: "", spentMinor: rest, currency: most)] : parts` -> `parts`
+    @Test func theBarIsTheWholeMonth() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../tests/fixtures/theme-strip.json").standardized
+        let g = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: url))
+        let list = try g.rows.enumerated().map { i, r in
+            var json: [String: Any] = ["id": "\(i)", "txn_date": "2026-11-20", "amount_minor": r.amount_minor, "status": r.status]
+            if r.skipped == true { json["skipped_at"] = "2026-11-22T00:00:00Z" }
+            if !r.themes.isEmpty { json["memos"] = ["body": "x", "memo_values": r.themes.map { ["value_id": $0, "life_values": ["name": $0]] }] }
+            return try JSONDecoder().decode(LedgerEntry.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        let parts = ThemeStrip.parts(list)
+        #expect(parts.map(\.theme) == g.parts.map(\.theme))
+        #expect(parts.map(\.spentMinor) == g.parts.map(\.minor))
+        #expect(parts.reduce(0) { $0 + $1.spentMinor } == g.spent)
     }
 
     /// A trip's euros are never added to dollars, by category or by theme (js twin: money.test.mjs).
