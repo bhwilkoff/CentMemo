@@ -307,6 +307,7 @@ body {
 }
 a { color: var(--color-primary); }
 button, input, select, textarea { font: inherit; color: inherit; }
+::placeholder { color: var(--color-text-muted); opacity: 1; }
 svg { width: 22px; height: 22px; flex: none; }
 [hidden] { display: none !important; }
 .skip-link { position: absolute; left: -9999px; }
@@ -557,7 +558,7 @@ a.trow:hover .trow-memo, a.trow:hover .trow-meta { text-decoration: underline; }
 /* ---- Static pages (privacy, terms, consent) ---- */
 .page { flex: 1; min-height: 0; overflow-y: auto; }
 .page-inner { max-width: 680px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-8); }
-.page-inner h1 { margin-bottom: var(--space-4); }
+.page-inner h1 { font-size: var(--type-page-title-size); line-height: 1.2; margin-bottom: var(--space-4); }
 .page-inner h2 { font-size: var(--type-section-header-size); margin: var(--space-6) 0 var(--space-2); }
 .page-inner p, .page-inner li { margin-bottom: var(--space-3); }
 .page-inner ul { padding-left: var(--space-6); }
@@ -739,10 +740,10 @@ html[data-ground="pistachio"] { --color-yours: #B4C875; }
 .ink-list { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
 .ink-picture { width: 100%; max-height: 360px; object-fit: contain; border: 1px solid var(--color-border); border-radius: calc(var(--radius-card, 12px) / 2); background: #FBFAF7; }
 /* W6: one Share; the studios' own summaries give way to the Picture | Link switch. */
-.one-share > summary { cursor: pointer; color: var(--color-primary); font-size: 1.2rem; }
+.one-share > summary { cursor: pointer; color: var(--color-primary); font-weight: var(--type-body-strong-weight); }
 .one-share .share-panel > summary { display: none; }
 .share-kinds { display: inline-flex; border: 1px solid var(--color-border); border-radius: 999px; padding: 2px; margin: var(--space-3) 0 var(--space-1); }
-.share-kinds .kind { padding: var(--space-1) var(--space-4); border-radius: 999px; cursor: pointer; }
+.share-kinds .kind { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border-radius: 999px; cursor: pointer; }
 .share-kinds input { position: absolute; opacity: 0; pointer-events: none; }
 .share-kinds .kind:has(input:checked) { background: var(--color-primary); color: var(--color-on-primary); }
 .share-kinds .kind:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -766,12 +767,13 @@ summary { min-height: 44px; align-content: center; }
 .legal a { display: inline-block; padding: 12px 0; }
 
 /* The one question before what can't be undone (DESIGN Q). */
-.ask { margin: auto; width: min(360px, calc(100% - 2 * var(--space-4))); padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); }
+.ask { margin: auto; width: min(420px, calc(100% - 2 * var(--space-4))); padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); }
 .ask::backdrop { background: rgb(0 0 0 / .45); }
 .ask .section-heading { margin-top: 0; }
-.ask .actions { justify-content: flex-end; }
+.ask .actions { flex-direction: column; align-items: stretch; }
+@media (min-width: 480px) { .ask .actions { flex-direction: row; justify-content: flex-end; } }
 h1[tabindex="-1"]:focus { outline: none; }
-.theme-item { flex-wrap: wrap; }
+.theme-item { flex-wrap: wrap; row-gap: 0; }
 .row-error { width: 100%; color: var(--color-error); }
 .row-error:empty { margin: 0; }
 .unsent { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-2); font-size: var(--type-caption-size); color: var(--color-text); }
