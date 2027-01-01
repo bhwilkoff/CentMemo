@@ -719,3 +719,23 @@ everywhere.
 are the same reader, held together by `tests/fixtures/bank-files.json`, which both test
 suites read; a new format goes there first. A bank account's source id comes from the name
 the person gave it, so the same file imported twice adds nothing.
+
+## 080. A store tile's mark says what kind of purchase it was (2027-01-01)
+
+**Rule.** The mark under a tile's initials is colored by the purchase's category, as one of
+six kinds: food, travel, home, health, fun, and shopping. The tile carries the kind's or the
+category's symbol too, so the color never says it alone. Only the category's own words count:
+Apple Card's (for Wallet events, read from the merchant code by `plain_category`) or the
+bank's column in a CSV. Venmo, PayPal, and Cash App files carry no category, and neither do
+words CentMemo doesn't know; those tiles get a plain pencil mark. A category is never read
+from the store's name. The six colors are brighter than every theme color, so a tile's mark
+is not mistaken for a theme.
+
+**Why.** Ben, 2027-01-01: "I like the colors in those squares, but they should mean
+something. Let's have different colors from the themes and have them related to the category
+of purchase (food, utilities, etc.)." The old colors came from the store's name.
+
+**How to apply.** `categoryFamily` in `js/money/money.js` and `Money.categoryFamily` are one
+rule, held by `tests/fixtures/category-family.json`, which both test suites read. Shared
+cards and link pages keep their one-ink tile: they publish no category, and publishing one
+would be a separate decision about what a share reveals.
