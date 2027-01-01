@@ -381,7 +381,7 @@ a.row:hover .row-title { text-decoration: underline; }
 }
 .tile-big { width: 56px; height: 56px; border-radius: 14px; font-size: 20px; }
 /* Decision 080: the kind's symbol, so the mark's color never says it alone. */
-.tile svg { position: absolute; top: 12%; right: 12%; width: 24%; height: 24%; color: var(--color-text-muted); }
+.tile svg { position: absolute; top: 8%; right: 8%; width: 24%; height: 24%; color: var(--color-text-muted); }
 .txn-head { display: flex; align-items: center; gap: var(--space-3); }
 .txn-title { min-width: 0; }
 .txn-title [data-rename] { margin-top: var(--space-2); }
@@ -780,3 +780,9 @@ h1[tabindex="-1"]:focus { outline: none; }
 .unsent:empty { margin: 0; }
 .memo-banner { margin: 0 var(--space-4) var(--space-2); justify-content: flex-start; }
 .memo-banner span { flex: 1; }
+
+/* The initials sit low and left, as on the iPhone, so the kind's symbol never covers them. */
+.tile:has(svg) { place-items: end start; line-height: 1; padding: 0 0 10px 6px; }
+.tile-big:has(svg) { padding: 0 0 14px 9px; }
+.suggestion-place .tile:has(svg) { padding: 0 0 7px 4px; }
+.trow .tile:has(svg) { padding: 0 0 6px 3px; }
