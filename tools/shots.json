@@ -23,6 +23,7 @@
    "project": "CentMemo.xcodeproj",
    "scheme": "CentMemo",
    "id": "com.learningischange.centmemo",
+   "mac_offline": true,
    "prepare": "command -v xcodegen >/dev/null || brew install xcodegen; xcodegen generate",
    "fixtures": [
     "apple/Core/Shots/ShotsServer.swift",
