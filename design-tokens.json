@@ -67,7 +67,7 @@
       "categoryFood": {
         "light": "#F85870",
         "dark": "#D80018",
-        "use": "store tile mark: the purchase's category, restaurants and grocery (Decision 080); a 2pt mark, never a fill or text"
+        "use": "store tile mark: the purchase's category, restaurants and grocery (Decision 080); a 2pt mark, never a fill or text, and never without the kind's symbol"
       },
       "categoryTravel": {
         "light": "#7088F8",
