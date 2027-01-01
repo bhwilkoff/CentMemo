@@ -1,0 +1,31 @@
+name: Probe web extras
+on:
+  push:
+    branches: [probe/web-extras]
+permissions:
+  contents: read
+concurrency:
+  group: probe-web-extras
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: bhwilkoff/UniversalAppTemplate
+          path: .engine
+          sparse-checkout: fleet-plugin
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install --quiet pillow && python3 probe/extra.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: extra
+          path: extra
+          retention-days: 7
