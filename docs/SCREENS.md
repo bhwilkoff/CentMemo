@@ -248,7 +248,8 @@ For: find the button in their bank that gives them a file to bring in
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The steps for each place | someone with no file yet | have their own purchases show up here | most visits | |
-| Done | the same | go back and bring the file in | most visits | |
+| Choose a file | someone who has saved the file | bring it in | most visits | |
+| Done | the same | go back without bringing one in | some visits | |
 
 The item is the Where to get a CSV button, on Unexamined while there are no purchases yet. Its name is
 five words, one more than the From line takes.

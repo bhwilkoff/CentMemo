@@ -491,23 +491,53 @@ struct ExportPathRows: View {
 
 /// The same paths from an empty Unexamined, where a person has no file yet.
 struct ExportPathsButton: View {
+    @Environment(SessionStore.self) private var session
     @State private var shown = false
+    @State private var picked: Result<URL, Error>?
+    private var status = ImportStatus.shared
+
     var body: some View {
         Button("Where to get a CSV") { shown = true }
             .accessibilityIdentifier("export-paths-first")
-            .sheet(isPresented: $shown) {
-                NavigationStack {
-                    Form { ExportPathRows().listRowBackground(Color.brandSurface) }
-                        .cardForm()
-                        .grounded()
-                        .navigationTitle("Where to get a CSV")
-                        .inlineTitle()
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { shown = false } } }
-                }
-                #if os(macOS)
-                .frame(minWidth: 460, minHeight: 520)
-                #endif
+            // The file is read once these steps have gone: its questions are a sheet too.
+            .sheet(isPresented: $shown, onDismiss: {
+                guard let file = picked else { return }
+                picked = nil
+                Task { await status.open(file, from: .unexamined, session) }
+            }) {
+                ExportPathsSheet { picked = $0; shown = false }
+                    #if os(macOS)
+                    .frame(minWidth: 460, minHeight: 520)
+                    #endif
             }
+    }
+}
+
+/// The steps for each place, and the way to bring the file in once it is saved.
+struct ExportPathsSheet: View {
+    let chose: (Result<URL, Error>) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var picking = false
+
+    var body: some View {
+        NavigationStack {
+            Form { ExportPathRows().listRowBackground(Color.brandSurface) }
+                .cardForm()
+                .grounded()
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Button { picking = true } label: { Text("Choose a file").frame(maxWidth: 320) }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("choose-a-file")
+                        .frame(maxWidth: .infinity)
+                        .padding(Spacing.s4)
+                        .background(Color.brandBackground)
+                }
+                .navigationTitle("Where to get a CSV")
+                .inlineTitle()
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+                .fileImporter(isPresented: $picking, allowedContentTypes: ImportStatus.fileTypes, onCompletion: chose)
+        }
     }
 }
 
@@ -519,6 +549,7 @@ enum ImportPlace { case settings, unexamined, narrative }
 @Observable @MainActor
 final class ImportStatus {
     static let shared = ImportStatus()
+    static let fileTypes: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText]
     var text: String?
     var checking: PendingImport?
     private(set) var working = false
@@ -609,7 +640,7 @@ struct ImportButton: View {
             Button(status.working ? "Importing…" : "Import a CSV") { picking = true }.disabled(status.working)
             if let result = status.text { Text(result).font(TypeRamp.caption).foregroundStyle(Color.brandTextMuted).accessibilityIdentifier("import-result") }
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText]) { picked in
+        .fileImporter(isPresented: $picking, allowedContentTypes: ImportStatus.fileTypes) { picked in
             Task { await status.open(picked, from: place, session) }
         }
         #if DEBUG
