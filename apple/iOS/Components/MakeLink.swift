@@ -46,7 +46,7 @@ struct MakeLinkSheet: View {
                         StoryPagePreview(draft: draft).ignoresSafeArea(.container, edges: .bottom)
                         Divider()
                         form.padding(.leading, height == .compact ? 0 : StudioRoom.gap)
-                            .frame(width: height == .compact ? min(380, room * 0.5) : StudioRoom.choices(room))
+                            .frame(width: height == .compact ? min(396, room * 0.52) : StudioRoom.choices(room))
                     }
                 } else {
                     VStack(spacing: 0) {

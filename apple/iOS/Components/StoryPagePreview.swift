@@ -25,7 +25,14 @@ struct StoryPagePreview {
         private var waiting: String?
         private var shown: String?
 
+        func log(_ s: String) { FileHandle.standardError.write(Data("PROBE \(s)\n".utf8)) }
+        func webView(_ web: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { log("didFail \(error)") }
+        func webView(_ web: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { log("didFailProvisional \(error)") }
+        func webViewWebContentProcessDidTerminate(_ web: WKWebView) { log("content process died") }
+
         func make(_ draft: StoryLinkDraft) -> WKWebView {
+            log("make html=\(StoryPagePreview.html.count) frame")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.log("ready=\(self?.ready ?? false) shown=\(self?.shown != nil) waiting=\(self?.waiting != nil) coordinatorAlive=\(self != nil)") }
             let config = WKWebViewConfiguration()
             config.websiteDataStore = .nonPersistent()
             let web = WKWebView(frame: .zero, configuration: config)
@@ -37,6 +44,10 @@ struct StoryPagePreview {
             #endif
             web.loadHTMLString(StoryPagePreview.html, baseURL: nil)
             draw(draft, on: web)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+                self.log("frame=\(web.frame) window=\(web.window != nil) loading=\(web.isLoading) url=\(String(describing: web.url))")
+                web.evaluateJavaScript("typeof CentStory + ' html=' + document.getElementById('page').innerHTML.length + ' ' + document.visibilityState") { r, e in self.log("js \(String(describing: r)) \(String(describing: e))") }
+            }
             return web
         }
         func draw(_ draft: StoryLinkDraft, on web: WKWebView) {
@@ -49,10 +60,11 @@ struct StoryPagePreview {
         /// and the app then cannot start there (seen on the iOS 18.5 simulator, 2026-11-25).
         private static func render(_ json: String, on web: WKWebView) {
             guard let data = try? JSONEncoder().encode(json), let literal = String(data: data, encoding: .utf8) else { return }
-            web.evaluateJavaScript("(() => { const p = JSON.parse(\(literal)); CentStory.render(document.getElementById('page'), p, { pictures: p.pictures || [] }); })(); null", completionHandler: nil)
+            web.evaluateJavaScript("(() => { const p = JSON.parse(\(literal)); CentStory.render(document.getElementById('page'), p, { pictures: p.pictures || [] }); })(); null", completionHandler: { _, e in if let e { FileHandle.standardError.write(Data("PROBE render \(e)\n".utf8)) } })
         }
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) {
             ready = true
+            log("didFinish waiting=\(waiting != nil)")
             guard let json = waiting else { return }
             waiting = nil; shown = json
             Self.render(json, on: web)
