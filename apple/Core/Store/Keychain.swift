@@ -5,6 +5,13 @@ import Security
 /// never in cleartext on disk). This-device-only: a restored backup signs out.
 /// The Wallet extension shares it through the App Group (Shared.group).
 nonisolated enum Keychain {
+    /// A test run keeps secrets in memory and never touches a keychain: a test Mac may
+    /// have none, and one write then raises a dialog on the owner's screen (2027-01-01).
+    static let underTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        || NSClassFromString("XCTestCase") != nil
+    private static let memoryLock = NSLock()
+    nonisolated(unsafe) private static var memory: [String: Data] = [:]
+
     /// On a Mac a test run is the same app as the TestFlight one, so it keeps its fake
     /// sign-in in a slot of its own and never reads or replaces the person's.
     private static let service: String = {
@@ -29,6 +36,7 @@ nonisolated enum Keychain {
     }
 
     static func save(_ data: Data, account: String) {
+        if underTests { memoryLock.withLock { memory[account] = data }; return }
         let base = item(account, protected: true)
         SecItemDelete(base as CFDictionary)
         var add = base
@@ -50,6 +58,7 @@ nonisolated enum Keychain {
     }
 
     static func load(account: String) -> Data? {
+        if underTests { return memoryLock.withLock { memory[account] } }
         func read(_ protected: Bool) -> Data? {
             var q = item(account, protected: protected)
             q[kSecReturnData as String] = true
@@ -61,6 +70,7 @@ nonisolated enum Keychain {
     }
 
     static func delete(account: String) {
+        if underTests { memoryLock.withLock { memory[account] = nil }; return }
         SecItemDelete(item(account, protected: true) as CFDictionary)
     }
 }
