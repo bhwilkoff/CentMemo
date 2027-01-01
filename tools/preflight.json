@@ -59,6 +59,7 @@
     }
   ],
   "github_only": {
+    "probe-mac-web.yml": "a temporary probe of GitHub's Mac window capture; nothing on another computer answers it",
     "shots.yml": "The engine is the template's reusable-shots.yml; GitHub checks the routes and takes the pictures.",
     "server-and-screens.yml": "it needs Docker for a server, and simulators, which run only in cloud CI"
   }
