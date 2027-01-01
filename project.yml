@@ -169,6 +169,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.centmemo.CoreTests
+        # Keychain.store is memory here (apple/Tests/KeychainTests.swift).
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CORE_TESTS"
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGNING_ALLOWED: NO
 

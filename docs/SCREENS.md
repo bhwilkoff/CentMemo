@@ -101,7 +101,7 @@ For: read their memos together, as a story
 
 ## Share
 
-Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, js/app.js
+Files: apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/MakeLink.swift, apple/iOS/Components/OneShare.swift, js/app.js
 Views: ShareMemoSheet, MakeLinkSheet
 From: Unexamined > an item > Share
 For: send one memo to somebody
@@ -114,7 +114,7 @@ For: send one memo to somebody
 
 ## Share a theme
 
-Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, js/app.js, index.html, css/styles.css
+Files: apple/iOS/Views/StoryViews.swift, apple/iOS/Components/ShareTheme.swift, apple/iOS/Components/ShareMemo.swift, apple/iOS/Components/OneShare.swift, js/app.js, index.html, css/styles.css
 Views: ShareThemeSheet
 From: Story > an item > Share this theme
 For: send the memos of one theme to somebody
@@ -237,3 +237,19 @@ For: see the mark, colors, and type
 | --- | --- | --- | --- | --- |
 | The mark, and the colors | someone writing about CentMemo, or making something for it | use them as they are | most visits | |
 | CentMemo | someone who came from a link | get to the app | some visits | |
+
+## Where to get a CSV
+
+Files: apple/iOS/Views/SettingsView.swift, apple/Shots/Gallery.swift
+Views: ExportPathsSheet, ExportPathRows
+From: Unexamined, before anything is brought in
+For: find the button in their bank that gives them a file to bring in
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The steps for each place | someone with no file yet | have their own purchases show up here | most visits | |
+| Choose a file | someone who has saved the file | bring it in | most visits | |
+| Done | the same | go back without bringing one in | some visits | |
+
+The item is the Where to get a CSV button, on Unexamined while there are no purchases yet. Its name is
+five words, one more than the From line takes.

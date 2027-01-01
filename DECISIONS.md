@@ -719,3 +719,17 @@ everywhere.
 are the same reader, held together by `tests/fixtures/bank-files.json`, which both test
 suites read; a new format goes there first. A bank account's source id comes from the name
 the person gave it, so the same file imported twice adds nothing.
+
+## 079. A test run never touches a Mac's keychain (2026-12-31)
+
+**Rule.** The Core tests keep `Keychain`'s items in memory (`CORE_TESTS`,
+`apple/Tests/KeychainTests.swift`), and the CI test step runs under
+`tools/with_deadline.py`.
+
+**Why.** mac-runner gives each job its own `HOME`, which holds no login keychain.
+`SecItemAdd` then raised a dialog on the owner's screen and never returned
+(sampled: `defaultKeychainUI`, `AuthorizationCopyRights`), and each cancelled
+job left its `xcodebuild` and `xctest` running.
+
+**How to apply.** New secret storage goes through `Keychain.store`. A test never
+calls `SecItem`. No job creates, unlocks, or changes a keychain.
