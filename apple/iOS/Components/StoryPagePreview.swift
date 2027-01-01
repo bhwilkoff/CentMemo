@@ -1,5 +1,8 @@
 #if os(iOS) || os(macOS)
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 import WebKit
 
 /// The page a reader will see, drawn by the site's own code (js/money/story-page.js,
@@ -47,6 +50,13 @@ struct StoryPagePreview {
             DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
                 self.log("frame=\(web.frame) window=\(web.window != nil) loading=\(web.isLoading) url=\(String(describing: web.url))")
                 web.evaluateJavaScript("typeof CentStory + ' html=' + document.getElementById('page').innerHTML.length + ' ' + document.visibilityState") { r, e in self.log("js \(String(describing: r)) \(String(describing: e))") }
+                web.evaluateJavaScript("(() => { const q = s => { const e = document.querySelector(s); if (!e) return s + ' none'; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return s + ' ' + [r.x, r.y, r.width, r.height].map(Math.round).join(',') + ' bg=' + c.backgroundColor + ' color=' + c.color + ' op=' + c.opacity; }; return [q('html'), q('body'), q('#page'), innerWidth + 'x' + innerHeight + ' scroll=' + scrollY + ' sh=' + document.documentElement.scrollHeight, document.getElementById('page').innerHTML].join('\\n'); })()") { r, e in self.log("dom \(String(describing: r)) \(String(describing: e))") }
+                if web.window != nil {
+                    web.takeSnapshot(with: nil) { img, e in
+                        if let t = img?.tiffRepresentation, let b = NSBitmapImageRep(data: t), let d = b.representation(using: .png, properties: [:]) { try? d.write(to: URL(fileURLWithPath: ProcessInfo.processInfo.environment["PROBE_DIR"]! + "/snapshot.png")) }
+                        self.log("snapshot \(String(describing: img?.size)) \(String(describing: e))")
+                    }
+                }
             }
             return web
         }
