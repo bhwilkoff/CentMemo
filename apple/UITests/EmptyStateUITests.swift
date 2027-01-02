@@ -18,6 +18,7 @@ final class EmptyStateUITests: DeviceTestCase {
         // A person with no file yet learns where their bank keeps one, without leaving.
         app.buttons["export-paths-first"].tap()
         XCTAssertTrue(app.staticTexts["Your bank"].waitForExistence(timeout: 5), "where to get a CSV")
+        XCTAssertTrue(app.buttons["choose-a-file"].isHittable, "and brings the file in from here, with no scrolling")
         shot(app, "empty-export-paths")
         app.buttons["Done"].tap()
         app.terminate()

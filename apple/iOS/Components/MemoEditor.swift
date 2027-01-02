@@ -510,6 +510,9 @@ struct MemoEditor: NSViewRepresentable {
         tc.containerSize = NSSize(width: w, height: .greatestFiniteMagnitude)
         lm.ensureLayout(for: tc)
         let h = lm.usedRect(for: tc).height + nsView.textContainerInset.height * 2
+        // SwiftUI also asks at widths the view never takes, zero among them. Left in the
+        // container, such a width draws no words: the view's own width goes back.
+        if nsView.bounds.width > 0 { tc.containerSize.width = nsView.bounds.width - nsView.textContainerInset.width * 2 }
         return CGSize(width: w, height: max(minHeight, h))
     }
 

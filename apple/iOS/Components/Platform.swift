@@ -91,6 +91,43 @@ extension ToolbarItemPlacement {
     }
 }
 
+#if os(macOS)
+/// A sheet hangs from its window, so the share studio is never taller than the one under it.
+private struct StudioSheet: ViewModifier {
+    @State private var height = fits()
+
+    private static func fits() -> CGFloat {
+        let under = NSApp.mainWindow ?? NSApp.windows.first { $0.isVisible && $0.sheetParent == nil && $0.canBecomeMain }
+        // The sheet's own title and buttons stand outside the frame.
+        return min(660, max(440, (under?.contentLayoutRect.height ?? 740) - 80))
+    }
+
+    func body(content: Content) -> some View { content.frame(width: 960, height: height) }
+}
+#endif
+
+private struct PinnedBelow<Bar: View>: ViewModifier {
+    let bar: Bar
+    @State private var strip = false
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: Bool.self) { $0.safeAreaInsets.trailing > $0.safeAreaInsets.leading } action: { strip = $0 }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                bar
+                    .padding([.leading, .vertical], Spacing.s4)
+                    .padding(.trailing, strip ? 0 : Spacing.s4)
+                    .background(Color.brandBackground)
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Color.brandBackground.opacity(0), Color.brandBackground], startPoint: .top, endPoint: .bottom)
+                            .frame(height: Spacing.s8)
+                            .offset(y: -Spacing.s8)
+                            .allowsHitTesting(false)
+                    }
+            }
+    }
+}
+
 extension View {
     func inlineTitle() -> some View {
         #if os(iOS)
@@ -117,10 +154,16 @@ extension View {
     /// The share studio: a page-sized sheet where there is room for the card beside its choices.
     @ViewBuilder func studioSize() -> some View {
         #if os(macOS)
-        frame(width: 960, height: 660)
+        modifier(StudioSheet())
         #else
         presentationSizing(.page)
         #endif
+    }
+    /// A control pinned under a list. Where the list runs on beneath it, the list fades out first,
+    /// so it reads as more to scroll and never as a card cut short. Over the ground it shows nothing.
+    /// Beside the closed Duo's status strip a grouped list keeps no margin of its own, so neither does this.
+    func pinnedBelow<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        modifier(PinnedBelow(bar: bar()))
     }
     /// Forms on the Mac are grouped cards, as on the phone (the default there is a bare column).
     func cardForm() -> some View {

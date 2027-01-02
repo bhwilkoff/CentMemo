@@ -102,6 +102,10 @@ Roll again past ~50 KB. Never trim, edit, or summarize an entry in place.
 - 073: Sign in with Apple is the only way in, for everyone (completes 058, narrows 063)
 - 074: The color a person chooses sets the whole look (replaces 060)
 - 075: Deleting an account ends the Sign in with Apple link, and Apple never keeps an account from being deleted
+- 076: What a person wrote outlives a sign-out, a refusal, and a bank's deletion
+- 077: A person can let their own Claude read their Apple Wallet purchases, and App Review is asked about it
+- 078: Any bank's CSV can be imported, and what the file leaves open is asked first
+- 079: The Swift tests never touch a Mac's keychain
 
 ---
 
@@ -719,3 +723,31 @@ everywhere.
 are the same reader, held together by `tests/fixtures/bank-files.json`, which both test
 suites read; a new format goes there first. A bank account's source id comes from the name
 the person gave it, so the same file imported twice adds nothing.
+
+## 079. The Swift tests never touch a Mac's keychain (2026-12-31)
+
+**Rule.** The Core tests keep `Keychain`'s items in memory, and the test step in
+`apple-check.yml` runs under `tools/with_deadline.py`. Two guards keep them there:
+- `CORE_TESTS`, set on `CentMemoTests` in `project.yml`, makes `Keychain.store` a
+  `MemorySecrets`. This is the one in use, and the one `KeychainTests` checks.
+- `SystemKeychain.underTests` sees XCTest in the process and keeps items in memory too.
+  It is the backstop for a test bundle built without the flag. No test covers it, so it
+  is no reason to drop the flag.
+
+**Why.** mac-runner gives each job its own `HOME`, which holds no login keychain.
+`SecItemAdd` then raised a dialog on the owner's screen and never returned
+(sampled: `defaultKeychainUI`, `AuthorizationCopyRights`), and each cancelled
+job left its `xcodebuild` and `xctest` running.
+
+**How to apply.**
+- New secret storage goes through `Keychain` (`save`, `load`, `delete`), and a test never
+  calls `SecItem`. A new test bundle that compiles `apple/Core` sets `CORE_TESTS`
+  and compiles `MemorySecrets` (`apple/Tests/KeychainTests.swift`).
+- A workflow's test step that can run on the owner's Mac runs under `tools/with_deadline.py`.
+- No job on the owner's Mac creates, unlocks, or changes a keychain, even to get past the
+  dialog. `appstore-build.yml` does make a temporary one for signing, so it stays on
+  GitHub's machines.
+- This does not cover the app itself. `tools/mac_uitest.py` launches the real Mac app,
+  which has no XCTest in it and uses the system keychain, in the separate `.test` slot
+  that `APP_TEST_EMAIL` selects. Run it only where the login keychain exists, never in a
+  mac-runner job.
