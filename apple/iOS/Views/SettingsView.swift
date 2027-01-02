@@ -536,6 +536,9 @@ struct ExportPathsSheet: View {
                     #endif
             }
                 .cardForm()
+                // W5: the sheet is a page on an iPad, and the steps still read at one line's length.
+                .frame(maxWidth: Room.measure + Spacing.s5 * 2)
+                .frame(maxWidth: .infinity)
                 .grounded()
                 .pinnedBelow {
                     Button { picking = true } label: { Text("Choose a file").frame(maxWidth: 320) }
