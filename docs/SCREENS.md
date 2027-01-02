@@ -195,17 +195,6 @@ For: read a memo someone sent
 | The memo | a friend or relative with the link | read what they wrote | most visits | |
 | CentMemo | someone whose link no longer works, or who wonders what this is | find out where this came from | some visits | |
 
-## Cast receiver
-
-Files: cast/index.html, css/styles.css
-Views: page cast
-From: open
-For: nothing yet: the scaffold of a platform ruled out (AUTONOMOUS_PROGRESS, tick 5)
-
-| Element | Who | Came to | How often | Owner |
-| --- | --- | --- | --- | --- |
-| The name | someone who came to this address | know whose page it is | rarely | |
-
 ## Policies and help
 
 Files: privacy/index.html, support/index.html, terms/index.html, css/styles.css, press/_press.json, press/index.html

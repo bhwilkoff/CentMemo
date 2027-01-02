@@ -29,7 +29,7 @@ APP_DIRS=(assets)
 # From js/ the viewer needs ONLY api.js. app.js and whats-new.js belong to the
 # curator dashboard at /curate/ — dead weight in a TV package, and webOS's
 # packager aborts trying to minify them.
-APP_JS=(js/compat.js js/api.js js/app.js js/cast-sender.js)
+APP_JS=(js/compat.js js/api.js js/app.js)
 APP_CSS=(css/styles.css)
 
 # One source of truth for the version, the same file the Apple targets read

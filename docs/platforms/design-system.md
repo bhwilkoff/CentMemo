@@ -28,7 +28,7 @@ platform**, light and dark. Never hand-edit a generated file or a
 | Apple (iOS/iPadOS/macOS/tvOS) | `apple/Core/Design.swift`; `AccentColor.colorset` | `Color.brandPrimary` (never `Color.primary`, which SwiftUI already defines), `Color.semanticError`, `TypeRamp.pageTitle`, `Spacing.s4`, `Radius.card` |
 | Android | `ui/theme/Color.kt`, `Type.kt`; `res/values{,-night}/colors.xml` | `MaterialTheme.colorScheme` (mapped in the hand-written `Theme.kt`), `AppSemantics.colors.error`, `Spacing.S4` |
 | Windows | the two `design-tokens` blocks in `App.axaml`; the splash color in `AppxManifest.xml` | `{DynamicResource BrandPrimaryBrush}`, `RadiusCard`, the `TextBlock` ramp classes |
-| Smart-TV web, Cast, webOS | the `html.tv` block in `tv.css`; the block in `cast/index.html`; `tv/webos/appinfo.json` | the dark palette (`--tv-bg`, `--tv-accent`), since TV is dark-first |
+| Smart-TV web, webOS | the `html.tv` block in `tv.css`; `tv/webos/appinfo.json` | the dark palette (`--tv-bg`, `--tv-accent`), since TV is dark-first |
 
 Two systems, kept distinct (Decision 012): **brand** colors (primary,
 background, surface, text, border) are UI chrome only, and **semantic**

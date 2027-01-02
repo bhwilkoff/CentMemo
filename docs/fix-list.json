@@ -8,22 +8,6 @@
   "pr": 56
  },
  {
-  "screen": "page cast",
-  "device": "web, 1440 wide",
-  "what": "The screen is black with only a loading spinner and a name at the bottom, and no content is shown (The whole screen above CENTMEMO)",
-  "look": "f8e3b310495131d0",
-  "seen": "2026-12-30",
-  "pr": 56
- },
- {
-  "screen": "page cast",
-  "device": "web, 375 wide",
-  "what": "The screen is black with only a small loading spinner and a name at the bottom, and no content is shown (The whole screen above CENTMEMO)",
-  "look": "f8e3b310495131d0",
-  "seen": "2026-12-30",
-  "pr": 56
- },
- {
   "screen": "page connect",
   "device": "web, 1440 wide",
   "what": "Finding (level 2): the table calls themes \"value\" and \"values\" (\"merchant, category, value, amount\", \"the values you named\"), which also reads like a money value. The app calls them \"Themes\". Say \"theme\" and \"themes\".",

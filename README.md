@@ -142,7 +142,7 @@ is the one page to keep open while you work.
 | `apple/` | Swift starter for one universal Xcode target (iPhone, iPad, Mac, Apple TV). See `apple/README.md`. |
 | `android/` | Kotlin and Jetpack Compose starter. See `android/README.md`. |
 | `windows/` | Optional Avalonia starter, built and tested entirely in CI. See `windows/README.md`. |
-| `tv/`, `cast/` | The smart-TV layer over the web app (LG, Samsung) and a Google Cast receiver. |
+| `tv/` | The smart-TV layer over the web app (LG, Samsung). |
 | `pulse/` | The product-health dashboard. |
 | `.github/workflows/` | Cloud builds and store submission, plus guardian workflows that ship switched off. |
 

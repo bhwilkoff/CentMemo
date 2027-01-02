@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const at = (p) => new URL('../' + p, import.meta.url);
 const read = (p) => readFileSync(at(p), 'utf8');
@@ -18,6 +19,14 @@ export function policy(html, apple) {
     `img-src 'self' data: blob: ${SERVER}`, `connect-src 'self' ${SERVER}${apple ? ' ' + APPLE : ''}`, "font-src 'self'", "manifest-src 'self'",
     `frame-src ${apple ? APPLE : "'none'"}`, `form-action 'self'${apple ? ' ' + APPLE : ''}`, "base-uri 'none'"].join('; ');
 }
+// Every tracked page is published (GitHub Pages serves the repository), and all of them
+// share one origin, so any script on any of them can read a person's session.
+const published = () => execFileSync('git', ['ls-files', '*.html'], { cwd: at('.'), encoding: 'utf8' }).split('\n').filter(Boolean);
+const SRC = /<script\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
+const elsewhere = (html) => [...html.matchAll(SRC)].map((m) => m[1] ?? m[2] ?? m[3]).filter((src) => {
+  const url = new URL(src, 'https://centmemo.com/');
+  return url.origin !== 'https://centmemo.com' && !url.href.startsWith(APPLE_JS + '/');
+});
 const TAG = /[ \t]*<meta http-equiv="Content-Security-Policy"[^>]*>\n/;
 
 if (process.argv.includes('--write')) {
@@ -30,6 +39,17 @@ if (process.argv.includes('--write')) {
     test(p + ' carries its exact policy', () => assert.ok(read(p).includes(`content="${policy(read(p), apple)}"`), 'run: node tests/web_security.test.mjs --write'));
     test(p + ' loads no outside script but Apple’s', () => assert.deepEqual(outside(read(p)).filter((u) => !u.startsWith(APPLE_JS + '/')), []));
   }
+  // MEASURES (function): a person's session and financial data cannot be read by another company's script on any page of the site
+  // IF RED (1): take that script off the page before merging
+  // SEEN RED: brand/index.html: `</head>` -> `<script src="https://example.com/a.js"></script></head>`
+  test('no published page runs a script from another host but Apple’s sign-in', () => {
+    const pages = published();
+    for (const p of Object.keys(PAGES)) assert.ok(pages.includes(p), p + ' was not read');
+    // negative control: an outside script is seen however it is written
+    for (const tag of ['<script src="https://example.com/a.js">', "<script defer src='//example.com/a.js'>", '<SCRIPT SRC=http://example.com/a.js>']) assert.equal(elsewhere(tag).length, 1, tag);
+    assert.deepEqual(elsewhere(`<script src="js/app.js"></script><script src="${APPLE_JS}/a.js">`), []);
+    assert.deepEqual(pages.flatMap((p) => elsewhere(read(p)).map((src) => p + ': ' + src)), []);
+  });
   test('no page asks another company for anything but Apple’s sign-in', () => {
     for (const p of [...Object.keys(PAGES), 'privacy/index.html', 'connect/index.html', 'support/index.html', 'terms/index.html', 'brand/index.html']) {
       const asked = [...read(p).matchAll(/<(?:link[^>]*rel="(?:stylesheet|preconnect)"|script|img|iframe)[^>]*(?:href|src)="(https?:[^"]+)"/g)].map((m) => m[1]);

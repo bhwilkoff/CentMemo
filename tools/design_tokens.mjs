@@ -41,14 +41,6 @@ export function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-function hue(h) {
-  const [r, g, b] = rgb(h).map((v) => v / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-  if (d === 0) return 0;
-  let x = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return Math.round((x * 60 + 360) % 360);
-}
-
 // Every color, flattened: [{ name, light, dark, kind }]
 export function colors(t) {
   const out = [];
@@ -138,7 +130,7 @@ function themeColorMeta(t) {
   ];
 }
 
-// ---- TV (smart-TV web, Cast receiver, webOS) ----------------------------
+// ---- TV (smart-TV web, webOS) ----------------------------
 
 function tvCss(t) {
   const c = t.color.brand;
@@ -149,20 +141,6 @@ function tvCss(t) {
     `  --tv-text-muted: ${c.textMuted.dark.toUpperCase()};`,
     `  --tv-accent: ${c.primary.dark.toUpperCase()};`,
     `  --tv-focus-ring: ${c.text.dark.toUpperCase()};`,
-    '}',
-  ];
-}
-
-function castCss(t) {
-  const p = t.color.brand.primary.dark.toUpperCase();
-  return [
-    ':root {',
-    `  --brand-primary: ${p};`,
-    `  --brand-text-muted: ${t.color.brand.textMuted.dark.toUpperCase()};`,
-    '}',
-    'cast-media-player {',
-    `  --theme-hue: ${hue(p)};`,
-    `  --progress-color: ${p};`,
     '}',
   ];
 }
@@ -433,7 +411,6 @@ export function targets(t, root = ROOT) {
     { path: 'index.html', edit: (s, f) => xmlBlock(s, f, '', themeColorMeta(t)) },
     { path: 'manifest.json', edit: (s) => setJsonFields(s, { background_color: t.color.brand.background.light.toUpperCase(), theme_color: t.color.brand.background.light.toUpperCase() }) },
     { path: 'tv/web/tv.css', edit: (s, f) => cssBlock(s, f, '', tvCss(t)) },
-    { path: 'cast/index.html', edit: (s, f) => cssBlock(s, f, '', castCss(t)) },
     { path: 'tv/webos/appinfo.json', edit: (s) => setJsonFields(s, { bgColor: t.color.brand.background.dark.toUpperCase(), iconColor: t.color.brand.primary.dark.toUpperCase() }) },
     { path: 'apple/Core/Design.swift', whole: () => appleDesign(t) },
     { path: 'apple/Assets.xcassets/AccentColor.colorset/Contents.json', whole: () => appleAccent(t) },
