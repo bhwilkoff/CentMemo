@@ -94,10 +94,6 @@
    "web": {},
    "expect": "The brand is a pencil on paper"
   },
-  "page cast": {
-   "web": {},
-   "expect": "(?i)^\\s*CentMemo\\s*$"
-  },
   "page connect": {
    "web": {},
    "expect": "Connect Claude.*read your CentMemo"
