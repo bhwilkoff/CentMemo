@@ -537,7 +537,7 @@ struct ExportPathsSheet: View {
             }
                 .cardForm()
                 // W5: the sheet is a page on an iPad, and the steps still read at one line's length.
-                .frame(maxWidth: Room.measure + Spacing.s5 * 2)
+                .frame(maxWidth: Room.measure + PaneEdges.words * 2)
                 .frame(maxWidth: .infinity)
                 .grounded()
                 .pinnedBelow {
