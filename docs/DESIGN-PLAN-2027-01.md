@@ -1,7 +1,7 @@
 # Design plan, January 2027
 
 A full design pass on every platform CentMemo ships on: iPhone, iPad, iPhone Duo, Mac, and centmemo.com.
-Written January 1, 2027, from 108 pictures, the code on `fix/design-pass-3` (pull request 72), and the
+Written January 1, 2027, from 124 pictures, the code on `fix/design-pass-3` (pull request 72), and the
 binding documents. It lists only what pull requests 62, 66, 69, and 72 do not already do.
 
 The pictures were taken before those four pull requests, so each finding was checked against the code of 72.
@@ -272,7 +272,8 @@ it, leave the rows from Wallet with no memo out of `purchases.csv`, and say so i
 **What was seen.** In the iPad sideways pictures of Unexamined, the purchase page, the Narrative, and the Setting page, the app's top bar shares a line with the status bar. Back lies over the clock and date;
 Share, the three dots, and the pencil lie over Wi-Fi and the battery. The same screens upright are fine, and an older sideways picture of another screen is fine.
 
-**The cause is not known.** Nothing in `docs/`, `docs/fix-list.json`, or the scratchpad mentions it. The app appears in a window with a resize corner in those pictures, so it may be the window and not the app. Do not fix it by adding padding.
+**The cause is not known.** Nothing in `docs/`, `docs/fix-list.json`, or the scratchpad mentions it. The app appears in a window with a resize corner in those pictures, so it may be the window and not the app.
+Settings sideways has no buttons in its bar and shows the tab bar itself has risen to the status bar's line; upright, it sits below. Do not fix it by adding padding.
 
 1. Check out the iPad, open the released build sideways, full screen and then in a window, and look. Record the iPadOS version and both pictures.
 2. If it only happens in the capture, fix the capture (`tools/shots.json` and its runner) and take the pictures again. No app change.
@@ -399,9 +400,9 @@ The roster has never held the first thing most people see. Add to `tools/shots.j
 - a shared memo and a shared theme as the reader sees them (now only the "no page" message is pictured);
 - Unexamined with nothing brought in, and with nothing waiting; the Narrative and the Story with nothing in them;
 - Search with results, and with none; the Story on a year;
-- Settings on iPhone and iPad, both ways, and the Story on the Mac, which have no picture now.
+- the Story on the Mac, which has no picture now.
 
-Each new view gets its name in a `Views:` line of `docs/SCREENS.md`; the question dialog and `StarterThemeRows` are missing theirs. None of the 124 pairs has passed yet, and every picture predates 62 to 72. Take them all again after step 12, not before.
+Each new view gets its name in a `Views:` line of `docs/SCREENS.md`; the question dialog and `StarterThemeRows` are missing theirs. None of the 124 pairs has passed yet, and no picture shows 62 to 72 merged. Take them all again after step 12, not before.
 
 **The check.** `grid.py` names no screen with "no picture" and no screen outside `docs/SCREENS.md`.
 
