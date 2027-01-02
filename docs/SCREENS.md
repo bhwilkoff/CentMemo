@@ -81,10 +81,26 @@ For: read a month of their money in order
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The month's purchases and memos | someone looking back | see what happened that month | most visits | |
-| The month arrows | someone with another month in mind | go to a different month | many visits | |
+| The month, and its arrows | someone with another time in mind | go to it, one step or many at once | many visits | |
 | Spent, Paid or credited, and Memos | someone who wants the size of it | know how much, and how much is still unwritten | many visits | |
 | By category | someone comparing | see where more went than last month | some visits | |
 | Filter | someone after one kind | see only some of the month | rarely | |
+
+## Search
+
+Files: apple/iOS/Views/SearchView.swift, apple/iOS/ContentView_iOS.swift, apple/macOS/ContentView_macOS.swift, js/app.js, index.html, css/styles.css
+Views: SearchView, view search
+From: Search
+For: find one purchase or memo they remember, whenever it was
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The field | someone who remembers a place, or a word they wrote | say what they remember | most visits | |
+| The purchases found | the same | open the one they meant | most visits | |
+| Their themes, before anything is typed | someone who remembers only what it was about | start from that instead | some visits | |
+| Show more | someone whose place has many visits | see the older ones | rarely | |
+
+Not built yet: `docs/DESIGN-PLAN-2027-01.md`, step 3.
 
 ## Story
 
@@ -97,7 +113,7 @@ For: read their memos together, as a story
 | --- | --- | --- | --- | --- |
 | The memos | someone reading back | read what they wrote | most visits | |
 | Themes | someone thinking of one part of life | read only what belongs to it | many visits | |
-| Month | someone after another time | read a different month, or all of it | some visits | |
+| The time at the top | someone after another part of their life | read one year, one month, or all of it | some visits | |
 
 ## Share
 
@@ -139,6 +155,7 @@ For: change what CentMemo uses, brings in, and shares
 | Themes, and Starter themes | someone whose values changed | change the names they sort by | some visits | |
 | Your links | someone who shared | stop a page they shared from being seen | rarely | |
 | Connect Claude | someone who uses Claude | let their assistant read their memos | rarely | |
+| Save a copy | someone careful with what they wrote, or about to leave | have all of it in a file of their own | rarely | |
 | Account | someone leaving, or on a shared device | sign out or delete everything | rarely | |
 
 ## Settings, signed out
