@@ -1,0 +1,2128 @@
+{
+ "absent": {
+  "reason": "",
+  "time": 1798877739.8629045
+ },
+ "pairs": {
+  "ContentView_macOS|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "c756a9118e753ee02dc935275d96ab0b7cf2005f",
+   "file": "p/ContentView-macOS-7f67f2/mac.webp",
+   "hash": "6061878123c92781674175817581650165817541750173216341634063026303",
+   "key": "012e5fe1954d33cb.5d9c1489.cc4c9202.1",
+   "sha": "bbb94c53d2bb6fbda890142eb179536e52a1038a5bf0ee612354aa44527b14e0",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "ContentView_macOS",
+   "time": 1798682129.205869,
+   "words": "Unexamined Unexamined Flrst tim8 here Narrative Tattered Cover What did you find? Jurb 13, 2026 . Ev8ry vlslt Story Tattered Cover . Jun 13 -$38.12 Memo / Write a memo What do you want to remember? Tattered Cover -$38.12 TC Jun 13 . Shopplng King Soopers -$142.86 Jun 11 . Groc8ry Shell -$51.20 Jun8.Gas Patagonia -$129.00 Jun 5 . Shopplng Mount Falcon Photos -$32.50 Trail Shop Apr 18 Shopplng ta Add a photo Themes \u2022 Great meals Tlm8 wlth my klds Belng outslde Add a theme Add"
+  },
+  "EntryDetailView|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/EntryDetailView-f0a39f/duo-closed.webp",
+   "hash": "a001a366b116b806c86e54ced046521e0c0e000dc00ead0ec40ec90e880ec406",
+   "key": "545def15ce06cad4.a744f576.cc4c9202.1",
+   "sha": "68949e0d90ec76d998c8ef3c7fe9dedbff6d3885553fb9425bdec65cc129a506",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "EntryDetailView",
+   "time": 1798704817.9029,
+   "words": "Denver Zoo 8:13 DZ i Denver Zoo Jun 10, 2026 . Every visit Memo (<) First cold day of the year. The kids raced to the penguins and we stayed until closing. Drawing Draw or write by hand Photos o Add a photo Themes"
+  },
+  "EntryDetailView|Duo open": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "3780b13c2904c46d8cf35060bebb22385ad4bb49",
+   "file": "p/EntryDetailView-f0a39f/duo-open.webp",
+   "hash": "c183c7838653a62b8f23c743c80fc883c9428b4288cbca63ca07c003cb432313",
+   "key": "545def15ce06cad4.a744f576.cc4c9202.1",
+   "screened": 1,
+   "sha": "8064dba286c6449b32af13c58191cd9e540dd3d315892480a521a964b4678c25",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "iPhone Duo, bench",
+   "surface": "EntryDetailView",
+   "time": 1798840431.951217,
+   "words": "Unexamined Denver Zoo DZ ..... Jun 10, 2026 \u2022 Every visit First time here 2:53 Memo What did you find? 100 Tattered Cover Jun 13 -$38.12 First cold day of the year. The kids raced to the penguins and we stayed until closing. Write a memo ... Tattered Cover TC -$38.12 Jun 13 \u2022 Shopping King Soopers -$142.86 KS Jun 11 \u2022 Grocery Drawing Shell Draw or write by hand -$51.20 Jun 8 \u2022 Gas Photos Patagonia -$129.00 P := Jun 5 \u2022 Shopping Add a photo Mount Falcon Trail Shop -$32.50 MF Apr 18 \u2022 Shopping = * Themes \u2022 Great meals Time with my kids \u2022 Being outside"
+  },
+  "EntryDetailView|Mac": {
+   "bench": {
+    "count": 1,
+    "key": "05452eac21ec5177.a744f576.7d6d3e39.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798847772.121599
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "a5bd7e27f815a466f06fcee17d8c256a82357f4c",
+   "file": "p/EntryDetailView-f0a39f/mac.webp",
+   "hash": "60608781238127c1670175957501650165817541750173096341633063326303",
+   "key": "05452eac21ec5177.a744f576.080c72de.1",
+   "sha": "9fd6a8dbf2eec8c1f602573796683da3cb9b16926a3945a100c070c4e022c279",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "EntryDetailView",
+   "time": 1798822600.183211,
+   "try": {
+    "count": 3,
+    "key": "4fef27cb2dbcd78c.a744f576.cc4c9202.1",
+    "reason": "wrong screen",
+    "time": 1798825257.579714
+   },
+   "words": "Unexamined Unexamined Flrst tim8 here Narrative Denver Zoo What did you find? DZ Jurb 10, 2026 . Ev8ry vlslt Story Tattered Cover . Jun 13 -$38.12 Memo / Write a memo First cold day of the year. The kids raced to the penguins and we stayed until closing. Tattered Cover -$38.12 TC Jun 13 . Shopplng King Soopers -$142.86 Jun 11 . Groc8ry Shell -$51.20 Jun8.Gas Patagonia -$129.00 Jun 5 . Shopplng Mount Falcon Photos -$32.50 Trail Shop Apr 18 Shopplng ta Add a photo Themes 0 8elng outslde O TIM8 wlth my klds \u2022 Great m@als Add a theme Add"
+  },
+  "EntryDetailView|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/EntryDetailView-f0a39f/ipad.webp",
+   "hash": "ac638f008e08ca48d9019a019a01ca0912610063060102010011000000000001",
+   "key": "545def15ce06cad4.a744f576.cc4c9202.1",
+   "sha": "06d95c551469756ddc78fbaf88e38ab2635a007fc872c45955443481bbc1539f",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "EntryDetailView",
+   "time": 1798677021.195292,
+   "words": "12:30AM Thu Dec 31 Centmemo 100 Narrative Unexamined Settings Story Unexamined Denver Zoo DZ First time here Jun 10, 2026 . Every visit What did you find? Memo -$38.12 Tattered Cover. Jun 13 TC /\" Write a memo First cold day of the year. The kids raced to the penguins and we stayed until closing. Tattered Cover -$38.12 TC | Jun 13 Shopping King Soopers -$142.86 Jun 11 Grocery Drawing Shell -$51.20 Jun8.Gas Draw or write by hand Patagonia -$129.00 Jun 5 . Shopping Photos t) Mount Falcon Trail Shop fyo Add a photo -$32.50 MF Apr 18 . Shopping Themes Great meals Being outside Time with my kids Add a theme Add Files Add a file Files you add are kept in Centmemo, privately. -$82.00 Apple Card . Entertainment"
+  },
+  "EntryDetailView|iPad sideways": {
+   "bench": {
+    "count": 1,
+    "key": "9c14bdc4e1a50938.a744f576.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798836470.7277062
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/EntryDetailView-f0a39f/ipad-sideways.webp",
+   "hash": "c4438e089c089ccd945991199018b218901894180c180c980018000000000000",
+   "key": "545def15ce06cad4.a744f576.cc4c9202.1",
+   "sha": "f6d4af514f1fde691cb55a156ac4d7df429e49d797643532beb291bfbdb84252",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "EntryDetailView",
+   "time": 1798691586.998977,
+   "words": "100 4:33AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Unexamined Themes Denver Zoo DZ I Jun 10, 2026 . Every visit First time here Great meals Being outside What did you find? Memo Time with my kids Tattered Cover. Jun 13 -$38.12 TC First cold day of the year. The kids raced to the penguins and we Write a memo stayed until closing. Add a theme Add Tattered Cover -$38.12 TC Files Jun 13 . Shopping Add a file King Soopers -$142.86 Jun 11 Grocery Files you add are kept in Centmemo, privately. Shell -$51.20 Jun8.Gas -$82.00 Apple Card Entertainment Patagonia -$129.00 Jun 5 . Shopping Drawing Mount Falcon Trail Shop -$32.50 MF Apr 18 Shopping Draw or write by hand Photos Qo Add a photo"
+  },
+  "EntryDetailView|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/EntryDetailView-f0a39f/iphone.webp",
+   "hash": "c41aa69270c49446c51d5ab1481108072041c6819683c421d481c32764c9e4d9",
+   "key": "545def15ce06cad4.a744f576.cc4c9202.1",
+   "sha": "d28fd4ffc923bfb8466b4286964c680d48ce8b94f04023c24cc455b5d2194345",
+   "shape": "iPhone",
+   "size": [
+    1170,
+    2532
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "EntryDetailView",
+   "time": 1798676757.889002,
+   "words": "SOS \u2192 5:25 < Denver Zoo Denver Zoo DZ Jun 10, 2026 \u2022 Every visit Memo First cold day of the year. The kids raced to the penguins and we stayed until closing. Drawing Draw or write by hand Photos Add a photo Themes Narrative Unexamined Settings Story"
+  },
+  "EntryDetailView|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/EntryDetailView-f0a39f/iphone-sideways.webp",
+   "hash": "40c18325032500c04a00e902e102b200d000d00325196495024318a318a70053",
+   "key": "545def15ce06cad4.a744f576.cc4c9202.1",
+   "sha": "e9ffa708fcf669d67981c8348378c8f28aa5e666b3b1bf42c01dca491228a850",
+   "shape": "iPhone sideways",
+   "size": [
+    2532,
+    1170
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "EntryDetailView",
+   "time": 1798676859.902308,
+   "words": "G ... < Denver Zoo Denver Zoo DZ Jun 10, 2026 - Every visit Memo First cold day of the year. The kids raced to the penguins and we stayed until closing. Unexamined = Narrative story Settings"
+  },
+  "ImportCheckView|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/ImportCheckView-d047f7/duo-closed.webp",
+   "hash": "58235a374306406641e541a551a56409400d400d400d480d480d480d610d600d",
+   "key": "93721bbf92a20006.1323d0a1.cc4c9202.1",
+   "sha": "825178bdb32238c5811261f97cf3fadd59311cc87ba39c934a2f969db2178c6f",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "ImportCheckView",
+   "time": 1798692102.6820748,
+   "words": "Cancel Check this file Import 4:41 Name of the account Account Choose = 0311112026 is USD, US Dollar= Currency SURF SHOP is Money I spent = 7 in this file SURF SHOP 0311112026 FERRY 0411112026 CORNER BAKERY 0511112026 FARMERS MARKET 0711112026 CITY MUSEUM 0811112026"
+  },
+  "ImportCheckView|Duo open": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/ImportCheckView-d047f7/duo-open.webp",
+   "hash": "830f833790468067901780369036903690069006800780079007900790078007",
+   "key": "93721bbf92a20006.1323d0a1.cc4c9202.1",
+   "sha": "445471b969121c4738c7f64f7817747dd34dfa446d3df9ac1ae6c4f324dd3087",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "ImportCheckView",
+   "time": 1798749236.693541,
+   "words": "8:33 Unexa Cancel Check this file Import First time here What did y Name of the account Account Tattered Covei TC Choose = 0311112026 is /' Write a m, USD, US Dollar = Currency Tattered ( TC SURF SHOP is Money I spent = Jun 13. Shop King Soo[ 7 in this file KS Jun 11 GrocE SURF SHOP ) Shell 0311112026 Jun8.Gas FERRY 0411112026 Patagonia Jun 5. Shopp CORNER BAKERY 0511112026 Mount Fal MF Apr 18. Shop FARMERS MARKET 0711112026"
+  },
+  "ImportCheckView|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "17610ccfa8939bdd0638af7d4772bd48b0dfebf1",
+   "file": "p/ImportCheckView-d047f7/mac.webp",
+   "hash": "6201843120b160f120f170f170f160316131713174316431643160b062f26131",
+   "key": "09d4ef9de0887784.1323d0a1.cc4c9202.1",
+   "sha": "8376892a048801b0b46c462b60f84fbd8ae4cd2a70a5304997b73296de993a07",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "ImportCheckView",
+   "time": 1798673335.556986,
+   "words": "Checkthis file What did you ti Account Name of the aeeount T8tt&red CDv8r. Ju Choose 0311112026 is / Write a rnemo USD, US Dollar Currency Tattered Cove SURF SHOP is Money I spent n9 Soopers Shell SURF SHOP Pata9onia FERRY Mount Falcon Trail Shop CORNER BAKERY Apr1a 5hopplng FARMERS MARKET 0711I12026 CITY MUSEUM Cancel Import"
+  },
+  "ImportCheckView|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/ImportCheckView-d047f7/ipad.webp",
+   "hash": "ac438f008e01c841c31d816dc06dc86d480d400d480d480d7001004000000001",
+   "key": "93721bbf92a20006.1323d0a1.cc4c9202.1",
+   "sha": "5cdb378df6a6696b948ae5fcf90fd8a5c3d3e04f44ca00ef972c00b0ce349905",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "ImportCheckView",
+   "time": 1798677142.565716,
+   "words": "12:32AM Thu Dec 31 Centmemo 100 Narrative Unexamined Settings Story Unexamined Tattered Cover TC First time here Jun 13, 2026 . Every visit What did you find? Memo -$38.12 Tattered Cover. Jun 13 TC /\" Write a memo What do you want to remember? Tattered Cover .(k?A TC | Jun 13 Shopping I Cancel Check this file Import King Soopers Jun 11 Grocery Name of the account Account Shell Jun8.Gas Choose= 0311112026 is Patagonia Jun 5 . Shopping Currency USD, US Dollar = Mount Falcon Trail < MF SURF SHOP is Money I spent = Apr 18 . Shopping 7 in this file SURF SHOP 0311112026 FERRY Add 0411112026 CORNER BAKERY 0511112026 FARMERS MARKET 0711112026 ITV NAI IQFI INA -$38.12"
+  },
+  "ImportCheckView|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/ImportCheckView-d047f7/ipad-sideways.webp",
+   "hash": "cc439e089e20933190b990799079b17891398038203820383030322018000000",
+   "key": "93721bbf92a20006.1323d0a1.cc4c9202.1",
+   "sha": "f9dbc4d137cb366bc9068ef48284f0bc6e1dda1fb73bea7cf6610e0033362021",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "ImportCheckView",
+   "time": 1798693367.033799,
+   "words": "9:41 AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Unexamined Themes Tattered Cover TC Jun 13, 2026 . Every visit First time here Great meals Being outside What did you find? Mem Time with my kids Tattered Cover. Jun 13 -$38.1 TC Cancel Check this file Import Write a memo Add a theme Add Name of the account Account Tattered Cover -$38. TC Files Jun 13 . Shopping Choose= 0311112026 is Add a file King Soopers -$142. Jun 11 Grocery Files you add are kept in USD, US Dollar = Currency Centmemo, privately. Shell -$51. SURF SHOP is Money I spent = Jun8.Gas -$38.12 Apple Card Shopping Patagonia 7 in this file -$129. Jun 5 . Shopping SURF SHOP Mount Falcon Trail Shop 0311112026 -$32. MF Apr 18 Shopping FERRY 0411112026 CORNER BAKERY 0511112026 FARMERS MARKET 0711112026"
+  },
+  "ImportCheckView|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/ImportCheckView-d047f7/iphone.webp",
+   "hash": "c018cc4504014191505960c95049e227c0014001440164016401600120030800",
+   "key": "93721bbf92a20006.1323d0a1.cc4c9202.1",
+   "sha": "ae460d23ed9975ba8d5598b2c84c44153d71cd20c140b17b327070fc3f0ad93d",
+   "shape": "iPhone",
+   "size": [
+    1170,
+    2532
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "ImportCheckView",
+   "time": 1798676789.960703,
+   "words": "5:26 Check this file Cancel Import Name of the account Account Choose f 03/11/2026 is Currency USD, US Dollar S SURF SHOP is Money I spent f 7 in this file SURF SHOP 03/11/2026 FERRY 04/11/2026 CORNER BAKERY 05/11/2026 FARMERS MARKET 07/11/2026 CITY MUSEUM 08/11/2026"
+  },
+  "ImportCheckView|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/ImportCheckView-d047f7/iphone-sideways.webp",
+   "hash": "60c19320830060c02003401b1013400d400d40194019401bc0193003c8004803",
+   "key": "93721bbf92a20006.1323d0a1.cc4c9202.1",
+   "sha": "e79d0773d49edc7d095716729bbb2206533e6c9abaf98f44b5019e2b8a7ba6a7",
+   "shape": "iPhone sideways",
+   "size": [
+    2532,
+    1170
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "ImportCheckView",
+   "time": 1798676914.9752882,
+   "words": "Check this file Cancel Import Account Name of the account Choose \u00a3 03/11/2026 is Currency USD, US Dollar t SURF SHOP iS Money I spent f 7 in this file"
+  },
+  "InkSheet|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/InkSheet-5d6b9b/duo-closed.webp",
+   "hash": "48334c3322064006400340034001400140014001400140014001400140014001",
+   "key": "2f0cd01185e735e5.eeb7cb10.cc4c9202.1",
+   "sha": "606527639d27e764b1057c10204d221d43deb608bee41dbcb2b8f946e003ddc5",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "InkSheet",
+   "time": 1798692166.734627,
+   "words": "Cancel Done Drawing 4:42 AI)"
+  },
+  "InkSheet|Duo open": {
+   "bench": {
+    "count": 1,
+    "key": "2f0cd01185e735e5.eeb7cb10.cc4c9202.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798840445.876169
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/InkSheet-5d6b9b/duo-open.webp",
+   "hash": "833f833f98c690079007900790069006900690069007900790179a679a679c37",
+   "key": "2f0cd01185e735e5.eeb7cb10.cc4c9202.1",
+   "sha": "9506685a547e256f05ca03a0b7cd2eb378e80cad9e6d825bd8311abc1616b997",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "InkSheet",
+   "time": 1798749221.996323,
+   "words": "8:33 Unexa Cancel Done Drawing First time here What did y Tattered Covei TC /' Write a mi Tattered ( TC Jun 13. Shop King Soo[ KS Jun 11 GrocE ) Shell Jun8.Gas Patagonia Jun 5. Shopp Mount Fal MF Apr 18. Shop 80"
+  },
+  "InkSheet|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/InkSheet-5d6b9b/ipad.webp",
+   "hash": "ec438f008e00ca68c13d840dc80dc80d480d480d480d428d7001491882668076",
+   "key": "2f0cd01185e735e5.eeb7cb10.cc4c9202.1",
+   "sha": "a6f77996a71c2a7c36fc4e0a3a16c4c797432cd005f10466644e0b8a88c0cdd8",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "InkSheet",
+   "time": 1798677087.79868,
+   "words": "12:31 AM Thu Dec 31 Centmemo 100 Narrative Unexamined Settings Story Unexamined Denver Zoo DZ First time here Jun 10, 2026 . Every visit What did you find? Memo -$38.12 Tattered Cover. Jun 13 TC /\" Write a memo First cold day of the year. The kids raced to the penguins and we stayed until closing. Tattered Cover ?A19 TC | Jun 13 Shopping Cancel Done Drawing King Soopers Jun 11 Grocery Shell Jun8.Gas Patagonia Jun 5 . Shopping Mount Falcon Trail MF Apr 18 . Shopping Add -$82.00 er ainmen pp 80"
+  },
+  "InkSheet|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "6fb82c725cca67bcdfff743e915b9f089b2a7808",
+   "file": "p/InkSheet-5d6b9b/ipad-sideways.webp",
+   "hash": "cc439e089c209139823b92399239b238923882382238223832302150434c046c",
+   "key": "2f0cd01185e735e5.eeb7cb10.cc4c9202.1",
+   "sha": "c03666460f6b63649e40c87082f75b02aec1675ce8c5bf4d0d1eb0e506a5891b",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "InkSheet",
+   "time": 1798724155.201953,
+   "words": "100 1:35 PM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Unexamined Themes Denver Zoo DZ Jun 10, 2026 . Every visit First time here Great meals Being outside What did you find? 11 em Time with my kids Tattered Cover. Jun 13 -$38.1 TC Cancel Done Drawing Write a memo Add a theme Add TC l Tattered Cover -$38. Files Jun 13 . Shopping Add a file King Soopers -$142. Jun 11 Grocery Files you add are kept in Centmemo, privately. Shell -$51. Jun8.Gas -$82.00 Apple Card Entertainment Patagonia -$129. Jun 5 . Shopping Mount Falcon Trail Shop -$32. MF Apr 18 Shopping 80"
+  },
+  "InkSheet|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/InkSheet-5d6b9b/iphone.webp",
+   "hash": "c84c46b486840000000000000000000000000000000000000000200050004000",
+   "key": "2f0cd01185e735e5.eeb7cb10.cc4c9202.1",
+   "sha": "8bee363562762cacdcae462d9bf8e6425dab1c5c10abafe1c57018fe8d99a0d4",
+   "shape": "iPhone",
+   "size": [
+    1170,
+    2532
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "InkSheet",
+   "time": 1798676776.851449,
+   "words": "..... 5:26 A] Done Cancel Drawing"
+  },
+  "InkSheet|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/InkSheet-5d6b9b/iphone-sideways.webp",
+   "hash": "0000830e830ec0c0800080008000800080008000800080008000800080008000",
+   "key": "2f0cd01185e735e5.eeb7cb10.cc4c9202.1",
+   "sha": "3e6714d02995d2630fd6affcae839c27d1a9c27adeff027b5dd79ef1a94aca13",
+   "shape": "iPhone sideways",
+   "size": [
+    2532,
+    1170
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "InkSheet",
+   "time": 1798676902.383171,
+   "words": "Cancel A] Done Drawing"
+  },
+  "LedgerView|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/LedgerView-d12ee5/duo-closed.webp",
+   "hash": "900191862e56be0688ce89d28000c008e408f161c246cb16d16630c6d446d106",
+   "key": "661cde9664837d0e.f37bda3d.cc4c9202.1",
+   "sha": "351ccb3669a77cf847f3c7d1a0b3acd82977e59b98b8a85b15bc01bf3b8876f0",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "LedgerView",
+   "time": 1798694350.486041,
+   "words": "Narrative 5:19 June 2026 Paid or credited Memos Spent 4of8 $0.00 $1,005.95 Great meals $250.77 Being outside $312.00 Time with my kids $82.00 By category Jun 13 . Tattered Cover -$38.12 Birthday dinner. Ordered two pies because nobody could agree. Yi BP J Jun 12 Blue Pan Pizza Great meals -$142.86 Jun 11 King Soopers First cold day of the year. The kids raced to the penguins and we stayed until closing. DZ Jun 10 . Denver Zoo Time with my kids"
+  },
+  "LedgerView|Duo open": {
+   "bench": {
+    "count": 1,
+    "key": "661cde9664837d0e.f37bda3d.cc4c9202.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798840424.359922
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/LedgerView-d12ee5/duo-open.webp",
+   "hash": "c1a38b83620b624311279003800384838242c94280cbe263c803480383439153",
+   "key": "661cde9664837d0e.f37bda3d.cc4c9202.1",
+   "sha": "551cb583a0ca567d41940e41cdf8b96ba0121a64484be8d42d87556e1704f44a",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "LedgerView",
+   "time": 1798750264.178835,
+   "words": "8:50 Narrative Tattered Cover TC Jun 13, 2026 . Every visit June 2026 Memo Paid or credited Memos Spent What do you want to remember? 4of8 $0.00 $1,005.95 Great meals $250.77 Being outside $312.00 Time with my kids $82.00 By category Drawing Jun 13 . Tattered Cover -$38.12 Draw or write by hand Birthday dinner. Ordered two pies because nobody could agree. Yi Photos Jun 12 Blue Pan Pizza Great meals BP Qo Add a photo -$142.86 Jun 11 King Soopers First cold day of the year. The kids Themes raced to the penguins and we stayed until closing. DZ\") Jun 10 Denver Zoo Time with my kids Great meals Being outside Time with my kids"
+  },
+  "LedgerView|Mac": {
+   "bench": {
+    "count": 1,
+    "key": "ea6cff0965831f29.f37bda3d.7d6d3e39.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798847768.7496781
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "c756a9118e753ee02dc935275d96ab0b7cf2005f",
+   "file": "p/LedgerView-d12ee5/mac.webp",
+   "hash": "6909b28932c160816641668166817481728176416501722166416cc071027903",
+   "key": "9ca8a4a1333ddeac.f37bda3d.cc4c9202.1",
+   "sha": "246707f6fdcf7cf41b1fa6f8174608b2dc4393c71b5458354e1a3217df8056c6",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "LedgerView",
+   "time": 1798682002.640061,
+   "words": "Narrative Unexamined June 2026 Narrative Tattered Cover Paid or credlted Memos Spent Jurb 13, 2026 . Ev8ry vlslt 4of8 $0.00 $1,005.95 Story 8elng outsld8 $312.1)0 Memo Great meals $250.77 Tlme wlth my klds $82.00 What do you want to remember? > By cat890ry -$38.121 Jun 13 . Tattered Cover Birthday dinner. Ordered two pies because nobody could agree. Jun 12 . Blue Pan Plzza Great meals Photos 1$142.861 Jun 11 . Klng Soop8rs ta Add a photo First cold day of the year. The kids raced to the penguins and we stayed until closing. DZ | Jun 10 . Denver Zoo Tlme wlth my klds Themes Jun 8 Sh811 \u2022 Great meals Tlm8 wlth my klds Belng outslde Anniversary. Worth every cent; we should do this more than once a year. Add a theme Add WG | Jun 7 . Water Gnii Great meals"
+  },
+  "LedgerView|iPad": {
+   "bench": {
+    "count": 2,
+    "key": "bdf1490240c73db4.f37bda3d.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798844982.229599
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/LedgerView-d12ee5/ipad.webp",
+   "hash": "8f638f004601904189218a01820192099a218023c2019a010011000000000001",
+   "key": "661cde9664837d0e.f37bda3d.cc4c9202.1",
+   "sha": "53473d35bc1e915d59cb45ac8c7e8a49636e3aa029e198d6dca82e8078fb2dd8",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "LedgerView",
+   "time": 1798677008.246484,
+   "words": "12:30AM Thu Dec 31 Centmemo 100 Narrative Unexamined Settings Story Narrative Tattered Cover TC June 2026 Jun 13, 2026 . Every visit Memo Paid or credited Memos Spent 4of8 $0.00 $1,005.95 What do you want to remember? Great meals $250.77 Being outside $312.00 Time with my kids $82.00 By category |-$38.1 Jun 13 Tattered Cover Drawing Birthday dinner. Ordered two pies Draw or write by hand because nobody could agree. Jun 12 . Blue Pan Pizza Great meals BP Photos $142.8 Jun 11 King Soopers fyo Add a photo First cold day of the year. The kids raced to the penguins and we stayed until closing. Themes DZ Jun 10 . Denver Zoo Time with my kids Time with my kids Jun 8 . Shell -$51.2 Anniversary. Worth every cent; we Add a theme Add should do this more than once a year. WG Jun 7 . Water Grill Great meals Files Opening weekend lift ticket. Three runs before the wind closed the top. Add a file Jun 6 . Snowbird Being outside Files you add are kept in Centmemo, privately. $129.0 Jun 5 . Patagonia -$38.12 Apple Card . Shopping"
+  },
+  "LedgerView|iPad sideways": {
+   "bench": {
+    "count": 1,
+    "key": "bdf1490240c73db4.f37bda3d.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798845439.612032
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/LedgerView-d12ee5/ipad-sideways.webp",
+   "hash": "874386284e004111831980199218821890189018801810988018800092001000",
+   "key": "661cde9664837d0e.f37bda3d.cc4c9202.1",
+   "sha": "6b3866c4c722372f6b6885a83d3e9bb3350e91cc2e3e69f9ccbf919d67f6e92e",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "LedgerView",
+   "time": 1798691512.261564,
+   "words": "100 4:31 AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Narrative Themes Tattered Cover TC I Jun 13, 2026 . Every visit June 2026 Great meals Being outside Memo Paid or credited Memos Spent Time with my kids $0.00 4of8 $1,005.95 What do you want to remember? Add a theme Add Great meals $250.77 Being outside $312.00 Time with my kids $82.00 Files By category Add a file Files you add are kept in -$38.12 Centmemo, privately. Birthday dinner. Ordered two pies because -$38.12 Apple Card Shopping nobody could agree. TI Jun 12 Blue Pan Pizza BP -$142.86 Jun 11 King Soopers Drawing First cold day of the year. The kids raced to the Draw or write by hand penguins and we stayed until closing. DZ Jun 10 . Denver Zoo Time with my kids Photos Jun 8 . Shell Qo Add a photo Anniversary. Worth every cent; we should do this more than once a year. WG Jun 7 Water Grill Opening weekend lift ticket. Three runs before the wind closed the top. Jun 6 Snowbird 129.00 Jun 5 . Patagonia"
+  },
+  "LedgerView|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/LedgerView-d12ee5/iphone.webp",
+   "hash": "c01aa80698c1969a8431c432c0826003f0188818cd43d85cda30d8316cd96cd9",
+   "key": "661cde9664837d0e.f37bda3d.cc4c9202.1",
+   "sha": "8c2d7830f5b9c97b3afbb57e1d6e5c6b9be0cf6d5cd5ad3d5e8d159f493185f2",
+   "shape": "iPhone",
+   "size": [
+    1170,
+    2532
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "LedgerView",
+   "time": 1798676751.599243,
+   "words": "5:25 Narrative < > June 2026 Memos Paid or credited Spent 4 of 8 $0.00 $1,005.95 - Being outside $312.00 Great meals $250.77 \u2022 Time with my kids $82.00 > By category Jun 13 \u2022 Tattered Cover -$38.12 \u2022 Birthday dinner. Ordered two pies because nobody could agree. Jun 12 \u2022 Blue Pan Pizza Great meals \u0412\u0420 Jun 11 \u2022 King Soopers -$142.86 First cold day of the year. The kids raced to the penguins and we stayed until closing. Jun 10 \u2022 Denver Zoo Time with my kids Narrative Unexamined Settings Story Anniversary. Wortn every cent; we"
+  },
+  "LedgerView|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/LedgerView-d12ee5/iphone-sideways.webp",
+   "hash": "00c10322030200c183228300a660cc60cc63e294c9840903c840c2a813a4e65c",
+   "key": "661cde9664837d0e.f37bda3d.cc4c9202.1",
+   "sha": "7e4bb9c817aeeedd4aa842e9c1b6107bc638fd9a3f956f27d9547d26062a0dd7",
+   "shape": "iPhone sideways",
+   "size": [
+    2532,
+    1170
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "LedgerView",
+   "time": 1798676853.677183,
+   "words": "Narrative < June 2026 > Memos Paid or credited Spent 4 of 8 $0.00 $1,005.95 - Being outside $312.00 - Great meals $250.77 - Time with my kids $82.00 > By category \u2022 Unexamined := Narrative \u041b\u041b story Settings Jun 13 \u2022 Tattered Cover -$38.12 >"
+  },
+  "MakeLinkSheet|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/MakeLinkSheet-e419d0/duo-closed.webp",
+   "hash": "49334d37e8c2acb09af19771a611ad916b11512d53655ca5500d41c540d740d5",
+   "key": "ee2b689f3f095403.04b36552.cc4c9202.1",
+   "sha": "b6649f4997765a719fd30597208669c51eb37de624bc3cb1c6594a67b3e3e43c",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "MakeLinkSheet",
+   "time": 1798750241.314959,
+   "words": "Make Done Link Picture 8:48 A page at centmemo.com. You can turn it off. First cold day of the year. The kids raced to the penguins and we stayed until closing. Denver Zoo DZ Jun 10, 2026 Mark the words that matter First cold day of the year. The kids raced to the penguins and we stayed until closing. Where Denver Zoo When Jun 10, 2026"
+  },
+  "MakeLinkSheet|Duo open": {
+   "bench": {
+    "count": 1,
+    "key": "ee2b689f3f095403.04b36552.cc4c9202.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798840474.7013178
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/MakeLinkSheet-e419d0/duo-open.webp",
+   "hash": "832f839fa406ea6766176e37ea66e646f416ec36e437fc07e457e00764276467",
+   "key": "ee2b689f3f095403.04b36552.cc4c9202.1",
+   "sha": "cabd078d528ab7d3fff25a73d0d312d593e0412596a5d3b051c28cc36c8ee0d2",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "MakeLinkSheet",
+   "time": 1798749309.07392,
+   "words": "8:35 Unexa Make Link Done Picture A page at centmemo.com. You can turn it off. First time here What did Mark the words that matter First cold day of the TC First cold day of the year. The year. The kids raced to /\" Write a m the penguins and we kids raced to the penguins and stayed until closing. Tattered we stayed until closing. TC Denver Zoo DZ Where Denver Zoo King Soo KS When Jun 10, 2026 Shell Pencil Centmemo Patagoni Underline Two lines Circle Highlight Mount Fal MF Color Bold Night Paper"
+  },
+  "MakeLinkSheet|Mac": {
+   "bench": {
+    "count": 1,
+    "key": "62cce3975e632784.04b36552.7d6d3e39.1",
+    "reason": "wrong screen",
+    "time": 1798847783.70924
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "a5bd7e27f815a466f06fcee17d8c256a82357f4c",
+   "file": "p/MakeLinkSheet-e419d0/mac.webp",
+   "hash": "600120c323230723c527cd3bd32bc32fdd0fd92fd903db23f133f123022b00df",
+   "key": "62cce3975e632784.04b36552.080c72de.1",
+   "sha": "8464797f32b8e5f1a7327da8ac6dbeb9330ec074552ec22cbd15e70900b7cb32",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "MakeLinkSheet",
+   "time": 1798822622.592143,
+   "words": "Link to this memo Link Picture A page at centmemo.com. You can turn It off. Mark the words that matter First cold day of the year. The First cold day of the year. The kids raced to kids raced to the penguins the penguins and we stayed until closing. and we stayed until closing. Where Denver Zoo When Denver Zoo Jun 10, 2026 DZ Jun 10, 2026 Pencil rime with my kids Underline Two lines | Circle Highlight Color Centmemo This page isn't listed anywhere. Bold Paper | Night Make Done"
+  },
+  "MakeLinkSheet|iPad": {
+   "bench": {
+    "count": 2,
+    "key": "c653ec5c958dd70c.04b36552.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798844996.745601
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/MakeLinkSheet-e419d0/ipad.webp",
+   "hash": "2387972393219b27d90df107e125c135c125c125c105c105c12bc121c123c123",
+   "key": "ee2b689f3f095403.04b36552.cc4c9202.1",
+   "sha": "b29670859ef55f2916f6f9c93c0cbb17d08b49217f54def10cbe1c909877f049",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "MakeLinkSheet",
+   "time": 1798749089.0118148,
+   "words": "100 8:31 PM Thu Dec 31 Centmemo Make Done Picture Link A page at centmemo.com. You can turn it off. Mark the words that matter Fir First cold day of the year. The First cold day of the year. The kids kids raced to the penguins TC raced to the penguins and we stayed and we stayed until closing. until closing. Denver Zoo DZ TC Jun 10, 2026 Where Denver Zoo When Time with my kids Jun 10, 2026 Pencil Centmemo This page isn't listed anywhere. Two lines Underline Circle Highlight Color MF Bold Night Paper What leads The theme The memory The place Show Where When Theme Shared by Your name, or nothing Anyone with the link can read this page. It isn't listed anywhere, and you can turn it off in Settings."
+  },
+  "MakeLinkSheet|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/MakeLinkSheet-e419d0/ipad-sideways.webp",
+   "hash": "cc4d870ee726eb24e326ed0efd1ee91ef926e126613661066136611e611e611e",
+   "key": "ee2b689f3f095403.04b36552.cc4c9202.1",
+   "sha": "60dbfb9a3a49325be465b18be4cac60e581b9075972e837805d4485aab5ecd71",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "MakeLinkSheet",
+   "time": 1798749165.8735669,
+   "words": "100 8:32PM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Unexamined Make Done Picture Link First time here A page at centmemo.com. You can turn it off. Jtside Great meals What did you fin Mark the words that matter h my kids Tattered Cover. Jun 13 TC First cold day of the year. The First cold day of the year. The kids Write a memo kids raced to the penguins Add raced to the penguins and we stayed and we stayed until closing. TC l Tattered Cover until closing. Jun 13 . Shopping Denver Zoo a file DZ King Soopers Jun 10, 2026 Where Denver Zoo Jun 11 Grocery are kept in )rivately. When Time with my kids Jun 10, 2026 Shell Jun8.Gas Ile Card Entertainment Pencil Patagonia Centmemo This page isn't listed anywhere. Jun 5 . Shopping Two lines Underline Circle Highlight Mount Falcon Trail MF Apr 18 Shopping Color Bold Night Paper What leads The theme The memory The place Show Where When"
+  },
+  "MakeLinkSheet|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/MakeLinkSheet-e419d0/iphone.webp",
+   "hash": "613c4c8df4886253225f22c623c06b00ca9353a14a49504140314034c0236cd9",
+   "key": "ee2b689f3f095403.04b36552.cc4c9202.1",
+   "sha": "5fdf023999b307c42ef19128f0c6aeb2eec4db9ffb67375816da92f5b9957553",
+   "shape": "iPhone",
+   "size": [
+    1206,
+    2622
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "MakeLinkSheet",
+   "time": 1798749528.986388,
+   "words": "8:38 Make Done Link Picture A page at centmemo.com. You can turn it off. First cold day of the year. The kids raced to the penguins and we stayed until closing. Denver Zoo DZ Jun 10, 2026 Time with my kids Mark the words that matter First cold day of the year. The kids raced to the penguins and we stayed until closing. Where Denver Zoo When Jun 10, 2026 Pencil Underline Two lines Circle Highlight"
+  },
+  "MakeLinkSheet|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/MakeLinkSheet-e419d0/iphone-sideways.webp",
+   "hash": "414183a683a60d89c640d672d20bd659ce03fa65da03c243ce43ee0dc20dda0d",
+   "key": "ee2b689f3f095403.04b36552.cc4c9202.1",
+   "sha": "59afd45d49ab98291b8022bebd396803eff9893791349d87a557ff659e94b731",
+   "shape": "iPhone sideways",
+   "size": [
+    2622,
+    1206
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "MakeLinkSheet",
+   "time": 1798749661.146888,
+   "words": "Make Link Done Picture A page at centmemo.com. You can turn it off. Mark the words that matter First cold day of the year. First cold day of the year. The kids The kids raced to the penguins and we stayed raced to the penguins and we stayed until closing. until closing. Denver Zoo DZ Jun 10, 2026 Where Denver Zoo Time with my kids"
+  },
+  "SettingPageView|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/SettingPageView-45c159/duo-closed.webp",
+   "hash": "6301a116b0869316ccc2e442a1928010c83084c1d046d0160406000600060006",
+   "key": "17e70a6b6c3f8aea.19784495.cc4c9202.1",
+   "sha": "96855cd88b3a1a17f025962ca5cdd1e068304ba7b768acef541705223316d2f2",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "SettingPageView",
+   "time": 1798692071.733632,
+   "words": "DZ i Denver Zoo 1 visit 1 memo 4:40 Is this the place? e\"City Park Golf Course E 23RD AVE E 23RD AVE Denver Zoo 'Denver Zoo Lights Maps Legal Denver Zoo 2300 Steele St, Denver That's it Not here First cold day of the year. The kids raced to the penguins and we stayed until closing. Jun 10 Time with my kids"
+  },
+  "SettingPageView|Duo open": {
+   "bench": {
+    "count": 1,
+    "key": "17e70a6b6c3f8aea.19784495.cc4c9202.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798840438.827296
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingPageView-45c159/duo-open.webp",
+   "hash": "a0c3c3cb44b488f0c1c821820184008000600000000300030003000300030003",
+   "key": "17e70a6b6c3f8aea.19784495.cc4c9202.1",
+   "sha": "2253138315d9376859920f48f5c7f03aac2da221a9163a7e8febbce89f39145e",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "SettingPageView",
+   "time": 1798750291.046796,
+   "words": "8:51 Is this the place? , Denver Zoo DZ e City Park Golf'course 1 visit 1 memo E 23RD AVE E 23RD AVE First cold day of the year. The kids raced to the Denver Zoo penguins and we stayed until closing. Denver Jun 10 Time with my kids Zoo Lights Maps Legal Denver Zoo 2300 Steele St, Denver That's it Not here"
+  },
+  "SettingPageView|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/SettingPageView-45c159/mac.webp",
+   "hash": "30608782230627d966f174f175c1650a65947594740270006000600060006001",
+   "key": "f59095f18d082610.19784495.cc4c9202.1",
+   "sha": "e8c1d688917bd10b795d31701fc32be84ca57a1302c9f0ac991a7980e0bba4c2",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "SettingPageView",
+   "time": 1798704360.221998,
+   "try": {
+    "count": 1,
+    "key": "f59095f18d082610.31775721.cc4c9202.1",
+    "reason": "wrong screen",
+    "time": 1798705168.6193202
+   },
+   "words": "Unexamined Unexamined Denver Zoo Flrst tim8 here DZ Narrative I vlslt . I memo What did you find? Is this the place? Story Tattered Cover . Jun 13 -$38.12 / Write a memo Tattered Cover -$38.12 TC Jun 13 . Shopplng King Soopers -$142.86 Denver Zoo Jun 11 . Groc8ry 2300 Ste818 St, Denv8r Shell -$51.20 Not here Jun8.Gas First cold day of the year. The kids raced to the penguins and we stayed until closing. Patagonia -$129.00 Jun 10 Tlme wlth my klds Jun 5 . Shopplng Mount Falcon -$32.50 Trail Shop Apr 18 Shopplng"
+  },
+  "SettingPageView|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/SettingPageView-45c159/ipad.webp",
+   "hash": "ac43c430823800600061001c0000000000000000000000000000000000000001",
+   "key": "17e70a6b6c3f8aea.19784495.cc4c9202.1",
+   "sha": "d017393b527cc23fef199a5bb41e2f605f0d516c66021522b713e3d08f716dcf",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "SettingPageView",
+   "time": 1798691553.27941,
+   "words": "100 4:32AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Is this the place? Denver Zoo DZ I City Park Golf'course 1 visit . 1 memo E 23RD AVE E 23RD AVE First cold day of the year. The kids raced to the penguins and we stayed Denver Zoo until closing. Denver Jun 10 Time with my kids Zoo Lights Maps Legal Denver Zoo 2300 Steele St, Denver That's it Not here"
+  },
+  "SettingPageView|iPad sideways": {
+   "bench": {
+    "count": 1,
+    "key": "2d524f98fc932f27.19784495.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798836477.903033
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/SettingPageView-45c159/ipad-sideways.webp",
+   "hash": "8c47726062716060106400600018000000000000000000000000000000000000",
+   "key": "17e70a6b6c3f8aea.19784495.cc4c9202.1",
+   "sha": "fd5c9db6444c9eba651d7631142b62c5fd80fa09fbb6acfebcd25f09034acf0e",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "SettingPageView",
+   "time": 1798691607.578869,
+   "words": "100 4:33AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Is this the place? Denver Zoo DZ 'City Park Golf.'Course 1 visit . 1 memo E 23RD AVE E 23RD AVE First cold day of the year. The kids raced to the penguins and we stayed Denver Zoo until closing. Denver Jun 10 Time with my kids Zoo Lights Maps Legal Denver Zoo 2300 Steele St, Denver That's it Not here"
+  },
+  "SettingPageView|iPhone": {
+   "bench": {
+    "count": 1,
+    "key": "695702258ae9fa8c.19784495.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798837730.3308952
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/SettingPageView-45c159/iphone.webp",
+   "hash": "601c813eb488b0c3c134e718932280228454da50e002080000001a26e4c9e4c9",
+   "key": "17e70a6b6c3f8aea.19784495.cc4c9202.1",
+   "sha": "41d1e2df8c448fecfb10379dfc4b2f17c5310dece49b7b19a042637fa57b0b48",
+   "shape": "iPhone",
+   "size": [
+    1206,
+    2622
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "SettingPageView",
+   "time": 1798704828.9300869,
+   "words": "8:13 Denver Zoo DZ 1 visit 1 memo Is this the place? ,City Park Golf Course E 23RD AVE E 23RD AVE Denver Zoo Denver Zoo Lights Maps Legal Denver Zoo 2300 Steele St, Denver Not here That's it First cold day of the year. The kids raced to the penguins and we stayed until closing. Jun 10 Time with my kids Narrative Unexamined Settings Story"
+  },
+  "SettingPageView|iPhone sideways": {
+   "bench": {
+    "count": 1,
+    "key": "695702258ae9fa8c.19784495.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798837752.592062
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/SettingPageView-45c159/iphone-sideways.webp",
+   "hash": "0000a00294024a00e100e1001600c418db09594bbd485f05de86d882d9a0c050",
+   "key": "17e70a6b6c3f8aea.19784495.cc4c9202.1",
+   "sha": "b56db710bfe96b0aed1af09b869e84b09c7ca514195a1abab49bbad567a7004e",
+   "shape": "iPhone sideways",
+   "size": [
+    2622,
+    1206
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "SettingPageView",
+   "time": 1798705177.873416,
+   "words": "Denver Zoo DZ 1 visit 1 memo Is this the place? u) E 25TH AVE E 25TH AVE Golf Course E 23RD AVE E 23RD AVE E 23RD AV E 23RD AVE .3RD AVE In E 23RD AVE < Denver Zoo E 22ND AVE Denver. Zoo Lights Leg&1 21ST AVE Unexamined Narrative AA story Settings Denver Zoo 2300 Steele St, Denver"
+  },
+  "SettingsView|Duo closed": {
+   "bench": {
+    "count": 1,
+    "key": "62a8cf3bfa953817.90ffba76.080c72de.1",
+    "reason": "the covers hide the screen's own words",
+    "time": 1798857730.522689
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingsView-9331b5/duo-closed.webp",
+   "hash": "a001b206cc06d556d515ca28c00cd00ed00ee40dd00ec236e136cc366036e536",
+   "key": "e60780740cba2ac2.90ffba76.cc4c9202.1",
+   "sha": "cc3a99dfd2ba407eb8a77f7b08676be68bc96c63d7b53fc314cdda92c98269ee",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "SettingsView",
+   "time": 1798750121.513205,
+   "words": "Settings 8:48 Color Salmon Apricot Citron Pistachio Aqua Sky Themes Being outside Great meals Time with my kids Starter themes People I love Add Time and care for family and friends. Home Add The place I live and the comfort in it. Health Add My body, rest, movement, and care."
+  },
+  "SettingsView|Duo open": {
+   "bench": {
+    "count": 1,
+    "key": "e60780740cba2ac2.90ffba76.cc4c9202.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798840466.833026
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingsView-9331b5/duo-open.webp",
+   "hash": "824391032123914a800480008000c00010008000c00320030003000300030003",
+   "key": "e60780740cba2ac2.90ffba76.cc4c9202.1",
+   "sha": "550a9a4deb111116f1803a0970b23d3550b049dd2297706b2afd8e917988e0ef",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "SettingsView",
+   "time": 1798749286.4334998,
+   "words": "8:34 Color Settings Color Salmon Apricot Citron Pistachio Sky Aqua Themes Bring in purchases O Your links Connect Claude Account Privacy and terms"
+  },
+  "SettingsView|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "checked": 1798748631.974907,
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingsView-9331b5/mac.webp",
+   "hash": "2b156a54a4089840dac492240008000000000000000000000000000000000001",
+   "key": "b80fc181a7e541cf.1a31b158.cc4c9202.1",
+   "sha": "926882c79001c9638a621b6de744efa2bfb7e1a9966f8c111bec80c22cd68000",
+   "shape": "Mac",
+   "size": [
+    640,
+    608
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "SettingsView",
+   "time": 1798681993.8737202,
+   "words": "Color Color Themes Bring in purchases Your links Connect Clau Account Privacy and terms Color Cltron Plstachlo Salmon Aprlcot Sky Aqua"
+  },
+  "SettingsView|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingsView-9331b5/ipad.webp",
+   "hash": "ac67988181a98246800080000000000000000000000000000000000000000001",
+   "key": "e60780740cba2ac2.90ffba76.cc4c9202.1",
+   "sha": "d821c592f26d8e9db8ce2ce8a98d5ad757aec6847f726e0ce65ef9272a73222f",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "SettingsView",
+   "time": 1798749087.7165818,
+   "words": "100 8:31 PM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Color Settings Color Salmon Apricot Citron Pistachio Sky Aqua Themes Bring in purchases O Your links Connect Claude Account Privacy and terms"
+  },
+  "SettingsView|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingsView-9331b5/ipad-sideways.webp",
+   "hash": "8c43829826989048800080000000800040000000000000000000000000000000",
+   "key": "e60780740cba2ac2.90ffba76.cc4c9202.1",
+   "sha": "a51a9649be15283930181ea068747f0ba122cd796a74d76c1dda218ede8ed83c",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "SettingsView",
+   "time": 1798749136.1068969,
+   "words": "100 8:32PM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Color Settings Color Salmon Apricot Citron Pistachio Sky Aqua Themes Bring in purchases O Your links Connect Claude Account Privacy and terms"
+  },
+  "SettingsView|iPhone": {
+   "bench": {
+    "count": 3,
+    "key": "62a8cf3bfa953817.90ffba76.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798850758.8469918
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingsView-9331b5/iphone.webp",
+   "hash": "601c640ca900c8a9c6ad46a9c853e901e201d003e90ce00ce40ce60c64d8e4d8",
+   "key": "e60780740cba2ac2.90ffba76.cc4c9202.1",
+   "sha": "d9d6e7b31b56b255577844d1e717b018ae4f25782d6db779d9fa6e545b2643ca",
+   "shape": "iPhone",
+   "size": [
+    1206,
+    2622
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "SettingsView",
+   "time": 1798749506.6375659,
+   "words": "8:38 Settings Color Salmon Apricot Citron Pistachio Sky Aqua Themes Being outside Great meals Time with my kids Starter themes People I love Add Time and care for family and friends. Home Add The place I live and the comfort in it. Health Add My body, rest, movement, and care. I p2rninn Narrative Unexamined Settings Story IviarKIi iy l Add Materials and tools for thin s I create."
+  },
+  "SettingsView|iPhone sideways": {
+   "bench": {
+    "count": 3,
+    "key": "62a8cf3bfa953817.90ffba76.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798850765.710075
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SettingsView-9331b5/iphone-sideways.webp",
+   "hash": "008003202300c080c2532d8b2d8b2b4b2013c80048036403251342a31ba76063",
+   "key": "e60780740cba2ac2.90ffba76.cc4c9202.1",
+   "sha": "43a8e3775190008e32f06664f2fdb4c79845db30bfb6fe1d864c6047eebb789e",
+   "shape": "iPhone sideways",
+   "size": [
+    2622,
+    1206
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "SettingsView",
+   "time": 1798749629.626245,
+   "words": "Settings Color Salmon Apricot Citron Pistachio Sky Aqua Themes Being outside Great meals Narrative Unexamined AA story Settings Time with m kids"
+  },
+  "ShareMemoSheet|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "6fb82c725cca67bcdfff743e915b9f089b2a7808",
+   "file": "p/ShareMemoSheet-7cf3b9/duo-closed.webp",
+   "hash": "4d034d0762066cce6a4e664e7f09712d38cd206d286d4d11492d52655ca5500d",
+   "key": "91711bb6f7081042.11e1aac6.cc4c9202.1",
+   "sha": "b8a8fddc6e5de91a013a9ffa6677e86c67691226699674dfb9aa41c6c64c2089",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "ShareMemoSheet",
+   "time": 1798725184.7807722,
+   "words": "Done Link Picture 1:53 A picture you send. Nothing is kept online. First cold day of the year. The kids raced to the penguins and we stayed until closing. Time with my kids Being outside Centmemo Denver Zoo. Jun 10, 2026 Mark the words that matter First cold day of the year. The kids raced to the penguins and we stayed until closing."
+  },
+  "ShareMemoSheet|Duo open": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/ShareMemoSheet-7cf3b9/duo-open.webp",
+   "hash": "820b821b978691a7929792b799a6984699a693d693d7932798c79047918792f7",
+   "key": "91711bb6f7081042.11e1aac6.cc4c9202.1",
+   "sha": "1f45f7f86a657664a943c643155804112f3c0e4374f6fc3e7f27f7f4faf81da3",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "ShareMemoSheet",
+   "time": 1798750302.857803,
+   "words": "8:51 Unexa Link Done Picture A picture you send. Nothing is kept online. First time here Mark the words that matter What did y Tattered Covei TC First cold day of the year. The /' Write a m, kids raced to the penguins and First cold day of the Tattered ( we stayed until closing. TC Jun 13. Shop year. The kids raced to the penguins and King Soo[ KS Pencil Jun 11 GrocE we stayed until closing. Underline Two lines Circle Highlight ) Shell Jun8.Gas Time with my kids Being outside Centmemo Denver Zoo. Jun 10, 2026 Look Patagonia Jun 5. Shopp Theme Words Setting Page Mount Fal MF Apr 18. Shop Paper Theme color Night Paper"
+  },
+  "ShareMemoSheet|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "checked": 1798724371.019974,
+   "commit": "6fb82c725cca67bcdfff743e915b9f089b2a7808",
+   "file": "p/ShareMemoSheet-7cf3b9/mac.webp",
+   "hash": "6023230b23670ac72acb38432a4728473cc720c322c71ccb22cb234324c3203b",
+   "key": "7ebc65f0755083cf.11e1aac6.cc4c9202.1",
+   "sha": "9a8f163ec175214e7ef0381f24993cc0b211ce9ae87e636ddc57b453f6312c49",
+   "shape": "Mac",
+   "size": [
+    1200,
+    726
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "ShareMemoSheet",
+   "time": 1798704366.7779148,
+   "words": "A plctur8 you send. Nothlng Is kept onlln8. Mark the words that matter First cold day of the year. The kids raced to First cold day of the the penguins and we stayed until closing. year. The kids raced Pencil to the penguins and Underline Two lines | Circle Highlight we stayed until Look Setting | Theme | Words Page closing. Paper Theme color Night Paper Time with my kids Being outside Shape Centmemo Denver Zoo. Jun 10, 2026 Tall | Wide Square"
+  },
+  "ShareMemoSheet|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "6fb82c725cca67bcdfff743e915b9f089b2a7808",
+   "file": "p/ShareMemoSheet-7cf3b9/ipad.webp",
+   "hash": "220b064300210023004500d552d15add68cd64cd02c502450407000300030003",
+   "key": "91711bb6f7081042.11e1aac6.cc4c9202.1",
+   "sha": "eaf91acbd7a44e0f694e849717c8bb0ca518276f104bdf873ca7e07dd82b91f7",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "ShareMemoSheet",
+   "time": 1798724094.555527,
+   "words": "100 1:34PM Thu Dec 31 Centmemo Done Picture Link A picture you send. Nothing is kept online. Mark the words that matter Firs First cold day of the year. The kids TC raced to the penguins and we stayed until closing. TCI Pencil Two lines Underline Circle Highlight Look Words Theme Setting Page First cold day of the year. The kids raced Paper MFI Theme color Night Paper to the penguins and we stayed until Shape Wide Tall Square closing. Show Where Time with my kids \u2022 Being outside Centmemo Denver Zoo. Jun 10, 2026 When Themes"
+  },
+  "ShareMemoSheet|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "6fb82c725cca67bcdfff743e915b9f089b2a7808",
+   "file": "p/ShareMemoSheet-7cf3b9/ipad-sideways.webp",
+   "hash": "cc498b0c83c6804480668ace98c49c669cc690e693b6899693168816809e801e",
+   "key": "91711bb6f7081042.11e1aac6.cc4c9202.1",
+   "sha": "bfe7a8ec3d28f97c20cf35de5cf9a5abf2b4b01b3831449f86a5e8f06175e56c",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "ShareMemoSheet",
+   "time": 1798724139.171951,
+   "words": "100 1:35 PM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Unexamined Done Picture Link First time here A picture you send. Nothing is kept online. Jtside Great meals What did you find Mark the words that matter h my kids Tattered Cover. Jun 13 TC First cold day of the year. The kids Write a memo Add raced to the penguins and we stayed TC l Tattered Cover until closing. Jun 13 . Shopping a file King Soopers First cold day of the Pencil Jun 11 Grocery are kept in )rivately. Two lines Underline Circle Highlight Shell year. The kids raced Jun8.Gas Ile Card Entertainment to the penguins and Look Patagonia Jun 5 . Shopping Theme Words Setting Page we stayed until Mount Falcon Trail , MF Apr 18 Shopping closing. Paper Theme color Night Paper Time with my kids \u2022 Being outside Shape Centmemo Denver Zoo. Jun 10, 2026 Wide Tall Square Show Where When"
+  },
+  "ShareMemoSheet|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "6fb82c725cca67bcdfff743e915b9f089b2a7808",
+   "file": "p/ShareMemoSheet-7cf3b9/iphone.webp",
+   "hash": "611c4c86d6861101653375337713688b2863203bca84d2835a2952494003c801",
+   "key": "91711bb6f7081042.11e1aac6.cc4c9202.1",
+   "sha": "785d68e1e2e14e7da6ea352d748b9351b9080df2b69489b4b75de0d485152c3e",
+   "shape": "iPhone",
+   "size": [
+    1206,
+    2622
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "ShareMemoSheet",
+   "time": 1798724539.892001,
+   "words": "1:42 Done Link Picture A picture you send. Nothing is kept online. First cold day of the year. The kids raced to the penguins and we stayed until closing. \u2022 Time with my kids \u2022 Being outside Centmemo Denver Zoo. Jun 10, 2026 Mark the words that matter First cold day of the year. The kids raced to the penguins and we stayed until closing. Pencil"
+  },
+  "ShareMemoSheet|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "a5bd7e27f815a466f06fcee17d8c256a82357f4c",
+   "file": "p/ShareMemoSheet-7cf3b9/iphone-sideways.webp",
+   "hash": "4042822282220509058093d2700b70d1700372a56203a6cb9223a6808f846063",
+   "key": "9fa040cfdb727407.11e1aac6.080c72de.1",
+   "sha": "3df6ba81635cfc27583d87b346a4c7e74d7757adb2b1cd60ab5fb19dc80ac48f",
+   "shape": "iPhone sideways",
+   "size": [
+    2622,
+    1206
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "ShareMemoSheet",
+   "time": 1798822733.2408278,
+   "try": {
+    "count": 3,
+    "key": "91711bb6f7081042.11e1aac6.cc4c9202.1",
+    "reason": "wrong screen",
+    "time": 1798825485.876796
+   },
+   "words": "Link Done Picture A picture you send. Nothing is kept online. Mark the words that matter First cold day of the year. The kids raced First cold day of the year. The kids to the penguins and raced to the penguins and we stayed we stayed until closing. until closing. Time with my kids Being outside Centlvlemo Denver Zoo. Jun 10, 2026 Pencil"
+  },
+  "ShareThemeSheet|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/ShareThemeSheet-54d9d1/duo-closed.webp",
+   "hash": "4d034d076286446e639e7a8e6e69650d650d286d226d40914e652e6541194e45",
+   "key": "8cbf3494a0f12e7b.e0ac6882.cc4c9202.1",
+   "sha": "96e6aa62d7eb2c48ef05139cd927e9b6dec6f44d7997a925824cc9de4a1dd066",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "ShareThemeSheet",
+   "time": 1798692177.831603,
+   "words": "Done Link Picture 4:42 A picture you send. Nothing is kept online. Time vvith my kids Sweet Cow . City Park Boathouse . Denver Zoo . Blue Pan Pizza Centmemo 4 memos. May 19, 2026 to Jun 12, 2026 Look Lines Cover Pages Paper"
+  },
+  "ShareThemeSheet|Duo open": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/ShareThemeSheet-54d9d1/duo-open.webp",
+   "hash": "020b821b978691a792e6930685b691f61b8699b69bb7938790979017901791a6",
+   "key": "8cbf3494a0f12e7b.e0ac6882.cc4c9202.1",
+   "sha": "2e1e03dd529718b6a301e794eaf43830814c75e3a750838489d7142539268a49",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "ShareThemeSheet",
+   "time": 1798749260.8534431,
+   "words": "8:34 Story Link Done Picture Themes A picture you send. Nothing is kept online. Look Being outside Lines Cover Pages Great meals Time with my I Paper Every memo Time Mtiili Theme color Night Paper 4 memos Ldwe my Iiids Shape Sweet Cow . City Park Boathouse . Denver Zoo . Blue Pan Pizza Tall Wide Square yree. Centmemo 4 memos . May 19, 2026 to Jun 12, 2026 Show Where When Mark the words that matter"
+  },
+  "ShareThemeSheet|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "c756a9118e753ee02dc935275d96ab0b7cf2005f",
+   "file": "p/ShareThemeSheet-54d9d1/mac.webp",
+   "hash": "60432323361700c60ec624ca34ca39c629c62cc62cc700c302e3334724e3207b",
+   "key": "fe13910cce83ba44.e0ac6882.cc4c9202.1",
+   "sha": "c7e3db4f092292ba98668ef52100ba848f43ec38b7272ec05c8040a203bdd4c9",
+   "shape": "Mac",
+   "size": [
+    1200,
+    726
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "ShareThemeSheet",
+   "time": 1798682116.502469,
+   "words": "A plctur8 you send. Nothlng Is kept onlln8. Look Cover Pages | Lines Paper Time vvith Theme color Night Shape niy kids Tall | Wide Square Show Sweet Cow. City Park Boathouse . Where Denver Zoo . Blue Pan Pizza When Mark the words that matter Sweet Cow, May 19, 2026 Centmemo 4 memos. May 19, 2026 to Jun 12, 2026 Cones after the recital. Clty Park Boathouse. May 28. 2026"
+  },
+  "ShareThemeSheet|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/ShareThemeSheet-54d9d1/ipad.webp",
+   "hash": "220306030011001d004d13cd4cc568c558a55ca522c92205042500250025000b",
+   "key": "8cbf3494a0f12e7b.e0ac6882.cc4c9202.1",
+   "sha": "85e702800a5c9e36ab2ffa28404a7c44280386f1d8c4f17305ebc3e3db3ce3e5",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "ShareThemeSheet",
+   "time": 1798677157.732741,
+   "words": "12:32AM Thu Dec 31 Centmemo 100 Done Picture Link St A picture you send. Nothing is kept online. Look The Lines Cover Pages Paper Theme color Night Paper Shape Wide Tall Square Show Where Time Mtiili When Mark the words that matter Sweet Cow, May 19, 2026 my kids Cones after the recital. Sweet Cow. City Park Boathouse . City Park Boathouse, May 28, 2026 Denver Zoo . Blue Pan Pizza Paddle boats. Ana steered us into the fountain twice and could not stop Centmemo 4 memos. May 19, 2026 to Jun 12, 2026 laughing. Denver Zoo, Jun 10, 2026 First cold day of the year. The kids raced to the penguins and we stayed until closing. Blue Pan Pizza, Jun 12, 2026 Birthday dinner. Ordered two pies because nobody could agree."
+  },
+  "ShareThemeSheet|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/ShareThemeSheet-54d9d1/ipad-sideways.webp",
+   "hash": "cd890b0c838e803690c601b694c694b6999e989e9cce83ce930e905e8056800e",
+   "key": "8cbf3494a0f12e7b.e0ac6882.cc4c9202.1",
+   "sha": "059199de832b1a2ef0d0c53701fa478c0efa5a44101f259d82be7b885350d443",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "ShareThemeSheet",
+   "time": 1798693383.9644039,
+   "words": "9:41 AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Story Done Picture Link A picture you send. Nothing is kept online. Themes Look Being outside Lines Cover Pages Great meals Paper Time with my kids Theme color Night Paper Every memo 4 memos Shape Time with Wide Tall Square Show niy kids Where When Sweet Cow. City Park Boathouse . Denver Zoo . Blue Pan Pizza Mark the words that matter Sweet Cow, May 19, 2026 Cones after the recital. Centmemo 4 memos. May 19, 2026 to Jun 12, 2026 City Park Boathouse, May 28, 2026 Paddle boats. Ana steered us into the fountain twice and could not stop laughing."
+  },
+  "ShareThemeSheet|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/ShareThemeSheet-54d9d1/iphone.webp",
+   "hash": "c1184cd6b4a6081961e775e7651b62032a433139c84447192719c5212731c882",
+   "key": "8cbf3494a0f12e7b.e0ac6882.cc4c9202.1",
+   "sha": "36748f85c3cb7938da34556b82333d26cdf5dae949e609354903e02492221c6f",
+   "shape": "iPhone",
+   "size": [
+    1170,
+    2532
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "ShareThemeSheet",
+   "time": 1798676796.2576032,
+   "words": "SOS 5:26 Picture Done Link A picture you send. Nothing is kept online. Time with my kids Sweet Cow \u2022 City Park Boathouse \u2022 Denver Zoo \u2022 Blue Pan Pizza CentMemo 4 memos \u2022 May 19, 2026 to Jun 12, 2026 Look Lines Cover Pages Paper Theme color Night Paper Shape"
+  },
+  "ShareThemeSheet|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/ShareThemeSheet-54d9d1/iphone-sideways.webp",
+   "hash": "44c28e42a202418b5d554d956dab33c8538bd1542d95598a59c025b329552233",
+   "key": "8cbf3494a0f12e7b.e0ac6882.cc4c9202.1",
+   "sha": "0ffaa6602683b2eff5347464445d3bbc896ef6fff4007d9ccfa14804722d5e5f",
+   "shape": "iPhone sideways",
+   "size": [
+    2532,
+    1170
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "ShareThemeSheet",
+   "time": 1798676922.087262,
+   "words": "ept online. A picture y Picture Done Link Pages Lines Cover Time with Paper my kids Theme color Night Paper Sweet Cow \u2022 City Park Boathouse \u2022 Denver Zoo \u2022 Blue Pan Pizza Shape Wide Tall Square CentMemo 4 memos \u2022 May 19, 2026 to Jun 12, 2026"
+  },
+  "SignInView|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignInView-bfa644/duo-closed.webp",
+   "hash": "0001000600064206b081f40899209480cc62c462321c000000000000a0000000",
+   "key": "dd5e5df26daccef3.437789e9.cc4c9202.1",
+   "sha": "e262fec6dad13f4364a8c5c6e3f834eb5e99318106feca92097b3cd20e2ed0c7",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "SignInView",
+   "time": 1798750109.968251,
+   "words": "8:48 Centmemo Every cent tells a story. Write the memo for each purchase, and see what your money says you value. Sign in with Apple Privacy Terms"
+  },
+  "SignInView|Duo open": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignInView-bfa644/duo-open.webp",
+   "hash": "0003000300030400390038103080331030c430c4043800000000000030000000",
+   "key": "dd5e5df26daccef3.437789e9.cc4c9202.1",
+   "sha": "88bb394ad2f3569bca10f7b76085c79cf2be14aaf67a8b701e3a4ecd25e0ffe6",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.3",
+   "surface": "SignInView",
+   "time": 1798749289.04204,
+   "words": "8:34 Centmemo Every cent tells a story. Write the memo for each purchase, and see what your money says you value. Sign in with Apple Privacy Terms"
+  },
+  "SignInView|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignInView-bfa644/mac.webp",
+   "hash": "9001000000000000000008000c900c600d800d90026000000000000008000801",
+   "key": "6275e2429eaf427a.437789e9.cc4c9202.1",
+   "sha": "05452ffc659bc248448ad7ee2cf262b57f63d7d0fa2d619fef68386663046cc2",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "SignInView",
+   "time": 1798748609.747783,
+   "words": "Centmemo Centmemo Every cent tells a story. Write the memo for each purchase, and see what your money says you value. \u00e9 Slgn kn with Apple prtvacy Terms"
+  },
+  "SignInView|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignInView-bfa644/ipad.webp",
+   "hash": "a003100000000000000003001c80181819441944001800000000000000001801",
+   "key": "dd5e5df26daccef3.437789e9.cc4c9202.1",
+   "sha": "3c22cf3f1e0553e6fb7a451798e7629bac7e421101d27c966d2c3b98e3d02e6f",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "SignInView",
+   "time": 1798749103.2803981,
+   "words": "100 8:31 PM Thu Dec 31 Centmemo Centmemo Every cent tells a story. Write the memo for each purchase, and see what your money says you value. Sign in with Apple Privacy Terms"
+  },
+  "SignInView|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignInView-bfa644/ipad-sideways.webp",
+   "hash": "c003200000000000000004800c400c100cc80cc8013000000000000008000c00",
+   "key": "dd5e5df26daccef3.437789e9.cc4c9202.1",
+   "sha": "4d3a3611678c0a2e9ab17704dadbac3c45a5c3a98c15cd821c2af78d5266d076",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "SignInView",
+   "time": 1798749148.7554271,
+   "words": "100 8:32PM Thu Dec 31 Centmemo Centmemo Every cent tells a story. Write the memo for each purchase, and see what your money says you value. Sign in with Apple Privacy Terms"
+  },
+  "SignInView|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignInView-bfa644/iphone.webp",
+   "hash": "601c400c000000000000b040f802d489c248c218082100000000400090009000",
+   "key": "dd5e5df26daccef3.437789e9.cc4c9202.1",
+   "sha": "ba8f8b4ba713280d7c0a4d22015422fa4e3fb17783fc70a6d622be2c498064d3",
+   "shape": "iPhone",
+   "size": [
+    1206,
+    2622
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "SignInView",
+   "time": 1798749474.8897011,
+   "words": "8:37 Centmemo Every cent tells a story. Write the memo for each purchase, and see what your money says you value. Sign in with Apple Privacy Terms"
+  },
+  "SignInView|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignInView-bfa644/iphone-sideways.webp",
+   "hash": "00000000030038803c003448334030083e823962396202000408300030000400",
+   "key": "dd5e5df26daccef3.437789e9.cc4c9202.1",
+   "sha": "ac4ffe3911ae040955da8d7951014bbf2d2132aab2f68f667dbda85110813197",
+   "shape": "iPhone sideways",
+   "size": [
+    2622,
+    1206
+   ],
+   "source": "GitHub, iPhone 17 Pro simulator, iOS 27.2",
+   "surface": "SignInView",
+   "time": 1798749643.976477,
+   "words": "Centmemo Every cent tells a story. Write the memo for each purchase, and see what your money says you value. Sign in with Apple Privacy Terms"
+  },
+  "SignedOutSettings|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "checked": 1798748613.030619,
+   "commit": "e7c89e5336538a3665a916110542b521938c5e65",
+   "file": "p/SignedOutSettings-df5581/mac.webp",
+   "hash": "6001900090008800800090008000000000000000000000000000000000000001",
+   "key": "2df27e4d198ce712.a3e54b05.cc4c9202.1",
+   "sha": "9cff84321eb27a747dee95e3cad19a45a5df9a8fe7a68032f3c33f0bd4d089ba",
+   "shape": "Mac",
+   "size": [
+    640,
+    552
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "SignedOutSettings",
+   "time": 1798682133.01613,
+   "words": "Centmemo Settings Sign in to see your settings. Privacy Terms Support"
+  },
+  "StarterThemeRows|Mac": {
+   "build": "com.learningischange.centmemo.shots",
+   "checked": 1798673339.241781,
+   "commit": "17610ccfa8939bdd0638af7d4772bd48b0dfebf1",
+   "file": "p/StarterThemeRows-19dcbb/mac.webp",
+   "hash": "0b159a5490018001c8038003a003880180078107900780068006900690068006",
+   "key": "04efe6555c531e72.33933582.cc4c9202.1",
+   "sha": "ac409783f2a918118ff01b4f7d02613a6a13a89bc9f03e076c58865df2ebb23e",
+   "shape": "Mac",
+   "size": [
+    640,
+    608
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "StarterThemeRows",
+   "time": 1798669610.286239,
+   "words": "Themes Themes Bring In purchases Your links Connect Cl3ude Account Prrwacy and terms Theme5 ein9 OUtside Great rneals ime with my kids Starter themes People I love Add Home Add Heatth Add y boQy. r&st, mov&ment. and car&. Learning Add Making Add Adventure Add"
+  },
+  "StoryView|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/StoryView-239bca/duo-closed.webp",
+   "hash": "800180069006d016a419e80888e092c08028cc4dc14ed0eec88ec24ed16ea48e",
+   "key": "4d87eb3d4102e942.8ceff86e.cc4c9202.1",
+   "sha": "f67ec6cc46d4bfa29adbfc9bd466d1d941fbc39906977072e9c11f7804736531",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "StoryView",
+   "time": 1798692187.789518,
+   "words": "Story 4:43 Themes Being outside Great meals Time with my kids Month June 2026 = 4 memos Opening weekend lift ticket. Three runs before the wind closed the top. Being outside -$312.00 Jun 6, 2026 . Snowbird Anniversary. Worth every cent; we should do this more than once a year. Great meals -$186.40 Jun 7, 2026 Water Grill First cold day of the year. The kids"
+  },
+  "StoryView|Duo open": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "3780b13c2904c46d8cf35060bebb22385ad4bb49",
+   "file": "p/StoryView-239bca/duo-open.webp",
+   "hash": "02838d030d038c219cc3cf00342134860e500e580c530c110ed1040300030003",
+   "key": "4d87eb3d4102e942.8ceff86e.cc4c9202.1",
+   "screened": 1,
+   "sha": "5a6219b232e26ff670ad3b7bcf469764c79d8c5b2fdf76395b7795249400b14c",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "iPhone Duo, bench",
+   "surface": "StoryView",
+   "time": 1798840459.823591,
+   "words": "Story -\u2022||0 June 2026 Themes 2:54 4 Being outside Opening weekend lift ticket. Three runs before the wind closed ,100 the top. Great meals 2 Snowbird - Jun 6, 2026 - Being outside 4 Time with my kids Anniversary. Worth every cent; we should do this more than once a year. June 2026 * Month WG Water Grill \u2022 Jun 7, 2026 - Great meals 4 memos First cold day of the year. The kids raced to the penguins and we stayed until closing. DZ Denver Zoo \u2022 Jun 10, 2026 - Time with my kids - Being outside Birthday dinner. Ordered two pies because nobody could agree. \u0412\u0420 Blue Pan Pizza \u2022 Jun 12, 2026 ~ Great meals - Time with my kids"
+  },
+  "StoryView|iPad": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/StoryView-239bca/ipad.webp",
+   "hash": "ad8b0e209c089c0034940c000c00000800000000000000000000000000000001",
+   "key": "4d87eb3d4102e942.8ceff86e.cc4c9202.1",
+   "sha": "2432f043fc1e793493a7abb02a8e686e0f8d7255ad7d53382af7123513584b56",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "StoryView",
+   "time": 1798691460.1956859,
+   "words": "100 4:30AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Story June 2026 Themes Opening weekend lift ticket. Three runs before the wind closed the top. Being outside Snowbird . Jun 6, 2026 Being outside Great meals Anniversary. Worth every cent; we should do this more than once a year. Time with my kids Great meals WG Water Grill . Jun 7, 2026 Month June 2026 = First cold day of the year. The kids raced to the penguins and we stayed until closing. 4 memos DZ Time with my kids Being outside Denver Zoo . Jun 10, 2026 Birthday dinner. Ordered two pies because nobody could agree. Great meals BP Blue Pan Pizza . Jun 12, 2026 Time with my kids"
+  },
+  "StoryView|iPad sideways": {
+   "bench": {
+    "count": 1,
+    "key": "ebabba928ad61159.8ceff86e.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798836483.106594
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/StoryView-239bca/ipad-sideways.webp",
+   "hash": "4583260806002600860066a00680068006000000000000000000000000000000",
+   "key": "4d87eb3d4102e942.8ceff86e.cc4c9202.1",
+   "sha": "fd9ac641a3e80f6c6288ff6c6c33428645c00feacf96b20e002a42def33cbfb8",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "StoryView",
+   "time": 1798693469.389369,
+   "words": "9:41 AM Thu Dec 31 Centmemo c*J Narrative Unexamined Settings Story Story June 2026 Themes Opening weekend lift ticket. Three runs before the wind closed the top. Being outside nowbird . Jun 6, 2026 Being outside Great meals Anniversary. Worth every cent; we should do this more than once a year. Time with my kids Great meals WG Water Grill . Jun 7, 2026 Month June 2026 = First cold day of the year. The kids raced to the penguins and we stayed until closing. 4 memos DZ | Denver Zoo. Jun 10, 2026 Time with my kids Being outside Birthday dinner. Ordered two pies because nobody could agree. Great meals Time with my kids BP J Blue Pan Pizza . Jun 12, 2026"
+  },
+  "StoryView|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "a877cb51263b07dde6d7efc89e583736ff1a2664",
+   "file": "p/StoryView-239bca/iphone.webp",
+   "hash": "c00ea00084009801d103d003c43c811cce21c0836819c481e019da31e4c964c9",
+   "key": "4d87eb3d4102e942.8ceff86e.cc4c9202.1",
+   "sha": "64f27ecd4730a9a5ae103eb191956a526c6aea7f2916cd1ffa7417e3877ba462",
+   "shape": "iPhone",
+   "size": [
+    1170,
+    2532
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "StoryView",
+   "time": 1798680679.484975,
+   "words": "6:31 Story Themes 4 Being outside Great meals 2 4 Time with my kids June 2026 \u20ac Month 4 memos Opening weekend lift ticket. Three runs before the wind closed the top. \u2022 Being outside -$312.00 Jun 6, 2026 \u2022 Snowbird Anniversary. Worth every cent; we should do this more than once a year. \u2022 Great meals -$186.40 Jun 7, 2026 \u2022 Water Grill First cold day of the year. The kids raced to the penguins and we stayed Narrative Unexamined Settings Story -$82.00 Jun 10, 2026 - Denver Zoo"
+  },
+  "StoryView|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "checked": 1798680714.381948,
+   "commit": "a877cb51263b07dde6d7efc89e583736ff1a2664",
+   "file": "p/StoryView-239bca/iphone-sideways.webp",
+   "hash": "008003000300408080009000c002c000c802c800e402e402984c928c92818058",
+   "key": "4d87eb3d4102e942.8ceff86e.cc4c9202.1",
+   "sha": "ac595164426bf806642984d49c406c511f2fa0a1e06d0b510e3a2dd012f88b07",
+   "shape": "iPhone sideways",
+   "size": [
+    2532,
+    1170
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "StoryView",
+   "time": 1798677204.0719519,
+   "words": "Story Themes 4 Being outside Great meals 2 4 Time with my kids June 2026 \u00a2 Month Unexamined Narrative Story Settings 4 memos"
+  },
+  "UnexaminedView|Duo closed": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/UnexaminedView-f041d7/duo-closed.webp",
+   "hash": "9841d84ec536d65ea42da92c6160e860e9e0e0e1646670e670e6e166f0660816",
+   "key": "2a3e675a5d7eac3e.adb7a57b.cc4c9202.1",
+   "sha": "c9a1a9da6b7f347571c77986909a5fc3ec00900e3468920dbccd70c00b2199b6",
+   "shape": "Duo closed",
+   "size": [
+    1398,
+    2034
+   ],
+   "source": "GitHub, iPhone Duo simulator, iOS 27.2",
+   "surface": "UnexaminedView",
+   "time": 1798704805.600168,
+   "words": "Unexamined 8:13 First time here What did you find? Tattered Cover. Jun 13 -$38.12 TC /' Write a memo TC'I Tattered Cover -$38.12 > Jun 13 . Shopping King Soopers -$142.86 > KS Jun 11 Grocery OJ Shell -$51.20 > Jun8.Gas Patagonia -$129.00 > Jun 5 . Shopping Mount Falcon -$32.50 > MF Trail Shop Apr 18 . Shopping"
+  },
+  "UnexaminedView|Duo open": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "3780b13c2904c46d8cf35060bebb22385ad4bb49",
+   "file": "p/UnexaminedView-f041d7/duo-open.webp",
+   "hash": "c1a3c783860ba6438d23c403c803c883c9428b4288cbca63ca07c003cb432153",
+   "key": "2a3e675a5d7eac3e.adb7a57b.cc4c9202.1",
+   "screened": 1,
+   "sha": "b0d2c2d187ec42ff944770d1efa09b066cab07b20814dfb28508accd60b7c88f",
+   "shape": "Duo open",
+   "size": [
+    2853,
+    2007
+   ],
+   "source": "iPhone Duo, bench",
+   "surface": "UnexaminedView",
+   "time": 1798840417.441133,
+   "words": "Unexamined Tattered Cover TC -\u2022|08 Jun 13, 2026 \u2022 Every visit First time here 2:53 Memo What did you find? 100 Tattered Cover \u2022 Jun 13 -$38.12 What do you want to remember? Write a memo Tattered Cover TC -$38.12 Jun 13 \u2022 Shopping King Soopers -$142.86 KS Jun 11 \u2022 Grocery Drawing Shell Draw or write by hand -$51.20 Jun 8 \u2022 Gas Photos Patagonia -$129.00 P := Jun 5 \u2022 Shopping Add a photo Mount Falcon Trail Shop -$32.50 MF Apr 18 \u2022 Shopping = * Themes \u2022 Great meals \u2022 Being outside Time with my kids"
+  },
+  "UnexaminedView|Mac": {
+   "bench": {
+    "count": 1,
+    "key": "718eaa8cb748c9f1.adb7a57b.7d6d3e39.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798847765.378597
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "c756a9118e753ee02dc935275d96ab0b7cf2005f",
+   "file": "p/UnexaminedView-f041d7/mac.webp",
+   "hash": "6061878123c92781674175817581650165817541750173216341634063026303",
+   "key": "2d2e48e59981698b.adb7a57b.cc4c9202.1",
+   "sha": "bbb94c53d2bb6fbda890142eb179536e52a1038a5bf0ee612354aa44527b14e0",
+   "shape": "Mac",
+   "size": [
+    1200,
+    674
+   ],
+   "source": "GitHub's Mac, macOS 27.0.1",
+   "surface": "UnexaminedView",
+   "time": 1798681998.290494,
+   "words": "Unexamined Unexamined Flrst tim8 here Narrative Tattered Cover What did you find? Jurb 13, 2026 . Ev8ry vlslt Story Tattered Cover . Jun 13 -$38.12 Memo / Write a memo What do you want to remember? Tattered Cover -$38.12 TC Jun 13 . Shopplng King Soopers -$142.86 Jun 11 . Groc8ry Shell -$51.20 Jun8.Gas Patagonia -$129.00 Jun 5 . Shopplng Mount Falcon Photos -$32.50 Trail Shop Apr 18 Shopplng ta Add a photo Themes \u2022 Great meals Tlm8 wlth my klds Belng outslde Add a theme Add"
+  },
+  "UnexaminedView|iPad": {
+   "bench": {
+    "count": 2,
+    "key": "b1ef4640953eaeb5.adb7a57b.080c72de.1",
+    "reason": "it shows a name that is not in the app's invented data",
+    "time": 1798844974.8033779
+   },
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/UnexaminedView-f041d7/ipad.webp",
+   "hash": "ac638f008e01c841d9219a019a01ca0912210823060102010011000000000001",
+   "key": "2a3e675a5d7eac3e.adb7a57b.cc4c9202.1",
+   "sha": "af12b45b7b946cff5e7a0c78e5bb6416695726625ca783e8e4b59e218dc7b6c4",
+   "shape": "iPad",
+   "size": [
+    2064,
+    2752
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "UnexaminedView",
+   "time": 1798676994.134785,
+   "words": "12:29AM Thu Dec 31 Centmemo 100 Narrative Unexamined Settings Story Unexamined Tattered Cover TC First time here Jun 13, 2026 . Every visit What did you find? Memo -$38.12 Tattered Cover. Jun 13 TC /\" Write a memo What do you want to remember? Tattered Cover -$38.12 TC | Jun 13 Shopping King Soopers -$142.86 Jun 11 Grocery Drawing Shell -$51.20 Jun8.Gas Draw or write by hand Patagonia -$129.00 Jun 5 . Shopping Photos t) Mount Falcon Trail Shop fyo Add a photo -$32.50 MF Apr 18 . Shopping Themes Time with my kids Add a theme Add Files Add a file Files you add are kept in Centmemo, privately. -$38.12 Apple Card . Shopping"
+  },
+  "UnexaminedView|iPad sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "5dabbbbaaeb6d0583fe20a14a3c39971b1e80d20",
+   "file": "p/UnexaminedView-f041d7/ipad-sideways.webp",
+   "hash": "c4438e289e009d11911992199018b218901894180c180c980018000000000000",
+   "key": "2a3e675a5d7eac3e.adb7a57b.cc4c9202.1",
+   "sha": "bb2fa59ad63e32863668226822b774ca27968af8a59eb210698190c14b242615",
+   "shape": "iPad sideways",
+   "size": [
+    2752,
+    2064
+   ],
+   "source": "GitHub, iPad Pro 13-inch (M5) simulator, iOS 27.2",
+   "surface": "UnexaminedView",
+   "time": 1798691504.4393659,
+   "words": "100 4:31 AM Thu Dec 31 Centmemo Narrative Unexamined Settings Story Unexamined Themes Tattered Cover TC I Jun 13, 2026 . Every visit First time here Great meals Being outside What did you find? Memo Time with my kids Tattered Cover. Jun 13 -$38.12 TC What do you want to remember? Write a memo Add a theme Add Tattered Cover -$38.12 TC Files Jun 13 . Shopping Add a file King Soopers -$142.86 Jun 11 Grocery Files you add are kept in Centmemo, privately. Shell -$51.20 Jun8.Gas -$38.12 Apple Card Shopping Patagonia -$129.00 Jun 5 . Shopping Drawing Mount Falcon Trail Shop -$32.50 MF Apr 18 Shopping Draw or write by hand Photos Qo Add a photo"
+  },
+  "UnexaminedView|iPhone": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/UnexaminedView-f041d7/iphone.webp",
+   "hash": "c00e8c80dca0d117d90d346db018ac58a89ce2186018a81ca898b826e4c9e4d9",
+   "key": "2a3e675a5d7eac3e.adb7a57b.cc4c9202.1",
+   "sha": "0ebf81f05020f49eecf1f151edc6266b672f2d6b63a44ea079c5697dff764f40",
+   "shape": "iPhone",
+   "size": [
+    1170,
+    2532
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "UnexaminedView",
+   "time": 1798676747.0908911,
+   "words": "5:25 Unexamined First time here c What did you find? TC Tattered Cover \u2022 Jun 13 -$38.12 Write a memo Tattered Cover TC -$38.12 Jun 13 \u2022 Shopping King Soopers KS -$142.86 Jun 11 \u2022 Grocery Shell -$51.20 S Jun 8 \u2022 Gas Patagonia -$129.00 P Jun 5 \u2022 Shopping Mount Falcon > -$32.50 MF Trail Shop Apr 18 \u2022 Shopping Narrative Unexamined Settings Story"
+  },
+  "UnexaminedView|iPhone sideways": {
+   "build": "com.learningischange.centmemo.shots",
+   "commit": "1e3bf8957534457ad3a3d0a768fc2e6f870e463f",
+   "file": "p/UnexaminedView-f041d7/iphone-sideways.webp",
+   "hash": "00c00320232004434c06c20350030007400764031803640ce64c98aaf1a4e45c",
+   "key": "2a3e675a5d7eac3e.adb7a57b.cc4c9202.1",
+   "sha": "0771418f8c174a4cc0f2f813a440b6c990635b97639b1ee8c071713d0f5aadbc",
+   "shape": "iPhone sideways",
+   "size": [
+    2532,
+    1170
+   ],
+   "source": "iPhone 12, bench",
+   "surface": "UnexaminedView",
+   "time": 1798676847.0079958,
+   "words": "Unexamined First time here What did you find? -$38.12 TC Tattered Cover \u2022 Jun 13 Write a memo Tattered Cover TC -$38.12 > Jun 13 \u2022 Shopping Story Unexamined := Narrative O Settings King Soopers KS -$142.86 > Jun 11 \u2022 Grocery"
+  },
+  "dialog ask in app.js|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/dialog-ask-in-app-js-ca63e8/web-1440-wide.webp",
+   "hash": "10d160006c800d4064102c8810701070107011700c080c080c080c080c080c00",
+   "key": "d5f747b6081ec4dd.840be9fa.c3c8fb4a.1",
+   "sha": "b486f06f7cdd778121255690ea84165e9cf37d53ef5731959f7b40f9eed350d1",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "dialog ask in app.js",
+   "time": 1798826691.247786,
+   "words": "Remove \u201cBeing outside\u201d? It comes off every memo that has it. Your memos stay. Keep it Remove from all memos"
+  },
+  "dialog ask in app.js|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/dialog-ask-in-app-js-ca63e8/web-375-wide.webp",
+   "hash": "c000b000c9b0c9b2d93058c366c3693b07073333292b9208e004c046c9069936",
+   "key": "d5f747b6081ec4dd.840be9fa.c3c8fb4a.1",
+   "sha": "7626676613b04b8d3aa4b97a5988b6babfbb84a9f4a53692faf6a3f439551d58",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "dialog ask in app.js",
+   "time": 1798826671.661728,
+   "words": "Remove \u201cBeing outside\u201d? It comes off every memo that has it. Your memos stay. Keep it Remove from all memos"
+  },
+  "page brand|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-brand-96960f/web-1440-wide.webp",
+   "hash": "1a001a001c401a00190016c01e0006f00b980bc800581280068416801aa41aa4",
+   "key": "d76763eaeaae570e.43f95a03.c3c8fb4a.1",
+   "sha": "e85d9231b16e67ee48d78491dbe4458cccb213fa34437fe2457f9f93c59a262a",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page brand",
+   "time": 1798826678.9585977,
+   "words": "CentMemo Brand CentMemo is for writing down what a purchase meant. The brand is a pencil on paper: one circle drawn by hand, and a serif voice for the words people write. The mark A sanguine cent sign, circled once in pencil in the person's color. The circle is drawn, never typeset, and runs a little past its start, the way a hand closes a circle. Color Paper #FBFAF7 \u00b7 icon and shared cards Ink #231B1C \u00b7 words on paper Sanguine #4A1520 \u00b7 the cent Aqua #2FD4EC \u00b7 default color Sky #9AC0F8 Salmon #FDA19B Apricot #FEA669 Citron #C7C43F Pistachio #B4C875 No brand uses any of these colors with sanguine; each was checked against 4,160 brands. Type Newsreader for titles and for the memos people write (New York, the system serif, on Apple devices). The system face for everything else. Money in tabular figures. No handwriting typefaces, ever. Rules The page is a pale tint of the color a person picks, never the bold color itself. Text is ink in the same hue. The bold color marks only what still needs a memo. Each theme has its own color. Titles, actions, and drawn marks are the color's deep shade. Sanguine is for the icon, the wordmark, and the pencil on shared paper cards. Spending is ink, never red. Credits are green. The full rules are in the project's design document (docs/DESIGN.md)."
+  },
+  "page brand|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-brand-96960f/web-375-wide.webp",
+   "hash": "c400a401cb50a968a541c28094b897c06364e3645724d81a4bc94f49800381c4",
+   "key": "d76763eaeaae570e.43f95a03.c3c8fb4a.1",
+   "sha": "ec8c544242d2e565ed20ccd625db07d3d4e9cc8c57fdc0bfbb9301d82cfc718c",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page brand",
+   "time": 1798826658.4518654,
+   "words": "CentMemo Brand CentMemo is for writing down what a purchase meant. The brand is a pencil on paper: one circle drawn by hand, and a serif voice for the words people write. The mark A sanguine cent sign, circled once in pencil in the person's color. The circle is drawn, never typeset, and runs a little past its start, the way a hand closes a circle. Color Paper #FBFAF7 \u00b7 icon and shared cards Ink #231B1C \u00b7 words on paper Sanguine #4A1520 \u00b7 the cent Aqua #2FD4EC \u00b7 default color Sky #9AC0F8 Salmon #FDA19B Apricot #FEA669 Citron #C7C43F Pistachio #B4C875 No brand uses any of these colors with sanguine; each was checked against 4,160 brands. Type Newsreader for titles and for the memos people write (New York, the system serif, on Apple devices). The system face for everything else. Money in tabular figures. No handwriting typefaces, ever. Rules The page is a pale tint of the color a person picks, never the bold color itself. Text is ink in the same hue. The bold color marks only what still needs a memo. Each theme has its own color. Titles, actions, and drawn marks are the color's deep shade. Sanguine is for the icon, the wordmark, and the pencil on shared paper cards. Spending is ink, never red. Credits are green. The full rules are in the project's design document (docs/DESIGN.md)."
+  },
+  "page connect|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-connect-eaef73/web-1440-wide.webp",
+   "hash": "184018a01a801a00194019401c001c40184018301a401b801b801b0019001b00",
+   "key": "a9c4bc8a23c1c5b2.794fd2de.c3c8fb4a.1",
+   "sha": "40c0d66e924bd698a6cc8f4f4ee5ed86a7f1f33028e880d188389b3c45d57ba8",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page connect",
+   "time": 1798826681.4943566,
+   "words": "CentMemo Connect Claude The CentMemo connector lets Claude read your CentMemo, so it can help you understand your money and the stories you have written about it. Claude can read. It can never write, change, or delete anything; the memos are yours to write. Add it In Claude, open Settings, then Connectors, and choose Add custom connector. Name it CentMemo and paste this address: https://mcp.centmemo.com Choose Connect, sign in to CentMemo with Apple, and approve on the CentMemo page that names Claude. Works in Claude on the web, desktop, and phone, in Claude Code, and in scheduled tasks. What Claude can read Tool What it returns List accounts The accounts you imported, and your Apple Wallet accounts if you allow them, with kind and currency. Get balances Nothing today: CentMemo does not hold balances. Search transactions Transactions by date, merchant, category, theme, amount, or whether they have a memo, with your memo and themes. Spending summary Totals by month, by category, or by your themes. Unexamined purchases Recent purchases without a memo, so Claude can ask you about them. Get memos The stories you wrote, in date order, optionally for one theme. Claude reads purchases from Apple Wallet only if you turn that on. You can do that on the page where you allow Claude, or later in CentMemo's Settings, under Connect Claude. It covers your Apple Wallet accounts, your purchases, and your memos and themes on them, for Claude and any other assistant you connect. Turn it off in the same place, and Claude can't read them again. What it already read stays in your Claude conversations until you delete them there. Claude is never given your photos, files, drawings, or places. Try asking What did I spend on things I tagged \"time with my kids\" this fall? Which purchases this month don't have a memo yet? Read me my memos from October. Disconnect Remove CentMemo in Claude's Settings, Connectors. Deleting your CentMemo account in Settings also ends Claude's access. What Claude reads is sent to Anthropic; see Privacy. Questions: hello@centmemo.com."
+  },
+  "page connect|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-connect-eaef73/web-375-wide.webp",
+   "hash": "c500e724b242ab608d6c8688d1d0e0f0c649ca14f63099589918932196408604",
+   "key": "a9c4bc8a23c1c5b2.794fd2de.c3c8fb4a.1",
+   "sha": "0b9ee9c2e5fd1e7b8adc5e146a25706aacd2690b86debbd4bd131f6eeeb2cc2a",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page connect",
+   "time": 1798826661.2660742,
+   "words": "CentMemo Connect Claude The CentMemo connector lets Claude read your CentMemo, so it can help you understand your money and the stories you have written about it. Claude can read. It can never write, change, or delete anything; the memos are yours to write. Add it In Claude, open Settings, then Connectors, and choose Add custom connector. Name it CentMemo and paste this address: https://mcp.centmemo.com Choose Connect, sign in to CentMemo with Apple, and approve on the CentMemo page that names Claude. Works in Claude on the web, desktop, and phone, in Claude Code, and in scheduled tasks. What Claude can read Tool What it returns List accounts The accounts you imported, and your Apple Wallet accounts if you allow them, with kind and currency. Get balances Nothing today: CentMemo does not hold balances. Search transactions Transactions by date, merchant, category, theme, amount, or whether they have a memo, with your memo and themes. Spending summary Totals by month, by category, or by your themes. Unexamined purchases Recent purchases without a memo, so Claude can ask you about them. Get memos The stories you wrote, in date order, optionally for one theme. Claude reads purchases from Apple Wallet only if you turn that on. You can do that on the page where you allow Claude, or later in CentMemo's Settings, under Connect Claude. It covers your Apple Wallet accounts, your purchases, and your memos and themes on them, for Claude and any other assistant you connect. Turn it off in the same place, and Claude can't read them again. What it already read stays in your Claude conversations until you delete them there. Claude is never given your photos, files, drawings, or places. Try asking What did I spend on things I tagged \"time with my kids\" this fall? Which purchases this month don't have a memo yet? Read me my memos from October. Disconnect Remove CentMemo in Claude's Settings, Connectors. Deleting your CentMemo account in Settings also ends Claude's access. What Claude reads is sent to Anthropic; see Privacy. Questions: hello@centmemo.com."
+  },
+  "page oauth/consent|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-oauth-consent-ce0900/web-1440-wide.webp",
+   "hash": "190018c018001200000000000000000000000000000000000000000000000000",
+   "key": "65af7c088fc92c9a.d0c3bd93.c3c8fb4a.1",
+   "sha": "38c1c8a76c7d275dc8d91828231a89516451a2b39a96b220c4083acd1abb7df8",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page oauth/consent",
+   "time": 1798826692.430888,
+   "words": "CentMemo This page opens from Claude when you connect it to CentMemo, so there is nothing to answer here yet. Connect Claude Privacy"
+  },
+  "page oauth/consent|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-oauth-consent-ce0900/web-375-wide.webp",
+   "hash": "f082e8d0cc008984820020000000000000000000000000000000000000000000",
+   "key": "65af7c088fc92c9a.d0c3bd93.c3c8fb4a.1",
+   "sha": "a17fccee6d9d53c4aff3325c0fc2b36f1cb1f03aecdefcb057962ec4825f920a",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page oauth/consent",
+   "time": 1798826672.845939,
+   "words": "CentMemo This page opens from Claude when you connect it to CentMemo, so there is nothing to answer here yet. Connect Claude Privacy"
+  },
+  "page privacy|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-privacy-8e1804/web-1440-wide.webp",
+   "hash": "1a001a8018101a241b401840184018601c801c001d041a0018001ec01e001c00",
+   "key": "502523265bd9fc58.529d7e9c.c3c8fb4a.1",
+   "sha": "75c0d900e01f3047eb663f6a33f4f6b01c09f6c9cec6443e6ba45021bbca80bb",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page privacy",
+   "time": 1798826693.6880546,
+   "words": "CentMemo Privacy Last updated December 28, 2026. CentMemo is made by Learning is Change, Inc. Your financial data and your stories CentMemo holds two different things. Your financial data is the accounts and purchases that come from Apple Wallet or from a file you import. Your stories are what you add: memos, photos, drawings, files, themes, and places. We use your financial data for one purpose: to show you your own purchases, on your devices and at centmemo.com, so you can write about them and see where your money went. That includes suggesting a purchase to write about. We never use it for advertising, marketing, credit or lending decisions, or training AI, and we never sell it. What CentMemo holds Your Apple ID\u2019s email address (or the private relay address Apple gives us if you choose to hide yours), to sign you in with Apple. Your transactions and accounts: date, amount, merchant, the bank's description and category, type, and status, from a file you import (a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App) or, in the iPhone app, from Apple Wallet through FinanceKit when you allow it. For each Apple Wallet account you share, CentMemo keeps its name, institution, kind, and currency. It does not read balances or credit limits. What you write: your memos and your themes. Attachments you choose: a reference to a photo on your device, and a copy only if you choose \"Keep a copy in CentMemo\". A copy is resized and carries no location or camera details; it is stored privately where only you can open it, and is deleted when you remove it, remove the photo, or delete your account. A file you add, a photo you add on centmemo.com, and a drawing you make are always kept as private copies, so you can open them on your other devices; a PDF is kept as you chose it. Places you confirm: the name, address, and map position of a store or venue you confirm for a Setting. It is the business's location. CentMemo uses your own location only when you tap Current Location to find a place, and never records it. On your device: the apps keep an encrypted copy of what they last showed you, so CentMemo opens right away. Signing out or deleting your account erases it. We use this only to show it back to you and, if you connect one, to an AI assistant you choose. We never sell it, never use it for advertising, and never share it with data brokers. How we protect it It is encrypted on its way to and from our server, and encrypted where it is stored. The database gives each signed-in person only their own rows. An AI assistant you connect can never change anything, and reads Apple Wallet data only if you turn that on. You sign in with Apple, which uses Apple's two-factor authentication. Your data does not open to a password or an emailed link. CentMemo is not end-to-end encrypted: our server has to read your purchases to show them to you at centmemo.com. If you don't want Apple Wallet purchases on our server, don't connect Apple Wallet; you can delete them in Settings at any time. Who handles it Supabase stores your account and data (United States), encrypted at rest. GitHub Pages serves the website. It does not receive your financial data. Apple provides FinanceKit data on your iPhone. Apple does not see what CentMemo stores. To suggest where a Setting is, the iPhone app sends the store's name and the place words from its statement (such as a street and city) to Apple Maps. If you tap Current Location to search near where you are, that one reading goes to Apple Maps for that search only; CentMemo never stores your location. Anthropic, only if you connect Claude: when Claude reads your CentMemo, what it reads is sent to Anthropic and handled under Anthropic's privacy policy. Claude can read but never change anything. It reads your Apple Wallet accounts, your purchases from Apple Wallet, and your memos and themes on them only if you turn that on, which is a separate choice from connecting Claude, covers any other assistant you connect, and is off until you make it. You can turn it off at any time in Settings, under Connect Claude, and Claude can't read them again. What it already read stays in your Claude conversations until you delete them there. Claude is never given your photos, files, drawings, or places. Nothing is sent to any AI unless you connect it yourself. Cloudflare, only if you connect Claude: Claude reaches CentMemo through mcp.centmemo.com, which runs at Cloudflare. What Claude reads passes through it and is not stored there. It includes purchases from Apple Wallet only if you turn that on. Links you make Nothing in CentMemo is public unless you make a link. A link shows one memo, or the memos of one theme, with the place, the time, and the name you typed, if any, and up to three of its photos or drawings if you turn them on. Those pictures are copied to a public address that anyone with the link can open, and deleted when the link is turned off. It never shows an amount or an account, and for purchases from Apple Wallet it never shows the store or the date unless you typed them yourself. Anyone who has the link can read that page; it is not listed anywhere, and we ask search engines not to index it. You can turn a link off in Settings at any time. Clearing the memo, removing the theme, or deleting your account turns it off too. Your control Disconnect Claude at any time in Claude's connector settings. To keep Claude connected and stop it reading Apple Wallet purchases, turn that off in CentMemo's Settings, under Connect Claude. Delete any memo by clearing it. Delete your account in Settings. That removes every transaction, memo, theme, and attachment record at once. It cannot be undone. Delete everything CentMemo holds from Apple Wallet, and keep your account, with Delete Apple Wallet purchases in Settings, in the apps or at centmemo.com. Do this if you removed the app from your iPhone, because it can then no longer check. If you stop sharing one account, Settings on your iPhone offers to delete that account's purchases. You can also write to us, and we will delete your Apple Wallet data within 30 days. On iPhone, turn off Apple Wallet access in Settings, Privacy & Security, Financial Data. CentMemo checks for this when it opens and about once a day in the background, when iOS allows it, and then deletes every Apple Wallet account and purchase it holds for you, and the memos you wrote on them. Purchases you imported stay. Notifications CentMemo never puts amounts, merchants, or any other transaction detail in a notification. Contact Learning is Change, Inc. Questions: privacy@centmemo.com."
+  },
+  "page privacy|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-privacy-8e1804/web-375-wide.webp",
+   "hash": "c400a080a310ac99aa98aaa8a61894a38920a628a64884489903d1a0d4a4de59",
+   "key": "502523265bd9fc58.529d7e9c.c3c8fb4a.1",
+   "sha": "7dd49043f5768657850102ed62a467f1578cd7c048f7dad80bd38ce869541b9c",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page privacy",
+   "time": 1798826674.1327205,
+   "words": "CentMemo Privacy Last updated December 28, 2026. CentMemo is made by Learning is Change, Inc. Your financial data and your stories CentMemo holds two different things. Your financial data is the accounts and purchases that come from Apple Wallet or from a file you import. Your stories are what you add: memos, photos, drawings, files, themes, and places. We use your financial data for one purpose: to show you your own purchases, on your devices and at centmemo.com, so you can write about them and see where your money went. That includes suggesting a purchase to write about. We never use it for advertising, marketing, credit or lending decisions, or training AI, and we never sell it. What CentMemo holds Your Apple ID\u2019s email address (or the private relay address Apple gives us if you choose to hide yours), to sign you in with Apple. Your transactions and accounts: date, amount, merchant, the bank's description and category, type, and status, from a file you import (a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App) or, in the iPhone app, from Apple Wallet through FinanceKit when you allow it. For each Apple Wallet account you share, CentMemo keeps its name, institution, kind, and currency. It does not read balances or credit limits. What you write: your memos and your themes. Attachments you choose: a reference to a photo on your device, and a copy only if you choose \"Keep a copy in CentMemo\". A copy is resized and carries no location or camera details; it is stored privately where only you can open it, and is deleted when you remove it, remove the photo, or delete your account. A file you add, a photo you add on centmemo.com, and a drawing you make are always kept as private copies, so you can open them on your other devices; a PDF is kept as you chose it. Places you confirm: the name, address, and map position of a store or venue you confirm for a Setting. It is the business's location. CentMemo uses your own location only when you tap Current Location to find a place, and never records it. On your device: the apps keep an encrypted copy of what they last showed you, so CentMemo opens right away. Signing out or deleting your account erases it. We use this only to show it back to you and, if you connect one, to an AI assistant you choose. We never sell it, never use it for advertising, and never share it with data brokers. How we protect it It is encrypted on its way to and from our server, and encrypted where it is stored. The database gives each signed-in person only their own rows. An AI assistant you connect can never change anything, and reads Apple Wallet data only if you turn that on. You sign in with Apple, which uses Apple's two-factor authentication. Your data does not open to a password or an emailed link. CentMemo is not end-to-end encrypted: our server has to read your purchases to show them to you at centmemo.com. If you don't want Apple Wallet purchases on our server, don't connect Apple Wallet; you can delete them in Settings at any time. Who handles it Supabase stores your account and data (United States), encrypted at rest. GitHub Pages serves the website. It does not receive your financial data. Apple provides FinanceKit data on your iPhone. Apple does not see what CentMemo stores. To suggest where a Setting is, the iPhone app sends the store's name and the place words from its statement (such as a street and city) to Apple Maps. If you tap Current Location to search near where you are, that one reading goes to Apple Maps for that search only; CentMemo never stores your location. Anthropic, only if you connect Claude: when Claude reads your CentMemo, what it reads is sent to Anthropic and handled under Anthropic's privacy policy. Claude can read but never change anything. It reads your Apple Wallet accounts, your purchases from Apple Wallet, and your memos and themes on them only if you turn that on, which is a separate choice from connecting Claude, covers any other assistant you connect, and is off until you make it. You can turn it off at any time in Settings, under Connect Claude, and Claude can't read them again. What it already read stays in your Claude conversations until you delete them there. Claude is never given your photos, files, drawings, or places. Nothing is sent to any AI unless you connect it yourself. Cloudflare, only if you connect Claude: Claude reaches CentMemo through mcp.centmemo.com, which runs at Cloudflare. What Claude reads passes through it and is not stored there. It includes purchases from Apple Wallet only if you turn that on. Links you make Nothing in CentMemo is public unless you make a link. A link shows one memo, or the memos of one theme, with the place, the time, and the name you typed, if any, and up to three of its photos or drawings if you turn them on. Those pictures are copied to a public address that anyone with the link can open, and deleted when the link is turned off. It never shows an amount or an account, and for purchases from Apple Wallet it never shows the store or the date unless you typed them yourself. Anyone who has the link can read that page; it is not listed anywhere, and we ask search engines not to index it. You can turn a link off in Settings at any time. Clearing the memo, removing the theme, or deleting your account turns it off too. Your control Disconnect Claude at any time in Claude's connector settings. To keep Claude connected and stop it reading Apple Wallet purchases, turn that off in CentMemo's Settings, under Connect Claude. Delete any memo by clearing it. Delete your account in Settings. That removes every transaction, memo, theme, and attachment record at once. It cannot be undone. Delete everything CentMemo holds from Apple Wallet, and keep your account, with Delete Apple Wallet purchases in Settings, in the apps or at centmemo.com. Do this if you removed the app from your iPhone, because it can then no longer check. If you stop sharing one account, Settings on your iPhone offers to delete that account's purchases. You can also write to us, and we will delete your Apple Wallet data within 30 days. On iPhone, turn off Apple Wallet access in Settings, Privacy & Security, Financial Data. CentMemo checks for this when it opens and about once a day in the background, when iOS allows it, and then deletes every Apple Wallet account and purchase it holds for you, and the memos you wrote on them. Purchases you imported stay. Notifications CentMemo never puts amounts, merchants, or any other transaction detail in a notification. Contact Learning is Change, Inc. Questions: privacy@centmemo.com."
+  },
+  "page support|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "270faf3031bbaf4513b3b64f1b6f1725e3816f69",
+   "file": "p/page-support-16409f/web-1440-wide.webp",
+   "hash": "1a0019001c10188018001c80188019001c001c001a00184018c01c801cc01940",
+   "key": "601589136a7894aa.dee5634b.c3c8fb4a.1",
+   "sha": "9248555b9f762e840b6d9dbfabf408de0a432077bd437240ae4b6961931df20c",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page support",
+   "time": 1798827606.5239844,
+   "words": "CentMemo Support Write to hello@centmemo.com. A person reads every message. Bring in your purchases Apple Wallet (iPhone): in CentMemo, open Settings, then Connect Apple Wallet, and choose the accounts to share. Change this any time in iOS Settings, Privacy & Security, Financial Data. An Apple Card export (iPhone or centmemo.com): in Wallet, open Apple Card, then Card Balance, choose a monthly statement, and Export Transactions as CSV. Then choose Import in CentMemo. Importing the same file again adds nothing twice. Any other bank, in any country (iPhone or centmemo.com): on your bank's website, open the account and look for Export or Download, then choose CSV. In CentMemo, choose Import a CSV. The file needs a date and an amount for each purchase. If it doesn't say which currency it is in, or a date can be read two ways, CentMemo asks before it keeps anything. Venmo, PayPal, or Cash App: download your statement or activity as a CSV, and import it the same way. Links Open a memo or a theme, choose Share, then Link. To turn one off, open Settings and find it under Your links. Report a page someone shared with you by writing to hello@centmemo.com with its full address. We read every report, and remove pages that harass someone, share their private information, or break the law. Turning off Apple Wallet access When you turn off CentMemo's access in iOS Settings, CentMemo deletes the Wallet purchases it synced the next time you open it. Imported exports and the memos on them stay. Delete your account Settings, then Delete account. It removes every transaction, memo, theme, and photo reference at once, and can't be undone. Claude See Connect Claude. Claude can read but never change anything, and reads Apple Wallet purchases only if you turn that on, in Settings under Connect Claude. CentMemo is made by Ben Wilkoff, who makes other apps too. They are listed at learningischange.com/portfolio/apps."
+  },
+  "page support|web, 375 wide": {
+   "build": "web:local",
+   "commit": "270faf3031bbaf4513b3b64f1b6f1725e3816f69",
+   "file": "p/page-support-16409f/web-375-wide.webp",
+   "hash": "c000c2a096088605c938c829cca8c590d590ce51d441d450c918eb08cac8d244",
+   "key": "601589136a7894aa.dee5634b.c3c8fb4a.1",
+   "sha": "05a186532acbf7b276c8637c71c08b8e89e67c35f70d2aa0419e009b07eb2a39",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page support",
+   "time": 1798827605.3288913,
+   "words": "CentMemo Support Write to hello@centmemo.com. A person reads every message. Bring in your purchases Apple Wallet (iPhone): in CentMemo, open Settings, then Connect Apple Wallet, and choose the accounts to share. Change this any time in iOS Settings, Privacy & Security, Financial Data. An Apple Card export (iPhone or centmemo.com): in Wallet, open Apple Card, then Card Balance, choose a monthly statement, and Export Transactions as CSV. Then choose Import in CentMemo. Importing the same file again adds nothing twice. Any other bank, in any country (iPhone or centmemo.com): on your bank's website, open the account and look for Export or Download, then choose CSV. In CentMemo, choose Import a CSV. The file needs a date and an amount for each purchase. If it doesn't say which currency it is in, or a date can be read two ways, CentMemo asks before it keeps anything. Venmo, PayPal, or Cash App: download your statement or activity as a CSV, and import it the same way. Links Open a memo or a theme, choose Share, then Link. To turn one off, open Settings and find it under Your links. Report a page someone shared with you by writing to hello@centmemo.com with its full address. We read every report, and remove pages that harass someone, share their private information, or break the law. Turning off Apple Wallet access When you turn off CentMemo's access in iOS Settings, CentMemo deletes the Wallet purchases it synced the next time you open it. Imported exports and the memos on them stay. Delete your account Settings, then Delete account. It removes every transaction, memo, theme, and photo reference at once, and can't be undone. Claude See Connect Claude. Claude can read but never change anything, and reads Apple Wallet purchases only if you turn that on, in Settings under Connect Claude. CentMemo is made by Ben Wilkoff, who makes other apps too. They are listed at learningischange.com/portfolio/apps."
+  },
+  "page s|web, 1440 wide": {
+   "build": "web:local",
+   "checked": 1798826694.8598862,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-s-a884b5/web-1440-wide.webp",
+   "hash": "000000200e800c80082004000000000000000000000000000000000000000000",
+   "key": "d0fad846d9334c5f.922d607e.c3c8fb4a.1",
+   "sha": "4b7c558f4cf8025edb159525e0a9c4122337aa043254bcccdf48bb601f6505ee",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "page s",
+   "time": 1798678191.5589373,
+   "words": "There is no page at this address. The link may have been cut short. CentMemo"
+  },
+  "page s|web, 375 wide": {
+   "build": "web:local",
+   "checked": 1798826675.2566833,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-s-a884b5/web-375-wide.webp",
+   "hash": "000000219a908898c401c0001000000000000000000000000000000000000000",
+   "key": "d0fad846d9334c5f.922d607e.c3c8fb4a.1",
+   "sha": "9948eea217f79a8dec099068833902cf5c516f2e023fce9ca6e0598f2af3411a",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "page s",
+   "time": 1798678173.6034484,
+   "words": "There is no page at this address. The link may have been cut short. CentMemo"
+  },
+  "page terms|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-terms-4b6747/web-1440-wide.webp",
+   "hash": "1a0018101840184019001840188019001c200100000000000000000000000000",
+   "key": "370379413a6190dd.abdd94da.c3c8fb4a.1",
+   "sha": "7c20e47d959907a6fe5aaca8a8a1cf4a2b6b6461c6f243ec01b76b336c1601e4",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page terms",
+   "time": 1798826697.402488,
+   "words": "CentMemo Terms Last updated November 21, 2026. CentMemo is provided by Learning is Change, Inc. It shows you your own transactions and the memos you write. It is not a bank, does not move money, and gives no financial, tax, or legal advice. What you write is yours. You give us permission to store it and show it back to you, and to the AI assistant you connect, only so CentMemo can work. Figures come from your exports and from Apple; check anything important against your own statements. CentMemo is provided as is, without warranties, and our liability is limited to the extent the law allows. You can stop using it and delete your account at any time. Questions: hello@centmemo.com. See also Privacy."
+  },
+  "page terms|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/page-terms-4b6747/web-375-wide.webp",
+   "hash": "c400a004c411c6b09458a960a98891489648ef308d1c8c44a000100200000000",
+   "key": "370379413a6190dd.abdd94da.c3c8fb4a.1",
+   "sha": "c6b3f1e8436f3db151351ddb1a7d70ba6092d2fae76b14fe9c3f14692cfb0991",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "page terms",
+   "time": 1798826677.7466471,
+   "words": "CentMemo Terms Last updated November 21, 2026. CentMemo is provided by Learning is Change, Inc. It shows you your own transactions and the memos you write. It is not a bank, does not move money, and gives no financial, tax, or legal advice. What you write is yours. You give us permission to store it and show it back to you, and to the AI assistant you connect, only so CentMemo can work. Figures come from your exports and from Apple; check anything important against your own statements. CentMemo is provided as is, without warranties, and our liability is limited to the extent the law allows. You can stop using it and delete your account at any time. Questions: hello@centmemo.com. See also Privacy."
+  },
+  "view import|web, 1440 wide": {
+   "build": "web:local",
+   "checked": 1798826688.6741593,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-import-819a41/web-1440-wide.webp",
+   "hash": "04d31a1219401b40181018001a00180018000400000000000000000000000000",
+   "key": "936a6ac6cacd7300.84610008.c3c8fb4a.1",
+   "sha": "a839d04b72e32160eee7706396f21fa9d78d0c1b5113ac052cc83d20f0140278",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view import",
+   "time": 1798650498.5785444,
+   "words": "Skip to content CentMemo Unexamined Narrative Story Import Settings Import Choose a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App Your bank Apple Card Venmo PayPal Cash App"
+  },
+  "view import|web, 375 wide": {
+   "build": "web:local",
+   "checked": 1798826669.113748,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-import-819a41/web-375-wide.webp",
+   "hash": "e0008004c551d341d204d000c000e400c200d0000800000000000000c936d936",
+   "key": "936a6ac6cacd7300.84610008.c3c8fb4a.1",
+   "sha": "3e033fd7d1ea626de7247ee80adb1f29c3b9a9825ee40b0dc893b07bbff2c6e7",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view import",
+   "time": 1798650479.7698045,
+   "words": "Skip to content CentMemo Import Choose a CSV from your bank, Apple Card, Venmo, PayPal, or Cash App Your bank Apple Card Venmo PayPal Cash App Unexamined Narrative Story Import Settings"
+  },
+  "view ledger|web, 1440 wide": {
+   "build": "web:local",
+   "checked": 1798826683.9222808,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-ledger-50c388/web-1440-wide.webp",
+   "hash": "08d53082430d4604730d62296602424d16001712030c024d0002000000000000",
+   "key": "ebefe4630a938c4f.58ba58fd.c3c8fb4a.1",
+   "sha": "d45cc9935673a45a7b7891c7e4e5f8a2e551de73c79e6d3d2b7c249fd4fa1b14",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view ledger",
+   "time": 1798650493.5660086,
+   "words": "Skip to content CentMemo Unexamined Narrative Story Import Settings June 2026 Spent $1,005.95 Paid or credited $0.00 Memos 4 of 8 Being outside $312.00 Great meals $250.77 Time with my kids $82.00 By category All Written Unwritten Every theme Being outside Great meals Time with my kids Jun 13 \u00b7 Tattered Cover -$38.12 Birthday dinner. Ordered two pies because nobody could agree. BP Jun 12 \u00b7 Blue Pan Pizza Great meals Jun 11 \u00b7 King Soopers -$142.86 First cold day of the year. The kids raced to the penguins and we stayed until closing. DZ Jun 10 \u00b7 Denver Zoo Time with my kids Jun 8 \u00b7 Shell -$51.20 Anniversary. Worth every cent; we should do this more than once a year. WG Jun 7 \u00b7 Water Grill Great meals Opening weekend lift ticket. Three runs before the wind closed the top. S Jun 6 \u00b7 Snowbird Being outside Jun 5 \u00b7 Patagonia -$129.00"
+  },
+  "view ledger|web, 375 wide": {
+   "build": "web:local",
+   "checked": 1798826664.1777778,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-ledger-50c388/web-375-wide.webp",
+   "hash": "e2308c8e8582c181c8a2d0d0e521a0409f19d80ce900c588de3c9920e13299b6",
+   "key": "ebefe4630a938c4f.58ba58fd.c3c8fb4a.1",
+   "sha": "6ec79519ce43b66da7a9acfd2a7c271a1f0fa3fa00e13a2003d21f57fc1524e1",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view ledger",
+   "time": 1798650474.6736267,
+   "words": "Skip to content CentMemo June 2026 Spent $1,005.95 Paid or credited $0.00 Memos 4 of 8 Being outside $312.00 Great meals $250.77 Time with my kids $82.00 By category All Written Unwritten Every theme Being outside Great meals Time with my kids Jun 13 \u00b7 Tattered Cover -$38.12 Birthday dinner. Ordered two pies because nobody could agree. BP Jun 12 \u00b7 Blue Pan Pizza Great meals Jun 11 \u00b7 King Soopers -$142.86 First cold day of the year. The kids raced to the penguins and we stayed until closing. DZ Jun 10 \u00b7 Denver Zoo Time with my kids Jun 8 \u00b7 Shell -$51.20 Anniversary. Worth every cent; we should do this more than once a year. WG Jun 7 \u00b7 Water Grill Great meals Opening weekend lift ticket. Three runs before the wind closed the top. S Jun 6 \u00b7 Snowbird Being outside Jun 5 \u00b7 Patagonia -$129.00 Unexamined Narrative Story Import Settings"
+  },
+  "view settings|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-settings-7191e6/web-1440-wide.webp",
+   "hash": "10d162206d880d406c282c080c880e180c000c080c080c080c080c080c080c08",
+   "key": "bb3723af5ed88b9a.e6155b7c.c3c8fb4a.1",
+   "sha": "7c0ef0a69770c33e4ec3beee7176234204be00cd6ff6419116dfee5c3b77afae",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "view settings",
+   "time": 1798826689.9175565,
+   "words": "Skip to content CentMemo Unexamined Narrative Story Import Settings Settings Color Aqua Sky Salmon Apricot Citron Pistachio Themes Remove Remove Remove Starter themes People I love Time and care for family and friends. Add Home The place I live and the comfort in it. Add Health My body, rest, movement, and care. Add Learning Books, classes, tools that grow a skill. Add Making Materials and tools for things I create. Add Adventure Trips, firsts, and getting out of routine. Add Joy Small treats and beautiful things that make a day better. Add Generosity Gifts, tips, and giving to causes. Add Time back Paying so I can spend time on what matters. Add Work I care about Tools and costs of my work or craft. Add Community Local places, events, and belonging. Add Taking care of things The steady costs that keep life running. Add Your links None. Make one from a memo or a theme. Connect Claude Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on, here, once you have connected Wallet on your iPhone. In Claude, open Settings, then Connectors, then Add custom connector, and paste: https://mcp.centmemo.com Copy Account sam.rivera@example.com Sign out Delete account Privacy \u00b7 Terms \u00b7 Support Being outside Great meals Time with my kids"
+  },
+  "view settings|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-settings-7191e6/web-375-wide.webp",
+   "hash": "e000b248924cc9b2c9b2d848d80084286ca868a8e928e328c0c4ec66c306d936",
+   "key": "bb3723af5ed88b9a.e6155b7c.c3c8fb4a.1",
+   "sha": "84ba90bd51c572afc4ae3f0ac35a29672c247e3704eca5c7a297fddbb1f4b070",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "view settings",
+   "time": 1798826670.3758771,
+   "words": "Skip to content CentMemo Settings Color Aqua Sky Salmon Apricot Citron Pistachio Themes Remove Remove Remove Starter themes People I love Time and care for family and friends. Add Home The place I live and the comfort in it. Add Health My body, rest, movement, and care. Add Learning Books, classes, tools that grow a skill. Add Making Materials and tools for things I create. Add Adventure Trips, firsts, and getting out of routine. Add Joy Small treats and beautiful things that make a day better. Add Generosity Gifts, tips, and giving to causes. Add Time back Paying so I can spend time on what matters. Add Work I care about Tools and costs of my work or craft. Add Community Local places, events, and belonging. Add Taking care of things The steady costs that keep life running. Add Your links None. Make one from a memo or a theme. Connect Claude Once you connect it, Claude can read the purchases you imported and your memos on them, but can never change them. It reads purchases from Apple Wallet only if you turn that on, here, once you have connected Wallet on your iPhone. In Claude, open Settings, then Connectors, then Add custom connector, and paste: https://mcp.centmemo.com Copy Account sam.rivera@example.com Sign out Delete account Privacy \u00b7 Terms \u00b7 Support Unexamined Narrative Story Import Settings Being outside Great meals Time with my kids"
+  },
+  "view setting|web, 1440 wide": {
+   "build": "web:local",
+   "checked": 1798826686.2887099,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-setting-846d46/web-1440-wide.webp",
+   "hash": "20d1480462406220210000000000000000000000000000000000000000000000",
+   "key": "b9760cfa3225ee63.8cce8fb7.c3c8fb4a.1",
+   "sha": "f3d28e3051219c6f1ca8e90241553bee4f59282f9204b6c2bc6be9e467354449",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view setting",
+   "time": 1798650496.044826,
+   "words": "Skip to content CentMemo Unexamined Narrative Story Import Settings Back DZ Denver Zoo 1 visit \u00b7 1 memo Rename First cold day of the year. The kids raced to the penguins and we stayed until closing. Jun 10 Time with my kids"
+  },
+  "view setting|web, 375 wide": {
+   "build": "web:local",
+   "checked": 1798826666.6928306,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-setting-846d46/web-375-wide.webp",
+   "hash": "e000c060f110920019049a20e100c504028000000000000000000000c936d936",
+   "key": "b9760cfa3225ee63.8cce8fb7.c3c8fb4a.1",
+   "sha": "d614b70ef8fec4e929814b6b07d80f2a4cc37b57a7a0021ba5caf63d776eb13f",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view setting",
+   "time": 1798678166.5597374,
+   "words": "Skip to content CentMemo Back DZ Denver Zoo 1 visit \u00b7 1 memo Rename First cold day of the year. The kids raced to the penguins and we stayed until closing. Jun 10 Time with my kids Unexamined Narrative Story Import Settings"
+  },
+  "view story|web, 1440 wide": {
+   "build": "web:local",
+   "checked": 1798826687.4608145,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-story-e04183/web-1440-wide.webp",
+   "hash": "20d7418442486a104612660c67406600120c06600690030c06640680070c0000",
+   "key": "fe778ecef226d1c2.0ebf6c14.c3c8fb4a.1",
+   "sha": "05eff58becfa2eea9f60e0409f0d4ac3774dd3a1d65faa8583566897d34c9bd3",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view story",
+   "time": 1798650497.321335,
+   "words": "Skip to content CentMemo Unexamined Narrative Story Import Settings Story Month Every memo June 2026 May 2026 Themes Being outside 4 Great meals 2 Time with my kids 4 June 2026 4 memos Opening weekend lift ticket. Three runs before the wind closed the top. Being outside Jun 6, 2026 \u00b7 Snowbird -$312.00 Anniversary. Worth every cent; we should do this more than once a year. Great meals Jun 7, 2026 \u00b7 Water Grill -$186.40 First cold day of the year. The kids raced to the penguins and we stayed until closing. Time with my kids Being outside Jun 10, 2026 \u00b7 Denver Zoo -$82.00 Birthday dinner. Ordered two pies because nobody could agree. Great meals Time with my kids Jun 12, 2026 \u00b7 Blue Pan Pizza -$64.37"
+  },
+  "view story|web, 375 wide": {
+   "build": "web:local",
+   "checked": 1798826667.8715582,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-story-e04183/web-375-wide.webp",
+   "hash": "e00080008000d2028800c803d903d603a0808021ca03c89164394449c911c936",
+   "key": "fe778ecef226d1c2.0ebf6c14.c3c8fb4a.1",
+   "sha": "690e3fb3e702ba35f2379a33de1b42c7ebc887d25be967452e3763a119ed3d6c",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view story",
+   "time": 1798650478.4693563,
+   "words": "Skip to content CentMemo Story Month Every memo June 2026 May 2026 Themes Being outside 4 Great meals 2 Time with my kids 4 June 2026 4 memos Opening weekend lift ticket. Three runs before the wind closed the top. Being outside Jun 6, 2026 \u00b7 Snowbird -$312.00 Anniversary. Worth every cent; we should do this more than once a year. Great meals Jun 7, 2026 \u00b7 Water Grill -$186.40 First cold day of the year. The kids raced to the penguins and we stayed until closing. Time with my kids Being outside Jun 10, 2026 \u00b7 Denver Zoo -$82.00 Birthday dinner. Ordered two pies because nobody could agree. Great meals Time with my kids Jun 12, 2026 \u00b7 Blue Pan Pizza -$64.37 Unexamined Narrative Story Import Settings"
+  },
+  "view txn|web, 1440 wide": {
+   "build": "web:local",
+   "checked": 1798826685.096521,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-txn-b077ee/web-1440-wide.webp",
+   "hash": "20d14410606070604160616090c090e890e090e090d040006400000000000000",
+   "key": "19e755ad2714e43c.96c8bc42.c3c8fb4a.1",
+   "sha": "3e61ae7dfffb9742aaed441b70c1b71afd51e8a86023dd9695c8288ba0610584",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view txn",
+   "time": 1798678183.3237834,
+   "words": "Skip to content CentMemo Unexamined Narrative Story Import Settings Back DZ Denver Zoo Jun 10, 2026 \u00b7 Every visit Memo B I S H \u2022 \u201c Add a photo Themes Being outside Great meals Time with my kids Add Skip Add a file -$82.00 Apple Card \u00b7 Entertainment Share this memo First cold day of the year. The kids raced to the penguins and we stayed until closing. Add a theme picture link on on on on on on on on on on on on on on on on on"
+  },
+  "view txn|web, 375 wide": {
+   "build": "web:local",
+   "checked": 1798826665.5202434,
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-txn-b077ee/web-375-wide.webp",
+   "hash": "e000c060f11095808940954842a500030803d2008100d90094109012c932c936",
+   "key": "19e755ad2714e43c.96c8bc42.c3c8fb4a.1",
+   "sha": "75e93646eb34d2b4be57659fa979ff12a9c5ebaee461484b13c8185fa5e46fb4",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.58",
+   "surface": "view txn",
+   "time": 1798650475.9704535,
+   "words": "Skip to content CentMemo Back DZ Denver Zoo Jun 10, 2026 \u00b7 Every visit Memo B I S H \u2022 \u201c Add a photo Themes Being outside Great meals Time with my kids Add Skip Add a file -$82.00 Apple Card \u00b7 Entertainment Share this memo Unexamined Narrative Story Import Settings First cold day of the year. The kids raced to the penguins and we stayed until closing. Add a theme picture link on on on on on on on on on on on on on on on on on"
+  },
+  "view unexamined|web, 1440 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-unexamined-f1d985/web-1440-wide.webp",
+   "hash": "10d164a06f0c632c070c664c130c030c03000080000000000000000000000000",
+   "key": "07ed45e857d84add.ae8fb0de.c3c8fb4a.1",
+   "sha": "ad416a5f1a670bfb52626cec152aa5cd7a4676aa79f3d9053ec1d8936ec8f64b",
+   "shape": "web, 1440 wide",
+   "size": [
+    1440,
+    900
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "view unexamined",
+   "time": 1798826682.7193868,
+   "words": "Skip to content CentMemo Unexamined Narrative Story Import Settings Unexamined First time here What did you find? TC Tattered Cover \u00b7 Jun 13 -$38.12 Write a memo TC Tattered Cover Jun 13 \u00b7 Shopping -$38.12 KS King Soopers Jun 11 \u00b7 Grocery -$142.86 S Shell Jun 8 \u00b7 Gas -$51.20 P Patagonia Jun 5 \u00b7 Shopping -$129.00 MF Mount Falcon Trail Shop Apr 18 \u00b7 Shopping -$32.50"
+  },
+  "view unexamined|web, 375 wide": {
+   "build": "web:local",
+   "commit": "ec5522c699c54710f52c744e40aa0faa9ee1e2d9",
+   "file": "p/view-unexamined-f1d985/web-375-wide.webp",
+   "hash": "e3009801d086d307550dc8893004b42ca44eb04ca00ca80ea6a4a440ddb2cdb6",
+   "key": "07ed45e857d84add.ae8fb0de.c3c8fb4a.1",
+   "sha": "ee4964d454fda25b95569cb2303df087539d17a7e21d174422a8f85122bff21a",
+   "shape": "web, 375 wide",
+   "size": [
+    750,
+    1624
+   ],
+   "source": "headless Chrome 159.0.8154.112 on Linux",
+   "surface": "view unexamined",
+   "time": 1798826662.8815331,
+   "words": "Skip to content CentMemo Unexamined First time here What did you find? TC Tattered Cover \u00b7 Jun 13 -$38.12 Write a memo TC Tattered Cover Jun 13 \u00b7 Shopping -$38.12 KS King Soopers Jun 11 \u00b7 Grocery -$142.86 S Shell Jun 8 \u00b7 Gas -$51.20 P Patagonia Jun 5 \u00b7 Shopping -$129.00 MF Mount Falcon Trail Shop Apr 18 \u00b7 Shopping -$32.50 Unexamined Narrative Story Import Settings"
+  }
+ },
+ "version": 1
+}
