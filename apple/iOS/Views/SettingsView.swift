@@ -536,8 +536,6 @@ struct ExportPathsSheet: View {
                     #endif
             }
                 .cardForm()
-                // The card and the button share one margin, also beside the Duo's status strip.
-                .contentMargins(.horizontal, Spacing.s4, for: .scrollContent)
                 .grounded()
                 .pinnedBelow {
                     Button { picking = true } label: { Text("Choose a file").frame(maxWidth: 320) }
@@ -545,7 +543,6 @@ struct ExportPathsSheet: View {
                         .controlSize(.large)
                         .accessibilityIdentifier("choose-a-file")
                         .frame(maxWidth: .infinity)
-                        .padding(Spacing.s4)
                 }
                 .navigationTitle("Where to get a CSV")
                 .inlineTitle()
