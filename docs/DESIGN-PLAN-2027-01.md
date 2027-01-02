@@ -358,6 +358,8 @@ Take new pictures after 72 merges, and drop any row below that is no longer true
 | Purchase, all | the heading's arrow and Every visit go to the same page; on the closed Duo and a phone sideways the place's name also shows twice at rest | keep Every visit, drop the arrow. Show the bar's title only after the heading scrolls away | mobile-first-density, rule 7: "Only essential words on screen" |
 | Link, closed Duo | the preview is cut through the place's tile | let the preview scroll, or scale it to the width it has | S9 |
 | Link, all | its choices stand on pure white cards; the Picture half's stand on the app's surface | use `Color.brandSurface` on both | C1 |
+| Setting, Mac | Back stands over the list's column, though it belongs to the page on the right | put it over the page it leaves, as the Story's Back is | W8 |
+| Sign in, Mac | the button is narrower than the sentence above it | give both one width | L2: "Two edges in the column" |
 | Settings, Mac | a 640 by 520 window that is mostly empty | size it to its section | W1 to W3: "Every width, designed on purpose" |
 
 **The checks.** `tools/design_shots.py` on the open Duo and the iPad, with guide lines: Filter ends at column−20, and the card's top is within 8 pt of the first choice's top. `apple/UITests/SettingUITests.swift` sideways on the iPhone: the first visit is on the screen without scrolling.
